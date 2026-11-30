@@ -33,6 +33,20 @@ describe("Slot high-stake regression", () => {
     expect(Number.isSafeInteger(maxBetCents * MAX_WIN_MULTIPLIER)).toBe(true);
   });
 
+  it("checks existing wallet funds independently of the new-wallet initial balance", () => {
+    const repository = source("./repository.ts");
+    const existing = repository.split("updated_wallet AS (")[1]?.split("new_wallet AS (")[0] ?? "";
+    const creation = repository.split("new_wallet AS (")[1]?.split("settled_wallet AS (")[0] ?? "";
+    expect(existing).toContain("UPDATE shared_wallets");
+    expect(existing).toContain("shared_wallets.balance_cents >= $10::bigint");
+    expect(existing).not.toContain("$13::bigint");
+    expect(creation).toContain("NOT EXISTS (SELECT 1 FROM existing_wallet)");
+    expect(creation).toContain("NOT EXISTS (SELECT 1 FROM updated_wallet)");
+    expect(creation).toContain("$13::bigint >= $10::bigint");
+    expect(repository).toContain("SELECT balance_cents FROM updated_wallet");
+    expect(repository).toContain("SELECT balance_cents FROM new_wallet");
+  });
+
   it("keeps Slot settlement money bigint-safe in SQL and schema", () => {
     const repository = source("./repository.ts");
     const schema = source("../../../../lib/db/src/schema/slot.ts");
