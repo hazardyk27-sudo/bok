@@ -61,6 +61,7 @@ function hydrateProfileCard(app: HTMLElement, user: HubProfileUser | null) {
 }
 
 export function mountHub(app: HTMLElement) {
+  document.documentElement.classList.add("fy-lobby-page");
   app.innerHTML = hubRouteShell(HUB_MARKUP);
   hydrateProfileCard(app, null);
   mountHubLeaderboard(app);
