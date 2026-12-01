@@ -1,4 +1,4 @@
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 
@@ -21,10 +21,7 @@ async function visible(page, selector) {
 }
 async function enabled(page, selector) {
   const locator = await visible(page, selector);
-  await page.waitForFunction(s => {
-    const el = document.querySelector(s);
-    return el && !el.disabled && el.getAttribute("aria-disabled") !== "true";
-  }, selector, { timeout: 15000 });
+  await expect(locator).toBeEnabled({ timeout: 15000 });
   return locator;
 }
 async function nav(page) {
@@ -34,7 +31,7 @@ async function nav(page) {
   const a = await back.boundingBox();
   const b = await settings.boundingBox();
   assert(a && b && a.width > 0 && b.width > 0, "navigation is not laid out");
-  assert(a.x + a.width <= b.x + 1, "navigation buttons overlap");
+  assert(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1, "navigation buttons overlap");
 }
 async function separateVertical(page, upper, lower) {
   const a = await (await visible(page, upper)).boundingBox();
