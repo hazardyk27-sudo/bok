@@ -75,6 +75,53 @@ function createMenu(trigger: HTMLButtonElement, app: HTMLDivElement, route: "bla
   window.addEventListener("pagehide",()=>dialog.remove(),{once:true});
 }
 
+// Blackjack rebuilds the table on every server render. Measure the actual
+// contextual dock and seat tabs after each replacement, rather than guessing
+// their height from disabled chips or a particular round phase.
+function observeBlackjackLayout(app: HTMLDivElement): void {
+  let dock: HTMLElement | null = null;
+  let tabs: HTMLElement | null = null;
+  const update = () => {
+    const root = app.querySelector<HTMLElement>(".bj-root");
+    if (!root || !dock || !tabs) return;
+    const stage = root.querySelector<HTMLElement>(".bj-stage");
+    if (!stage) return;
+    const stageRect = stage.getBoundingClientRect();
+    const dockRect = dock.getBoundingClientRect();
+    if (dockRect.height <= 0 || tabs.getBoundingClientRect().height <= 0) return;
+    const occupied = Math.ceil(Math.max(0, stageRect.bottom - dockRect.top));
+    const tabHeight = Math.ceil(tabs.getBoundingClientRect().height);
+    const set = (name: string, value: number) => {
+      const next = value + "px";
+      if (app.style.getPropertyValue(name) !== next) app.style.setProperty(name, next);
+    };
+    set("--fy-bj-dock", occupied);
+    set("--fy-bj-tabs", tabHeight);
+  };
+  const resize = new ResizeObserver(update);
+  const bind = () => {
+    const nextDock = app.querySelector<HTMLElement>(".bj-console");
+    const nextTabs = app.querySelector<HTMLElement>(".bj-mobile-seat-tabs");
+    if (dock !== nextDock || tabs !== nextTabs) {
+      resize.disconnect();
+      dock = nextDock;
+      tabs = nextTabs;
+      if (dock) resize.observe(dock);
+      if (tabs) resize.observe(tabs);
+    }
+    update();
+  };
+  const mutations = new MutationObserver(bind);
+  mutations.observe(app, {childList: true, subtree: true});
+  window.addEventListener("resize", update);
+  bind();
+  window.addEventListener("pagehide", () => {
+    mutations.disconnect();
+    resize.disconnect();
+    window.removeEventListener("resize", update);
+  }, {once:true});
+}
+
 export function installGameChrome(app: HTMLDivElement, route: GameRoute): void {
   document.documentElement.dataset.fyGame=route;
   if(route==="slot"){
@@ -127,7 +174,7 @@ export function installGameChrome(app: HTMLDivElement, route: GameRoute): void {
     const trigger=settingsButton();header.append(group(route),trigger);
     // Blackjack replaces the contents of #app on every authoritative render.
     // The navigation is therefore a persistent sibling, never a game child.
-    app.before(header);createMenu(trigger,app,route);
+    app.before(header);createMenu(trigger,app,route);observeBlackjackLayout(app);
   }else{
     const header=app.querySelector<HTMLElement>(".businesses-header-nav");
     const back=header?.querySelector<HTMLAnchorElement>(".back-link");
