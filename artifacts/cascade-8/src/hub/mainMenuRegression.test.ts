@@ -20,38 +20,27 @@ const leaderboardCss = readFileSync(
 const menuSource = hubSource;
 
 describe("main menu regression", () => {
-  it("keeps four games and only a ranking CTA inside Profile", () => {
-    expect(menuSource).toContain('class="game-choice game-choice-slot" href="/slot"');
-    expect(menuSource).toContain('class="game-choice game-choice-roulette" href="/roulette"');
-    expect(menuSource).toContain('class="game-choice game-choice-witch" href="/cadi-kazan"');
-    expect(menuSource).toContain('class="game-choice game-choice-businesses" href="/businesses"');
-    expect(menuSource).toContain('class="game-choice game-choice-profile" href="/account"');
-
-    expect(menuSource.match(/class="game-choice game-choice-/g)).toHaveLength(5);
-    expect(menuSource).not.toContain("game-choice-leaderboard");
+  it("links all five games, profile and accessible ranking", () => {
+    for (const route of ["/slot", "/roulette", "/blackjack", "/cadi-kazan", "/businesses"]) {
+      expect(menuSource).toContain('href="' + route + '"');
+    }
+    expect(menuSource.match(/class="fy-game fy-/g)).toHaveLength(5);
+    expect(menuSource).toContain('href="/account"');
     expect(menuSource).toContain("hub-profile-ranking-cta");
     expect(menuSource).toContain("data-hub-open-leaderboard");
-    expect(menuSource).toContain("SERVET SIRALAMASINI GÖR");
-    expect(menuSource).not.toContain("data-hub-profile-rank");
-    expect(menuSource).not.toContain("data-hub-profile-cash");
-    expect(menuSource).not.toContain("data-hub-profile-capital");
-    expect(menuSource).not.toContain("data-hub-profile-wealth-total");
-    expect(menuSource).toContain("ONE LOUNGE · FOUR WORLDS · ONE PROFILE");
+    expect(menuSource).toContain('aria-haspopup="dialog"');
+    expect(menuSource).toContain("Gerçek para ile bahis veya ödeme yoktur.");
   });
 
-  it("preserves the existing selector identity for the four game cards", () => {
-    expect(menuSource).toContain("<span class=\"choice-overline\">CASCADE 8</span>");
-    expect(menuSource).toContain("<strong>FAHRİNİN YOLU</strong>");
-    expect(menuSource).toContain("<span class=\"choice-type\">SLOT EXPERIENCE</span>");
-
-    expect(menuSource).toContain("<span class=\"choice-overline\">THE NIGHT TABLE</span>");
-    expect(menuSource).toContain("<strong>ROULETTE</strong>");
-    expect(menuSource).toContain("<span class=\"choice-type\">TABLE EXPERIENCE</span>");
-
-    expect(menuSource).toContain("<span class=\"choice-overline\">LUCKY SCRATCH</span>");
-    expect(menuSource).toContain("<strong>CADI KAZAN</strong>");
-    expect(menuSource).toContain("<span class=\"choice-type\">SCRATCH EXPERIENCE</span>");
-    expect(menuSource).toContain("<strong>İŞLETMELER</strong>");
+  it("uses a scoped crimson lobby and responsive mobile navigation", () => {
+    const css = readFileSync(fileURLToPath(new URL("./lobby.css", import.meta.url)), "utf8");
+    expect(menuSource).toContain('import "./lobby.css"');
+    expect(css).toContain(".fy-lobby");
+    expect(css).toContain("repeat(5,minmax(0,1fr))");
+    expect(css).toContain("repeat(2,minmax(0,1fr))");
+    expect(css).toContain("@media(max-width:700px)");
+    expect(menuSource).toContain("data-hub-wallet");
+    expect(menuSource).toContain('fetch("/api/slot/state"');
   });
 
   it("hydrates Profile without binding leaderboard summary data into the card", () => {
