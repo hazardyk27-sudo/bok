@@ -77,3 +77,144 @@ html[data-fy-game="roulette"] .roulette-settings-menu{
   background:linear-gradient(155deg,#15243a,#0b1421)!important;
   border-color:#36516f!important;
 }
+
+/* Unified product surfaces. Preserve the semantic colors of cards, chips,
+   numbers, payouts and active/disabled actions. */
+html[data-fy-game]:not([data-fy-game="cadi-kazan"]){
+ --fy-surface:#0e192b;--fy-panel:#15243a;--fy-edge:#2c4667;--fy-blue:#79c8ff;
+ --fy-ink:#e5f0ff;--fy-sub:#94adca;
+ background:#080d1c;color-scheme:dark;
+}
+html[data-fy-game]:not([data-fy-game="cadi-kazan"]) body{margin:0;background:#080d1c;font-family:Manrope,system-ui,sans-serif}
+html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header{
+ position:relative;box-sizing:border-box;min-height:56px!important;
+ padding:6px 10px!important;gap:8px!important;
+ border:1px solid var(--fy-edge);border-radius:12px;
+ background:linear-gradient(115deg,#192b45,#101a2c 60%);
+ box-shadow:0 5px 20px #02071138;
+}
+html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-title{
+ color:var(--fy-ink);font-size:13px!important;letter-spacing:.075em;
+}
+html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header .fy-game-title{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
+}
+html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header .fy-game-nav-button{
+ width:auto!important;min-width:44px!important;height:42px!important;min-height:42px!important;
+ flex:0 0 auto!important;padding:0 12px!important;gap:7px!important;
+}
+.fy-nav-label{font:700 11px/1 Manrope,system-ui,sans-serif;white-space:nowrap;letter-spacing:0}
+html[data-fy-game="cadi-kazan"] .fy-nav-label{display:none!important}
+/* Slot: a single calm navy stage and visually connected control deck. */
+html[data-fy-game="slot"] body,
+html[data-fy-game="slot"] .app-shell.is-slot-game{
+ background:radial-gradient(ellipse at 50% 30%,#1e385e 0%,#111f37 42%,#080d1c 82%)!important;
+}
+html[data-fy-game="slot"] .app-shell.is-slot-game .ambient{opacity:.06!important}
+html[data-fy-game="slot"] .app-shell.is-slot-game .stars{opacity:.14!important}
+html[data-fy-game="slot"] .mode-ribbon{
+ border-color:var(--fy-edge)!important;border-radius:11px!important;
+ background:linear-gradient(180deg,#172a44,#101d32)!important;box-shadow:0 5px 18px #0003!important;
+}
+html[data-fy-game="slot"] .mode-ribbon .hud-stat>span{color:#a9bfd9!important}
+html[data-fy-game="slot"] .board-wrap:not(.free-spin-mode):not(.free-spin-ready){
+ border-radius:15px!important;background:radial-gradient(ellipse at 50% 35%,#1a315252,#0c172b6b)!important;
+ box-shadow:0 0 0 1px #46688d55,inset 0 0 30px #02071255,0 15px 40px #02071133!important;
+}
+html[data-fy-game="slot"] .control-deck{
+ background:linear-gradient(145deg,#142640,#0b172a)!important;border-color:#3a5b82!important;border-radius:14px!important;
+ box-shadow:0 10px 30px #02071180!important;
+}
+html[data-fy-game="slot"] .control-deck .bet-control,
+html[data-fy-game="slot"] .control-deck .auto-control,
+html[data-fy-game="slot"] .control-deck .utility-controls{
+ border-color:#344f72!important;
+}
+html[data-fy-game="slot"] .settings-modal,
+html[data-fy-game="slot"] .info-modal{
+ border-color:#3b567a!important;border-radius:15px!important;background:linear-gradient(155deg,#192b45,#101c30)!important;
+}
+html[data-fy-game="slot"] .spin-button:not(:disabled){
+ background:linear-gradient(155deg,#398cd6,#2459b0)!important;border-color:#77c6ff!important;
+ box-shadow:0 5px 20px #2378d235,inset 0 1px 0 #c0e5ff55!important;
+}
+@media(max-width:620px) and (min-height:760px){
+ html[data-fy-game="slot"] .app-shell:not(.is-lab) .game-stage .board-wrap{margin-top:auto!important}
+ html[data-fy-game="slot"] .app-shell:not(.is-lab) .game-stage .tumble-win-panel{margin-bottom:auto!important}
+}
+/* Roulette: the table keeps its black/red/green meaning. The surrounding
+   stage, history, status and controls share the lobby's midnight palette. */
+html[data-fy-game="roulette"] .roulette-page{
+ background:radial-gradient(ellipse at 50% 28%,#203751 0,#111e31 46%,#080d19 90%)!important;
+}
+html[data-fy-game="roulette"] .fy-game-hud{
+ grid-template-columns:minmax(146px,auto) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 98px!important;
+ border-radius:12px!important;min-height:48px!important;
+ background:linear-gradient(120deg,#192c46,#101b2c)!important;
+}
+html[data-fy-game="roulette"] .fy-roulette-back-slot{display:flex;gap:9px;padding:0 8px;align-items:center;justify-content:flex-start}
+html[data-fy-game="roulette"] .fy-roulette-back-slot .fy-game-title{font-size:11px!important}
+html[data-fy-game="roulette"] .fy-game-hud .fy-game-nav-button{height:40px!important;min-height:40px!important;min-width:40px!important;width:auto!important;padding-inline:8px!important;flex:0 0 auto!important;gap:6px!important}
+html[data-fy-game="roulette"] .fy-roulette-back-slot .fy-nav-label{display:none}
+html[data-fy-game="roulette"] .roulette-top-hud__metric>span{color:#a7bfdc!important}
+html[data-fy-game="roulette"] .roulette-top-hud__metric>strong{color:#edf5ff!important}
+html[data-fy-game="roulette"] .roulette-recent-result{background:#0c1829!important}
+html[data-fy-game="roulette"] .roulette-bet-table{border-color:#58708b!important;box-shadow:0 8px 24px #02071155!important}
+html[data-fy-game="roulette"] .roulette-bet-panel__header,
+html[data-fy-game="roulette"] .roulette-chip-tray,
+html[data-fy-game="roulette"] .roulette-bet-actions{
+ border-color:#385472!important;
+}
+html[data-fy-game="roulette"] .roulette-settings-menu{
+ border-radius:15px!important;color:#e5f0ff!important;
+}
+html[data-fy-game="roulette"] .roulette-audio-control{border-color:#36516f!important;background:#172a44!important}
+html[data-fy-game="roulette"] .roulette-audio-control__copy strong{color:#e4efff!important}
+html[data-fy-game="roulette"] .roulette-audio-control__copy small{color:#a9bfd9!important}
+html[data-fy-game="roulette"] .roulette-main-menu-button{border-color:#42658d!important;color:#dceaff!important;background:#1c304b!important}
+@media(max-width:900px) and (orientation:portrait){
+ html[data-fy-game="roulette"] .roulette-page{--top-hud-height:48px}
+ html[data-fy-game="roulette"] .fy-game-hud{grid-template-columns:46px minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 46px!important}
+ html[data-fy-game="roulette"] .fy-roulette-back-slot{justify-content:center;padding:0}
+ html[data-fy-game="roulette"] .fy-roulette-back-slot .fy-game-title,
+ html[data-fy-game="roulette"] .fy-game-hud .fy-nav-label{display:none}
+ html[data-fy-game="roulette"] .fy-game-hud .fy-game-nav-button{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important}
+}
+/* Blackjack: leave the physical green felt, chips and cards intact; align
+   the surrounding table furniture and dashboard to the navy product shell. */
+html[data-fy-game="blackjack"] .fy-blackjack-header{width:calc(100% - 16px)!important;margin:8px 8px 0;height:56px!important}
+html[data-fy-game="blackjack"] .bj-root{height:calc(100dvh - 64px)!important;background:radial-gradient(ellipse at 50% 12%,#223b54,#101b2a 47%,#080e19 100%)!important}
+html[data-fy-game="blackjack"] .bj-casino-backdrop{background:linear-gradient(180deg,#101c3020,#050b15aa)!important}
+html[data-fy-game="blackjack"] .bj-hud{border-radius:12px!important;border-color:var(--fy-edge)!important;box-shadow:0 6px 22px #02071144!important}
+html[data-fy-game="blackjack"] .bj-hud__pair>span,
+html[data-fy-game="blackjack"] .bj-hud__min>span,
+html[data-fy-game="blackjack"] .bj-hud--status>span{color:#a4bad3!important}
+html[data-fy-game="blackjack"] .bj-hud__pair:first-child strong{color:#e9f4ff!important}
+html[data-fy-game="blackjack"] .bj-console{border:1px solid #334d6b!important;border-radius:12px!important;background:linear-gradient(150deg,#14253a,#0c1727)!important}
+html[data-fy-game="blackjack"] .bj-action--neutral{border-color:#3b5571!important;background:#192b43!important}
+html[data-fy-game="blackjack"] .bj-mobile-seat-tabs button{border-color:#385371!important}
+html[data-fy-game="blackjack"] .bj-live-authority{color:#96abc4!important}
+/* Businesses: one balance, one page title, and compact metric cards. */
+html[data-fy-game="businesses"] .fy-idle-header{margin-bottom:12px!important}
+html[data-fy-game="businesses"] .businesses-header-main{display:none!important}
+html[data-fy-game="businesses"] .stadium-canonical-hero{border-radius:14px 14px 0 0!important}
+html[data-fy-game="businesses"] .stadium-canonical-primary article,
+html[data-fy-game="businesses"] .stadium-canonical-storage,
+html[data-fy-game="businesses"] .stadium-sell-panel,
+html[data-fy-game="businesses"] .stadium-details-open{
+ border-color:#2c4667!important;background:linear-gradient(145deg,#172a42,#101d30)!important;border-radius:12px!important;
+}
+html[data-fy-game="businesses"] .stadium-canonical-primary article>span{color:#a6bfdc!important}
+@media(max-width:620px){
+ html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header{min-height:50px!important;padding:4px 7px!important;gap:5px!important}
+ html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header .fy-game-nav-button{padding-inline:8px!important;gap:5px!important}
+ html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header .fy-game-nav-button svg{width:19px!important;height:19px!important}
+ html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header .fy-game-title{font-size:11px!important}
+ html[data-fy-game="slot"] .fy-game-header .fy-nav-label{display:none}
+ html[data-fy-game="blackjack"] .fy-blackjack-header{height:50px!important;margin-top:5px}
+ html[data-fy-game="blackjack"] .bj-root{height:calc(100dvh - 55px)!important;min-height:550px!important}
+ html[data-fy-game="businesses"] .stadium-canonical-primary{gap:7px!important}
+}
+@media(max-width:350px){
+ html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header .fy-nav-label{display:none}
+}
