@@ -274,3 +274,29 @@ html[data-fy-game="blackjack"] .bj-seat__bet{top:72%}
 }
 html[data-fy-game="businesses"] .stadium-drawer-sheet{overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-bottom:max(30px,env(safe-area-inset-bottom))!important}
 html[data-fy-game="businesses"] .stadium-drawer-head{z-index:5}
+
+/* Short portrait screens have insufficient physical height for the full
+   30-symbol board, an expanded settlement panel and the full control deck.
+   Preserve their natural sizes in document flow rather than hiding results. */
+@media(max-width:620px) and (orientation:portrait) and (max-height:740px){
+ html[data-fy-game="slot"],html[data-fy-game="slot"] body,html[data-fy-game="slot"] #app{
+  height:auto!important;min-height:100%;max-height:none!important;overflow-x:clip!important;overflow-y:visible!important;
+ }
+ html[data-fy-game="slot"]{overflow-y:auto!important;touch-action:pan-y}
+ html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab){
+  height:auto!important;min-height:var(--slot-visual-height,100dvh)!important;max-height:none!important;overflow:visible!important;
+ }
+ html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .game-layout,
+ html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .game-stage{
+  flex:1 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+ }
+ html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .board-wrap{
+  flex:0 0 auto!important;margin-top:4px!important;margin-bottom:4px!important;
+ }
+ html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .tumble-win-panel{
+  flex:0 0 auto!important;margin:4px auto 8px!important;
+ }
+ html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .control-deck{
+  position:relative!important;inset:auto!important;flex:0 0 auto!important;margin-top:8px!important;
+ }
+}
