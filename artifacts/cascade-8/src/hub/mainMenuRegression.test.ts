@@ -32,13 +32,17 @@ describe("main menu regression", () => {
     expect(menuSource).toContain("Gerçek para ile bahis veya ödeme yoktur.");
   });
 
-  it("uses a scoped crimson lobby and responsive mobile navigation", () => {
+  it("uses a scoped navy lobby and responsive mobile navigation", () => {
     const css = readFileSync(fileURLToPath(new URL("./lobby.css", import.meta.url)), "utf8");
     expect(menuSource).toContain('import "./lobby.css"');
     expect(css).toContain(".fy-lobby");
     expect(css).toContain("repeat(5,minmax(0,1fr))");
     expect(css).toContain("repeat(2,minmax(0,1fr))");
     expect(css).toContain("@media(max-width:700px)");
+    expect(menuSource).toContain('classList.add("fy-lobby-page")');
+    expect(css).toContain("html.fy-lobby-page");
+    expect(css).toContain("overflow-y:auto!important");
+    expect(css).toContain("html.fy-lobby-page #app{height:auto!important");
     expect(menuSource).toContain("data-hub-wallet");
     expect(menuSource).toContain('fetch("/api/slot/state"');
   });
