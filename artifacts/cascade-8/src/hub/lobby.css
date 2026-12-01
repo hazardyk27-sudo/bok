@@ -1,0 +1,142 @@
+/* Hub-owned visual theme; intentionally does not style game routes. */
+.fy-lobby{--fy-bg:#080d1c;--fy-panel:#111b30;--fy-border:#253854;--fy-accent:#58b6f5;--fy-text:#f2f7ff;--fy-muted:#a4b4ce;min-height:100dvh;background:radial-gradient(ellipse at 85% 0%,#18335a 0,transparent 47%),#080d1c;color:var(--fy-text);font-family:Manrope,system-ui,sans-serif;font-size:14px}
+.fy-lobby *{box-sizing:border-box}
+.fy-lobby a{color:inherit;text-decoration:none}
+.fy-lobby a:focus-visible,.fy-lobby button:focus-visible{outline:2px solid #83d1ff;outline-offset:3px}
+.fy-header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:1px solid var(--fy-border);background:#0e1729;gap:20px}
+.fy-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;letter-spacing:.05em;white-space:nowrap}
+.fy-brand em{font-style:normal;color:var(--fy-accent)}
+.fy-brand small{display:block;color:var(--fy-muted);font-size:9px;letter-spacing:.23em;margin-top:3px}
+.fy-mark{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:12px;background:linear-gradient(145deg,#5ac2ff,#2350bb);box-shadow:0 6px 26px #3998f52c;color:#fff;font-size:25px}
+.fy-header-actions{display:flex;align-items:center;gap:16px;min-width:0}
+.fy-wallet,.fy-profile{display:flex;align-items:center;gap:10px;min-width:0}
+.fy-wallet{padding:8px 15px;border:1px solid #324c70;border-radius:11px;background:#16263e}
+.fy-wallet-icon{font-size:23px;color:#79c8ff}
+.fy-wallet small,.fy-profile small{display:block;font-size:9px;letter-spacing:.08em;color:var(--fy-muted)}
+.fy-wallet strong{display:block;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fy-profile strong{display:block;font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fy-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#253f65;color:#a8dcff;font-size:20px}
+.fy-layout{display:grid;grid-template-columns:184px minmax(0,1fr);min-height:calc(100dvh - 68px);max-width:1800px;margin:auto}
+.fy-sidebar{display:flex;flex-direction:column;gap:13px;padding:29px 16px;border-right:1px solid var(--fy-border);background:#0e1728}
+.fy-nav-label{font-size:10px;font-weight:800;letter-spacing:.14em;color:#8499b7;padding:0 10px}
+.fy-nav{display:grid;gap:5px;margin-bottom:14px}
+.fy-nav a{display:flex;gap:13px;align-items:center;min-height:48px;padding:10px 12px;border:1px solid transparent;border-radius:10px;color:#c5d5ed;font-weight:700}
+.fy-nav a i,.fy-mobile-nav i{font-size:21px;font-style:normal;color:#94bce4}
+.fy-nav a:hover,.fy-nav .fy-selected{background:linear-gradient(100deg,#244f80,#182d49);border-color:#416da4;color:white}
+.fy-nav .fy-selected i{color:#90d5ff}
+.fy-lobby .fy-ranking{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:0;padding:9px 10px;gap:7px;border:1px solid #385a81;border-radius:10px;background:#192d49;color:#b8ddff;font:700 12px Manrope,system-ui,sans-serif;letter-spacing:0}
+.fy-side-note{margin-top:auto;padding:22px 10px;color:#93adce}
+.fy-side-note .fy-mark{margin-bottom:18px;width:34px;height:34px;font-size:20px}
+.fy-side-note strong{display:block;font-size:12px;line-height:1.7;letter-spacing:.08em;color:#dceaff}
+.fy-side-note small{display:block;font-size:11px;line-height:1.6;margin-top:8px}
+.fy-main{min-width:0;padding:24px clamp(18px,2.5vw,36px) 16px}
+.fy-hero{position:relative;display:flex;align-items:center;overflow:hidden;min-height:218px;border-radius:20px;border:1px solid #375a87;background:radial-gradient(ellipse at 78% 53%,#23528a 0,transparent 58%),linear-gradient(115deg,#101e38,#1b3964 60%,#101b2f);isolation:isolate}
+.fy-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(125deg,transparent 0 62px,#80bcff10 63px,transparent 64px 124px)}
+.fy-hero-copy{position:relative;z-index:2;padding:24px clamp(22px,3vw,45px);max-width:65%}
+.fy-kicker,.fy-eyebrow{font-size:10px;letter-spacing:.15em;font-weight:800;color:#9bc9ed}
+.fy-kicker{display:flex;align-items:center;gap:8px}
+.fy-kicker>span{width:7px;height:7px;border-radius:50%;background:#63c8ff;box-shadow:0 0 12px #63c8ff}
+.fy-hero h1{font-size:clamp(32px,3.4vw,52px);letter-spacing:-.055em;line-height:1.02;margin:17px 0 12px;font-weight:800}
+.fy-hero h1 em{font-style:normal;color:#72ccff}
+.fy-hero p{font-size:14px;color:#c6d9f1;line-height:1.55;margin:0 0 22px}
+.fy-primary{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:44px;border:1px solid #6bbcff;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:800;background:linear-gradient(180deg,#3689e5,#2451b3);box-shadow:0 8px 24px #2266c140}
+.fy-primary:hover{background:#58b6f5}
+.fy-hero-art{position:absolute;right:4%;top:0;width:40%;height:100%;pointer-events:none}
+.fy-orbit{position:absolute;top:50%;left:50%;width:260px;height:260px;border:1px solid #8ccfff55;border-radius:50%;transform:translate(-50%,-50%) rotate(-28deg) scaleY(.62)}
+.fy-orbit-two{width:340px;height:340px;border-color:#8ccfff26;transform:translate(-50%,-50%) rotate(28deg) scaleY(.72)}
+.fy-hero-card{position:absolute;top:50%;left:48%;width:124px;height:178px;background:linear-gradient(145deg,#fef4ed,#bccde5);border:4px solid #fff3e9;border-radius:11px;color:#19395b;font-family:Georgia,serif;font-size:30px;padding:10px;box-shadow:8px 16px 40px #09030790;transform:translate(-50%,-50%) rotate(-13deg)}
+.fy-hero-card span{display:block;text-align:center;font-size:70px;line-height:1.05}
+.fy-hero-card small{font:700 9px Manrope,sans-serif;display:block;text-align:center;letter-spacing:.12em}
+.fy-hero-card-back{left:68%;transform:translate(-50%,-52%) rotate(19deg);color:#b13848}
+.fy-hero-chip{position:absolute;left:12%;bottom:14%;width:65px;height:65px;border:7px dashed #b6e0ff;border-radius:50%;display:grid;place-items:center;background:#285fb2;box-shadow:0 9px 0 #132d60,0 14px 20px #0c0208;transform:rotate(-20deg);font-size:25px}
+.fy-hero-index{position:absolute;right:18px;bottom:12px;color:#a6c9ea;font-size:10px;letter-spacing:.14em}
+.fy-games{scroll-margin-top:16px;margin-top:22px}
+.fy-section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.fy-section-head h2{font-size:26px;line-height:1.15;margin:6px 0 0;letter-spacing:-.035em}
+.fy-game-count{font-size:10px;letter-spacing:.13em;color:#b1cbe5;border:1px solid #2f4869;border-radius:6px;padding:7px 10px;white-space:nowrap}
+.fy-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.fy-game{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid #2a4160;border-radius:14px;background:linear-gradient(150deg,#17243b,#101a2d);transition:transform .18s,border-color .18s}
+.fy-game:hover{border-color:#62bfff;transform:translateY(-3px)}
+.fy-cover{position:relative;display:grid;place-items:center;min-height:132px;aspect-ratio:1.55;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#2b5a93,#1a3153 64%,#111f35);isolation:isolate}
+.fy-cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#ffffff09,transparent 40%),repeating-linear-gradient(135deg,transparent 0 30px,#c4dcff08 31px,transparent 32px 60px)}
+.fy-cover-tag,.fy-cover-caption{position:absolute;left:10px;font-size:8px;font-weight:800;letter-spacing:.09em;color:#c5def6}
+.fy-cover-tag{top:10px}.fy-cover-caption{bottom:9px;opacity:.8}
+.fy-reels{display:flex;align-items:center;gap:4px;padding:8px;border:2px solid #a5cdf3;border-radius:12px;background:linear-gradient(#477db1,#1a355a);box-shadow:0 12px 24px #0c0108a0;transform:rotate(-7deg)}
+.fy-reels span{display:grid;place-items:center;width:clamp(23px,2.45vw,39px);height:48px;background:linear-gradient(#87a6cb,#fff2e5 45%,#daeaff 62%,#6283ac);border-radius:4px;color:#255a9a;font:bold 29px Georgia,serif}
+.fy-wheel{display:grid;place-items:center;width:103px;height:103px;border:6px ridge #d7a276;border-radius:50%;background:repeating-conic-gradient(#b73047 0deg 9.72deg,#201b20 9.72deg 19.44deg);box-shadow:0 8px 0 #5f3031,0 14px 22px #10060e;transform:rotate(-15deg) scaleY(.86)}
+.fy-wheel i{display:grid;place-items:center;width:58px;height:58px;border:4px double #edba86;border-radius:50%;background:radial-gradient(#d7ab74,#61362f);color:#fff0c8;font-style:normal;font-size:31px}
+.fy-cards{display:flex;transform:rotate(-9deg);filter:drop-shadow(0 12px 10px #0b0108a0)}
+.fy-cards i{width:57px;height:81px;padding:5px;background:#f9e9e4;border:2px solid #fff7ee;border-radius:6px;color:#3f222a;font:bold 17px Georgia,serif;font-style:normal}
+.fy-cards i+i{margin-left:-12px;transform:rotate(20deg);color:#b72244}
+.fy-cards span{display:block;text-align:center;font-size:37px}
+.fy-scratch-ticket{width:108px;padding:10px 9px;background:linear-gradient(150deg,#e6bc86,#9f5b46);border:2px dashed #ffe0a6;border-radius:8px;color:#4a1429;transform:rotate(-8deg);box-shadow:0 12px 20px #0b0108a0}
+.fy-scratch-ticket b,.fy-scratch-ticket small{display:block;font-size:10px;letter-spacing:.1em}.fy-scratch-ticket span{display:block;padding:8px 2px;text-align:center;font-size:20px;background:#fae6cf;margin:5px 0;border-radius:4px}
+.fy-stadium{width:112px;height:70px;position:relative;display:grid;place-items:center;border:8px ridge #c6a7ab;border-radius:45%;background:#391824;box-shadow:0 10px 0 #44222c,0 14px 24px #0b0108a0;transform:rotate(-10deg)}
+.fy-stadium i{width:72%;height:62%;border:2px solid #f3d8c5;border-radius:3px;background:repeating-linear-gradient(90deg,#446b56 0 12px,#5b8064 12px 24px)}.fy-stadium b{position:absolute;height:40%;width:23%;border:1px solid #f3d8c5;border-radius:50%}
+.fy-game-copy{display:flex;flex:1;flex-direction:column;padding:14px 12px 12px;min-width:0}
+.fy-game-copy>small{color:#95b8df;font-size:9px;letter-spacing:.08em;font-weight:800}
+.fy-game-copy h3{font-size:clamp(16px,1.45vw,22px);letter-spacing:-.04em;margin:6px 0;overflow-wrap:anywhere}
+.fy-game-copy p{margin:0 0 15px;color:#9fb3ce;font-size:12px;line-height:1.45;min-height:35px}
+.fy-play{display:flex;align-items:center;justify-content:space-between;min-height:42px;margin-top:auto;padding:9px 11px;border:1px solid #3a608d;border-radius:8px;background:#203d63;font-size:13px;font-weight:800;color:#e7f4ff}.fy-game:hover .fy-play{background:#2e6eb8}
+.fy-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;margin-top:20px;padding:12px 0;border-top:1px solid #263b57;color:#a4b4ce;font-size:11px}
+.fy-footer b{color:#6dc7ff;margin-right:4px}.fy-footer>span:first-child{font-weight:800;color:#cadcf2;letter-spacing:.05em}
+.fy-mobile-nav{display:none}
+#app:has(.fy-lobby) .hub-leaderboard-sheet{background:#111c31;border-color:#385a85}
+@media(max-width:1150px){.fy-layout{grid-template-columns:174px minmax(0,1fr)}.fy-main{padding:24px 20px}.fy-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fy-cover{aspect-ratio:1.7;min-height:130px}}
+@media(max-width:700px){.fy-header{height:auto;min-height:70px;padding:12px 14px;gap:8px;flex-wrap:wrap}.fy-brand{font-size:13px;gap:7px;letter-spacing:0}.fy-brand small{font-size:8px}.fy-mark{width:32px;height:32px;font-size:20px}.fy-header-actions{gap:8px;margin-left:auto}.fy-wallet{padding:7px 9px;gap:6px}.fy-wallet-icon{display:none}.fy-wallet strong{font-size:14px}.fy-wallet small{font-size:8px}.fy-profile>span:not(.fy-avatar){display:none}.fy-avatar{width:30px;height:30px}.fy-layout{display:flex;flex-direction:column;min-height:0}.fy-sidebar{display:contents}.fy-sidebar .fy-nav,.fy-sidebar .fy-nav-label,.fy-side-note{display:none}.fy-lobby .fy-ranking{order:2;width:calc(100% - 28px);margin:0 14px 18px;min-height:44px}.fy-main{order:1;padding:14px 14px 8px}.fy-hero{min-height:195px;border-radius:14px}.fy-hero-copy{padding:20px 14px;max-width:74%}.fy-kicker{font-size:8px;letter-spacing:.06em}.fy-hero h1{font-size:clamp(27px,7.2vw,42px);margin:11px 0 8px}.fy-hero p{font-size:12px;margin-bottom:13px;max-width:190px}.fy-primary{font-size:11px;gap:10px;padding:8px 11px}.fy-hero-art{right:-9%;width:50%;opacity:.82;transform:scale(.65);transform-origin:center right}.fy-hero-index{display:none}.fy-games{margin-top:24px}.fy-section-head h2{font-size:23px}.fy-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fy-cover{min-height:126px;aspect-ratio:1.35}.fy-game-copy{padding:11px}.fy-game-copy h3{font-size:19px}.fy-game-copy p{min-height:34px;font-size:11px}.fy-reels span{width:26px}.fy-footer{margin-top:18px;padding:12px 0}.fy-footer small{font-size:10px}.fy-mobile-nav{position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 7px max(7px,env(safe-area-inset-bottom));background:#101b30;border-top:1px solid #345376}.fy-mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:47px;gap:2px;font-size:10px;color:#a8bdd8}.fy-mobile-nav a[aria-current]{color:#76ceff}.fy-mobile-nav i{font-size:21px;line-height:1}}
+@media(prefers-reduced-motion:reduce){.fy-game{transition:none}}
+
+/* Route-scoped native document scrolling. The legacy Slot viewport lock also
+   loads on Hub; do not let that lock clip the lobby or change game gestures. */
+html.fy-lobby-page{height:auto!important;min-height:100%;max-height:none;overflow-x:clip!important;overflow-y:auto!important;scrollbar-gutter:auto;touch-action:pan-y}
+html.fy-lobby-page body,html.fy-lobby-page #app{height:auto!important;min-height:100dvh;max-height:none;overflow:visible!important;touch-action:pan-y;overscroll-behavior-y:auto}
+html.fy-lobby-page:has(body.hub-leaderboard-lock){overflow-y:hidden!important}
+html.fy-lobby-page .fy-lobby{height:auto;min-height:100dvh;overflow:clip visible}
+.fy-game-copy h3{font-size:clamp(18px,1.45vw,22px)}
+@media(max-width:700px){
+ .fy-main{padding:12px 12px 8px}
+ .fy-hero{min-height:176px}
+ .fy-hero-copy{max-width:76%;padding:16px 12px}
+ .fy-hero-art{right:-7%;transform:scale(.58)}
+ .fy-hero h1{font-size:clamp(25px,6.8vw,38px)}
+ .fy-games{margin-top:18px}
+ .fy-grid{gap:10px}
+ .fy-cover{min-height:104px;aspect-ratio:1.55}
+ .fy-game-copy{padding:9px}
+ .fy-game-copy p{min-height:0;margin-bottom:10px}
+ .fy-play{min-height:44px}
+ .fy-mobile-nav{position:sticky;bottom:0}
+ .fy-lobby .fy-ranking{margin-bottom:16px}
+}
+
+/* Profile is a real labelled control rather than an anonymous circle. */
+.fy-profile{border:1px solid #304d74;border-radius:12px;padding:7px 11px;background:linear-gradient(145deg,#1a2c47,#111e34);gap:9px;min-height:46px}
+.fy-profile:hover{border-color:#65bfff;background:#213b5e}
+.fy-profile .fy-avatar{width:34px;height:34px;border:1px solid #3f638f;background:#1c3454;color:#b0dfff;font-size:15px;font-weight:800;flex:none}
+.fy-avatar-signed-in .fy-user-icon{display:none}
+.fy-avatar [hidden]{display:none}
+.fy-profile-copy{display:flex;flex-direction:column;min-width:0;gap:3px}
+.fy-profile-copy small{font-size:9px;font-weight:700;letter-spacing:.065em}
+.fy-profile-copy strong{font-size:13px;line-height:1.25}
+.fy-profile-chevron{color:#85bce9;flex:none}
+.fy-mobile-nav .fy-user-icon{width:21px;height:21px}
+.fy-nav .fy-user-icon{color:#94bce4;flex:none}
+@media(max-width:700px){
+ .fy-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:9px 12px;padding:11px 12px;background:#0e1729}
+ .fy-brand{grid-row:1;grid-column:1;min-width:0}
+ .fy-header-actions{display:contents}
+ .fy-profile{grid-row:1;grid-column:2;max-width:100%;min-height:48px;padding:6px 9px;gap:7px}
+ .fy-profile>span.fy-profile-copy{display:flex;min-width:0}
+ .fy-profile .fy-avatar{width:30px;height:30px}
+ .fy-profile .fy-user-icon{width:18px;height:18px}
+ .fy-profile-copy strong{max-width:102px;font-size:12px}
+ .fy-profile-copy small{font-size:8px;letter-spacing:.035em}
+ .fy-profile-chevron{width:13px;height:13px}
+ .fy-wallet{grid-row:2;grid-column:1/-1;min-height:43px;padding:8px 12px;border-radius:10px;gap:8px;background:#15233b}
+ .fy-wallet-icon{display:block;font-size:18px}
+ .fy-wallet>div{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+ .fy-wallet small{font-size:10px;white-space:nowrap}
+ .fy-wallet strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .fy-mobile-nav a[href="/account"]{font-weight:700}
+}
+@media(max-width:350px){.fy-profile-copy strong{max-width:76px}.fy-profile{padding-inline:6px;gap:5px}.fy-profile-chevron{display:none}.fy-header{column-gap:7px}}
