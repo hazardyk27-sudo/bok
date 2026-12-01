@@ -30,7 +30,7 @@ export function registerRouletteCapturedPlaceIntent(
   // Keep a macrotask safety cleanup so an interrupted event can never leak into
   // a later click, while still allowing capture code to verify consumption in a
   // microtask after bubbling has finished.
-  window.setTimeout(() => {
+  globalThis.setTimeout(() => {
     if (pending?.token === token) {
       pending = null;
     }

@@ -40,7 +40,7 @@ describe("The Office 400-ticket base pool + Michael overlay", () => {
       { symbolId: null, count: 278, multiplierBps: 0 },
     ]);
     expect(OFFICE_POOL_DISTRIBUTION.reduce((sum, entry) => sum + entry.count, 0)).toBe(400);
-    expect(OFFICE_POOL_DISTRIBUTION.some((entry) => entry.symbolId === "MICHAEL")).toBe(false);
+    expect(OFFICE_POOL_DISTRIBUTION.map((entry) => entry.symbolId)).not.toContain("MICHAEL");
   });
 
   it("locks the base pool at 92% RTP", () => {
