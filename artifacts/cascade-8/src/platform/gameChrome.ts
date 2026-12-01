@@ -1,0 +1,121 @@
+import "./gameChrome.css";
+
+type GameRoute = "slot" | "roulette" | "blackjack" | "cadi-kazan" | "businesses";
+const icons = {
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>',
+};
+const titles: Record<GameRoute, string> = {slot:"SLOT",roulette:"ROULETTE",blackjack:"BLACKJACK","cadi-kazan":"CADI KAZAN",businesses:"İŞLETMELER"};
+
+function backLink(existing?: HTMLAnchorElement | null): HTMLAnchorElement {
+  const a = existing ?? document.createElement("a");
+  a.href = "/";
+  a.classList.add("fy-game-nav-button","fy-game-back");
+  a.setAttribute("aria-label","Ana menüye dön");
+  a.innerHTML = icons.back;
+  a.title = "Ana menü";
+  return a;
+}
+function settingsButton(existing?: HTMLButtonElement | null): HTMLButtonElement {
+  const b = existing ?? document.createElement("button");
+  b.type = "button";
+  b.classList.add("fy-game-nav-button","fy-game-settings");
+  b.setAttribute("aria-label","Oyun ayarları ve menüsü");
+  b.title = "Oyun menüsü";
+  b.innerHTML = icons.settings;
+  return b;
+}
+function title(route: GameRoute): HTMLElement {
+  const el = document.createElement("span");
+  el.className = "fy-game-title";
+  el.textContent = titles[route];
+  return el;
+}
+function group(route: GameRoute): HTMLElement {
+  const el = document.createElement("div");
+  el.className = "fy-game-nav-left";
+  el.append(backLink(),title(route));
+  return el;
+}
+
+// Menus use the existing native controls. The two games without an audio
+// settings menu expose their actual rules or existing account/ranking actions.
+function createMenu(trigger: HTMLButtonElement, app: HTMLDivElement, route: "blackjack" | "businesses") {
+  const dialog = document.createElement("dialog");
+  dialog.className = "fy-game-dialog";
+  dialog.setAttribute("aria-label", titles[route] + " oyun menüsü");
+  dialog.innerHTML = '<header><strong>OYUN MENÜSÜ</strong><button type="button" data-fy-close aria-label="Kapat">×</button></header><div class="fy-game-dialog-body"></div><footer><a href="/">Ana menüye dön</a></footer>';
+  const body = dialog.querySelector<HTMLElement>(".fy-game-dialog-body")!;
+  document.body.append(dialog);
+  trigger.setAttribute("aria-haspopup","dialog");
+  trigger.setAttribute("aria-expanded","false");
+  const close = () => dialog.close();
+  dialog.querySelector("[data-fy-close]")!.addEventListener("click",close);
+  dialog.addEventListener("close",()=>{trigger.setAttribute("aria-expanded","false"); trigger.focus();});
+  dialog.addEventListener("click",event=>{if(event.target===dialog)close();});
+  trigger.addEventListener("click",()=>{
+    body.replaceChildren();
+    if(route==="blackjack"){
+      const rules=app.querySelector(".bj-table-rules__panel");
+      const heading=document.createElement("h3"); heading.textContent="Masa kuralları"; body.append(heading);
+      if(rules) {
+        const copy=rules.cloneNode(true) as HTMLElement;
+        copy.className="fy-game-rules-copy";body.append(copy);
+      }else{
+        const status=document.createElement("p");status.textContent="Masa bilgisi yükleniyor.";body.append(status);
+      }
+    }else{
+      const ranking=document.createElement("button");ranking.type="button";ranking.textContent="Servet sıralaması";
+      ranking.addEventListener("click",()=>{close();app.querySelector<HTMLButtonElement>("[data-idle-open-leaderboard]")?.click();});
+      const account=document.createElement("a");account.href="/account";account.textContent="Oyuncu profili";
+      body.append(ranking,account);
+    }
+    dialog.showModal();trigger.setAttribute("aria-expanded","true");
+  });
+  window.addEventListener("pagehide",()=>dialog.remove(),{once:true});
+}
+
+export function installGameChrome(app: HTMLDivElement, route: GameRoute): void {
+  document.documentElement.dataset.fyGame=route;
+  if(route==="slot"){
+    const header=app.querySelector<HTMLElement>(".topbar");
+    const brand=header?.querySelector(".brand");
+    const settings=header?.querySelector<HTMLButtonElement>('[data-modal="settings"]');
+    if(!header||!brand||!settings)return;
+    header.classList.add("fy-game-header");
+    brand.replaceWith(group(route));
+    settingsButton(settings);
+  }else if(route==="roulette"){
+    const hud=app.querySelector<HTMLElement>(".roulette-top-hud");
+    const settings=hud?.querySelector<HTMLButtonElement>("[data-roulette-menu-toggle]");
+    if(!hud||!settings)return;
+    const slot=document.createElement("div");slot.className="fy-roulette-back-slot";slot.append(backLink());hud.prepend(slot);
+    settingsButton(settings);
+    hud.classList.add("fy-game-hud");
+  }else if(route==="cadi-kazan"){
+    const header=app.querySelector<HTMLElement>(".witch-appbar");
+    const back=header?.querySelector<HTMLAnchorElement>(".witch-back");
+    const settings=header?.querySelector<HTMLButtonElement>("[data-witch-menu-toggle]");
+    if(!back||!settings)return;
+    // Keep card-specific palette, layout and orientation. Only replace icons.
+    backLink(back);
+    settingsButton(settings);
+  }else if(route==="blackjack"){
+    const header=document.createElement("header");header.className="fy-game-header fy-blackjack-header";
+    const trigger=settingsButton();header.append(group(route),trigger);
+    // Blackjack replaces the contents of #app on every authoritative render.
+    // The navigation is therefore a persistent sibling, never a game child.
+    app.before(header);createMenu(trigger,app,route);
+  }else{
+    const header=app.querySelector<HTMLElement>(".businesses-header-nav");
+    const back=header?.querySelector<HTMLAnchorElement>(".back-link");
+    if(!header||!back)return;
+    const trigger=settingsButton();
+    // Keep the existing leaderboard button and its handler, but expose it in
+    // the menu. Moving navigation never creates a second game state authority.
+    header.classList.add("fy-game-header","fy-idle-header");
+    const left=document.createElement("div");left.className="fy-game-nav-left";
+    left.append(backLink(back),title(route));header.prepend(left);header.append(trigger);
+    createMenu(trigger,app,route);
+  }
+}
