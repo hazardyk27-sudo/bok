@@ -92,6 +92,28 @@ export function installGameChrome(app: HTMLDivElement, route: GameRoute): void {
     const slot=document.createElement("div");slot.className="fy-roulette-back-slot";slot.append(backLink(),title(route));hud.prepend(slot);
     settingsButton(settings);
     hud.classList.add("fy-game-hud");
+    // Legacy Roulette has neither portrait nor desktop HUD rules for small
+    // landscape devices and large portrait tablets. In that fallback layout
+    // mount the same live HUD above the scrolling game, then restore its
+    // original DOM anchors when the viewport returns to its normal layout.
+    const page = app.querySelector<HTMLElement>(".roulette-page");
+    const panel = app.querySelector<HTMLElement>("[data-roulette-settings-menu]");
+    if(page && panel){
+      const hudAnchor = document.createComment("roulette-hud-anchor");
+      const panelAnchor = document.createComment("roulette-menu-anchor");
+      hud.before(hudAnchor);panel.before(panelAnchor);
+      const fallback=window.matchMedia("(max-width:900px) and (orientation:landscape), (min-width:901px) and (orientation:portrait)");
+      const sync=()=>{
+        page.classList.toggle("fy-roulette-fallback",fallback.matches);
+        if(fallback.matches){
+          page.prepend(hud,panel);
+        }else{
+          hudAnchor.after(hud);panelAnchor.after(panel);
+        }
+      };
+      sync();fallback.addEventListener("change",sync);
+      window.addEventListener("pagehide",()=>fallback.removeEventListener("change",sync),{once:true});
+    }
   }else if(route==="cadi-kazan"){
     const header=app.querySelector<HTMLElement>(".witch-appbar");
     const back=header?.querySelector<HTMLAnchorElement>(".witch-back");
