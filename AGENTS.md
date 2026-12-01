@@ -73,6 +73,9 @@ GitHub is the source of truth for code and branch state.
 - Routine preview release is performed by the serialized `Promote One Game To Replit Preview` workflow.
 - Promotion input is an immutable feature commit SHA, never a moving branch name.
 - Replit never becomes the source of truth.
+- **Mandatory preview synchronization (user directive, 2026-12-01):** Every completed, tested feature, bug fix or other product change must be selectively promoted to GitHub `integration/replit-preview` as part of the same delivery. A feature-only commit is not a completed delivery. Verify the preview commit and report its SHA. Do not leave Hetzner on a feature-only or untracked hotfix; promote first, then deploy the exact verified preview revision when deployment is authorized. If a gate fails or promotion is blocked, report that explicitly and do not claim synchronization.
+- Use the serialized one-game promotion workflow whenever available. If workflow dispatch is unavailable, central integration may use a narrowly scoped, tested pull request containing the exact verified owned files from an immutable feature SHA, preserving other games and checking preview HEAD before merge.
+- Updating GitHub preview does **not** authorize Replit access, sync, publish or deployment. Those require explicit user permission.
 
 ### Replit
 Replit is the runtime/preview consumer only.
