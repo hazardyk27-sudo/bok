@@ -218,3 +218,24 @@ html[data-fy-game="businesses"] .stadium-canonical-primary article>span{color:#a
 @media(max-width:350px){
  html[data-fy-game]:not([data-fy-game="cadi-kazan"]) .fy-game-header .fy-nav-label{display:none}
 }
+
+/* The legacy intermediate viewport has no native HUD display rules. */
+html[data-fy-game="roulette"] .fy-roulette-fallback>.fy-game-hud{
+ position:sticky!important;top:0!important;left:auto!important;transform:none!important;width:100%!important;height:50px!important;
+ display:grid!important;z-index:100!important;align-items:stretch;pointer-events:auto!important;
+ grid-template-columns:minmax(130px,auto) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 98px!important;
+ border:1px solid #36516f!important;margin-bottom:8px;box-sizing:border-box;
+}
+html[data-fy-game="roulette"] .fy-roulette-fallback>.fy-game-hud .roulette-top-hud__metric{display:flex;flex-direction:column;justify-content:center;gap:4px}
+html[data-fy-game="roulette"] .fy-roulette-fallback>.fy-game-hud .roulette-top-hud__metric>span{font-size:9px;letter-spacing:.07em}
+html[data-fy-game="roulette"] .fy-roulette-fallback>.fy-game-hud .roulette-top-hud__metric>strong{font-size:15px}
+html[data-fy-game="roulette"] .fy-roulette-fallback>.fy-game-hud .roulette-top-hud__menu-slot{display:grid;place-items:center}
+html[data-fy-game="roulette"] .fy-roulette-fallback>.roulette-settings-menu:not([hidden]){
+ display:grid!important;position:fixed!important;top:64px!important;right:12px!important;z-index:110!important;width:min(320px,calc(100vw - 24px))!important;
+ max-height:calc(100dvh - 76px);overflow:auto;gap:9px;padding:12px;border:1px solid #36516f;box-shadow:0 12px 50px #0009;pointer-events:auto!important;
+}
+html[data-fy-game="roulette"] .fy-roulette-fallback>.roulette-settings-menu[hidden]{display:none!important}
+@media(max-width:520px){
+ html[data-fy-game="roulette"] .fy-roulette-fallback>.fy-game-hud{grid-template-columns:46px minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 46px!important}
+ html[data-fy-game="roulette"] .fy-roulette-fallback .fy-game-title,html[data-fy-game="roulette"] .fy-roulette-fallback .fy-nav-label{display:none}
+}
