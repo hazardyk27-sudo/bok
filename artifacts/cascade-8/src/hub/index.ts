@@ -11,20 +11,20 @@ const hubRouteShell = (content: string) => `
       <a class="fy-brand" href="/" aria-label="Fahrinin Yolu ana menü"><span class="fy-mark" aria-hidden="true">✦</span><span>FAHRİNİN <em>YOLU</em><small>PLAY CLUB</small></span></a>
       <div class="fy-header-actions">
         <div class="fy-wallet" aria-label="Ortak sanal bakiye"><span class="fy-wallet-icon" aria-hidden="true">▣</span><div><small>ORTAK BAKİYE</small><strong data-hub-wallet>—</strong></div></div>
-        <a class="fy-profile" href="/account" aria-label="Profil ve hesap"><span class="fy-avatar" data-hub-profile-avatar>◎</span><span><strong data-hub-profile-name>Giriş / Kayıt</strong><small data-hub-profile-meta>OYUNCU PROFİLİ</small></span><span aria-hidden="true">›</span></a>
+        <a class="fy-profile" href="/account" aria-label="Profil ve hesap"><span class="fy-avatar"><svg class="fy-user-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span data-hub-profile-avatar hidden></span></span><span class="fy-profile-copy"><small data-hub-profile-meta>OYUNCU PROFİLİ</small><strong data-hub-profile-name>Giriş / Kayıt</strong></span><svg class="fy-profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
       </div>
     </header>
     <div class="fy-layout">
       <aside class="fy-sidebar" aria-label="Ana navigasyon">
         <span class="fy-nav-label">PLATFORM</span>
-        <nav class="fy-nav"><a class="fy-selected" href="/" aria-current="page"><i aria-hidden="true">⌂</i>Ana sayfa</a><a href="#fy-games"><i aria-hidden="true">▦</i>Oyunlar</a><a href="/businesses"><i aria-hidden="true">▥</i>İşletmeler</a><a href="/account"><i aria-hidden="true">◎</i>Profil</a></nav>
+        <nav class="fy-nav"><a class="fy-selected" href="/" aria-current="page"><i aria-hidden="true">⌂</i>Ana sayfa</a><a href="#fy-games"><i aria-hidden="true">▦</i>Oyunlar</a><a href="/businesses"><i aria-hidden="true">▥</i>İşletmeler</a><a href="/account"><svg class="fy-user-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Profil</a></nav>
         <span class="fy-nav-label">TOPLULUK</span>
         <button type="button" class="fy-ranking hub-profile-ranking-cta" data-hub-open-leaderboard aria-haspopup="dialog" aria-expanded="false" aria-label="Servet sıralamasını aç"><span aria-hidden="true">♜</span><span>Servet sıralaması</span><span aria-hidden="true">›</span></button>
         <div class="fy-side-note"><span class="fy-mark" aria-hidden="true">✦</span><strong>TEK HESAP.<br>BEŞ FARKLI DÜNYA.</strong><small>Yalnızca sanal oyun kredileri.</small></div>
       </aside>
       ${content}
     </div>
-    <nav class="fy-mobile-nav" aria-label="Mobil navigasyon"><a href="/" aria-current="page"><i aria-hidden="true">⌂</i>Ana sayfa</a><a href="#fy-games"><i aria-hidden="true">▦</i>Oyunlar</a><a href="/businesses"><i aria-hidden="true">▥</i>İşletmeler</a><a href="/account"><i aria-hidden="true">◎</i>Profil</a></nav>
+    <nav class="fy-mobile-nav" aria-label="Mobil navigasyon"><a href="/" aria-current="page"><i aria-hidden="true">⌂</i>Ana sayfa</a><a href="#fy-games"><i aria-hidden="true">▦</i>Oyunlar</a><a href="/businesses"><i aria-hidden="true">▥</i>İşletmeler</a><a href="/account"><svg class="fy-user-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Profil</a></nav>
   </div>
 `;
 
@@ -54,7 +54,11 @@ function hydrateProfileCard(app: HTMLElement, user: HubProfileUser | null) {
   const name = app.querySelector<HTMLElement>("[data-hub-profile-name]");
   const meta = app.querySelector<HTMLElement>("[data-hub-profile-meta]");
   const wallet = app.querySelector<HTMLElement>("[data-hub-wallet]");
-  if (avatar) avatar.textContent = user?.username.slice(0, 1).toUpperCase() || "◎";
+  if (avatar) {
+    avatar.textContent = user?.username.slice(0, 1).toUpperCase() || "";
+    avatar.hidden = !user;
+    avatar.parentElement?.classList.toggle("fy-avatar-signed-in", Boolean(user));
+  }
   if (name) name.textContent = user?.username || "Giriş / Kayıt";
   if (meta) meta.textContent = user?.userCode || "OYUNCU PROFİLİ";
   if (wallet && user && Number.isSafeInteger(user.balanceCents)) wallet.textContent = formatHubMoney(user.balanceCents);
