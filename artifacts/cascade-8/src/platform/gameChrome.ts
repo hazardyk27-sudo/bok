@@ -130,8 +130,19 @@ export function installGameChrome(app: HTMLDivElement, route: GameRoute): void {
     const settings=header?.querySelector<HTMLButtonElement>('[data-modal="settings"]');
     if(!header||!brand||!settings)return;
     header.classList.add("fy-game-header");
-    brand.replaceWith(group(route));
+    const nav = group(route);
+    brand.replaceWith(nav);
     settingsButton(settings);
+    // Reparent the live HUD, not a copy: all wallet, wager and win references
+    // stay attached to the existing Slot runtime nodes.
+    const stats = app.querySelector<HTMLElement>(".game-stage > .mode-ribbon");
+    if (stats) {
+      stats.classList.add("fy-slot-stats");
+      stats.setAttribute("aria-label", "Slot balance and wins");
+      nav.after(stats);
+      header.classList.add("fy-slot-header");
+      app.querySelector(".app-shell.is-slot-game")?.classList.add("fy-slot-layout");
+    }
   }else if(route==="roulette"){
     const hud=app.querySelector<HTMLElement>(".roulette-top-hud");
     const settings=hud?.querySelector<HTMLButtonElement>("[data-roulette-menu-toggle]");

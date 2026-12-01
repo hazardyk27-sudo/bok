@@ -66,15 +66,36 @@ async function game(name, path, action) {
 
 await game("slot", "/slot", async page => {
   await visible(page, "#phaser-board canvas");
+  for (const id of ["balance", "bet", "win", "bonus-win"]) {
+    assert.equal(await page.locator("#" + id).count(), 1, "duplicate HUD " + id);
+    assert.equal(await page.locator(".fy-slot-header #" + id).count(), 1, "HUD not in header: " + id);
+  }
+  // Stress the actual variable-height settlement container without any API
+  // mutation. Run this even when isolated backend wallet bootstrap fails.
+  await page.evaluate(() => {
+    const panel = document.querySelector("#tumble-win-panel");
+    panel.classList.add("is-active", "is-settling");
+    const settlement = document.querySelector("#tumble-settlement");
+    const probe = document.createElement("div");
+    probe.id = "layout-probe";
+    probe.style.minHeight = "120px";
+    probe.textContent = "Layout QA · expanded settlement";
+    settlement.append(probe);
+  });
+  await separateVertical(page, ".board-wrap", ".tumble-win-panel");
+  await separateVertical(page, ".tumble-win-panel", ".control-deck");
+  await shot(page, "slot-expanded-settlement");
+  await page.evaluate(() => {
+    document.querySelector("#layout-probe")?.remove();
+    document.querySelector("#tumble-win-panel")?.classList.remove("is-active", "is-settling");
+  });
   const spin = await enabled(page, "#spin");
   await spin.click();
   await shot(page, "slot-spinning");
   await enabled(page, "#spin");
   await shot(page, "slot-result");
-  if (width <= 620 && width < height) {
-    await separateVertical(page, ".board-wrap", ".tumble-win-panel");
-    await separateVertical(page, ".tumble-win-panel", ".control-deck");
-  }
+  await separateVertical(page, ".board-wrap", ".tumble-win-panel");
+  await separateVertical(page, ".tumble-win-panel", ".control-deck");
 });
 await game("blackjack", "/blackjack", async page => {
   await page.waitForFunction(() => document.querySelector(".bj-hud--status strong")?.textContent === "PLACE YOUR BETS");

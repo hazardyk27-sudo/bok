@@ -273,28 +273,151 @@ html[data-fy-game="roulette"] .roulette-top-hud.fy-game-hud .fy-game-nav-button{
 html[data-fy-game="businesses"] .stadium-drawer-sheet{overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-bottom:max(30px,env(safe-area-inset-bottom))!important}
 html[data-fy-game="businesses"] .stadium-drawer-head{z-index:5}
 
-/* Short portrait screens have insufficient physical height for the full
-   30-symbol board, an expanded settlement panel and the full control deck.
-   Preserve their natural sizes in document flow rather than hiding results. */
+/* Slot: the HUD, board, payout and controls are real flow rows.
+   Expand the document when a cascade/bonus needs extra height. Never
+   reserve a fixed 84px box for a variable-height settlement. */
+html[data-fy-game="slot"],html[data-fy-game="slot"] body,html[data-fy-game="slot"] #app{
+ height:auto!important;min-height:100%;max-height:none!important;overflow-x:clip!important;overflow-y:visible!important;
+}
+html[data-fy-game="slot"]{overflow-y:auto!important;touch-action:pan-y}
+html[data-fy-game="slot"] .fy-slot-layout{
+ display:flex!important;flex-direction:column!important;align-items:center;
+ height:auto!important;min-height:var(--slot-visual-height,100dvh)!important;max-height:none!important;
+ padding:max(8px,env(safe-area-inset-top)) max(clamp(8px,2.4vw,32px),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(clamp(8px,2.4vw,32px),env(safe-area-inset-left))!important;
+ gap:12px!important;overflow-x:clip!important;overflow-y:visible!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout>.fy-slot-header{
+ display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;
+ width:min(100%,1280px)!important;max-width:1280px!important;
+ flex:0 0 auto!important;height:auto!important;min-height:56px!important;
+ margin:0 auto!important;padding:8px 12px!important;gap:14px!important;
+}
+html[data-fy-game="slot"] .fy-slot-header .fy-game-nav-left{gap:10px!important}
+html[data-fy-game="slot"] .fy-slot-header .fy-game-title{display:none!important}
+html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ min-height:0!important;height:auto!important;margin:0!important;padding:0!important;gap:0!important;
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats>.hud-stat{
+ min-width:0!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:3px!important;padding:3px clamp(5px,1.2vw,18px)!important;border:0!important;border-left:1px solid #344962!important;
+}
+html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats>.hud-stat:first-child{border-left:0!important}
+html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats .hud-stat>span{font:600 10px/1.2 Manrope,system-ui,sans-serif!important;letter-spacing:.045em!important;color:#a6bbd5!important;white-space:nowrap}
+html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats .hud-stat>strong{
+ display:block!important;max-width:100%!important;min-width:0!important;margin:0!important;
+ font:800 clamp(13px,1.45vw,22px)/1.2 Manrope,system-ui,sans-serif!important;
+ letter-spacing:0!important;overflow-wrap:anywhere!important;white-space:normal!important;font-variant-numeric:tabular-nums;
+}
+html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats .bonus-stat>strong{color:#e9c77c!important}
+html[data-fy-game="slot"] .fy-slot-layout>.game-layout,
+html[data-fy-game="slot"] .fy-slot-layout .game-stage{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ width:100%!important;min-width:0!important;max-width:1280px!important;
+ flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;margin:0 auto!important;gap:10px!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .board-wrap{
+ width:min(100%,680px,clamp(320px,calc((100dvh - 265px) * 1.19),680px))!important;
+ flex:0 0 auto!important;height:auto!important;min-height:0!important;
+ margin:0 auto!important;overflow:visible!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout #phaser-board{
+ width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+ aspect-ratio:620 / 520!important;margin:0 auto!important;flex:0 0 auto!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .game-stage:has(.free-spin-calculation:not([hidden])) .board-wrap{
+ width:min(100%,560px,clamp(300px,calc((100dvh - 345px) * 1.19),560px))!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .free-spin-calculation{flex:0 0 auto!important;margin:0 auto!important}
+html[data-fy-game="slot"] .fy-slot-layout .tumble-win-panel{
+ position:relative!important;inset:auto!important;box-sizing:border-box;
+ width:min(100%,520px)!important;height:auto!important;min-height:76px!important;max-height:none!important;
+ flex:0 0 auto!important;margin:0 auto!important;padding:8px 16px!important;
+ overflow:visible!important;border-color:#314965!important;background:linear-gradient(155deg,#14253d,#0e192b)!important;border-radius:12px!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .tumble-win-panel:is(.is-active,.is-settling,.is-free-total){min-height:100px!important}
+html[data-fy-game="slot"] .fy-slot-layout .tumble-win-panel>#tumble{font-size:clamp(30px,4vw,48px)!important;line-height:1.12!important}
+html[data-fy-game="slot"] .fy-slot-layout .tumble-settlement{max-height:none!important;overflow:visible!important}
+html[data-fy-game="slot"] .fy-slot-layout>.control-deck{
+ position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto!important;
+ width:min(100%,1100px)!important;max-width:1100px!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0 auto!important;padding:9px!important;gap:8px!important;box-sizing:border-box;
+ background:linear-gradient(135deg,#172940,#101c2e)!important;border:1px solid #344c6b!important;
+ border-radius:14px!important;box-shadow:0 8px 24px #02071166!important;overflow:visible!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout>.control-deck::before{content:none!important}
+html[data-fy-game="slot"] .fy-slot-layout .control-deck>:is(.bet-control,.auto-control,.utility-controls){
+ min-width:0!important;width:100%!important;min-height:0!important;height:auto!important;padding:8px!important;
+ border:1px solid #2b425e!important;border-radius:10px!important;background:#0e1a2b!important;box-shadow:none!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .bet-stepper{border-color:#2d4663!important;background:#0a1423!important;border-radius:8px!important;min-width:0!important}
+html[data-fy-game="slot"] .fy-slot-layout .bet-stepper button{background:#192c45!important;border-color:#365473!important;color:#cce6ff!important;box-shadow:none!important}
+html[data-fy-game="slot"] .fy-slot-layout .bet-stepper button:disabled{opacity:.45}
+html[data-fy-game="slot"] .fy-slot-layout .auto-trigger{
+ background:linear-gradient(155deg,#213853,#14243a)!important;border-color:#3a5879!important;color:#e3efff!important;
+ box-shadow:none!important;border-radius:9px!important;min-width:0!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .auto-trigger small{border-color:#385574!important;background:#112137!important;color:#c8dfff!important;box-shadow:none!important}
+html[data-fy-game="slot"] .fy-slot-layout .auto-trigger:is(.is-running,[data-state="running"]):not([data-mode="free-spin"]){
+ background:linear-gradient(155deg,#285d86,#16324e)!important;border-color:#75b9ef!important;color:#e8f6ff!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .auto-trigger[data-state="stopping"]{border-color:#ac6c76!important;color:#ffdbdf!important}
+html[data-fy-game="slot"] .fy-slot-layout .auto-trigger[data-mode="free-spin"]{border-color:#d5ac5b!important;color:#ffe1a0!important}
+html[data-fy-game="slot"] .fy-slot-layout .auto-trigger .auto-action-mobile{background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:inherit!important}
+html[data-fy-game="slot"] .fy-slot-layout .spin-button{
+ min-width:0!important;border-radius:10px!important;
+ background:linear-gradient(155deg,#327dbb,#22518a)!important;border:1px solid #6ab6f1!important;
+ color:#f2f8ff!important;box-shadow:inset 0 1px 0 #b8dbff30,0 4px 14px #0a25494d!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .spin-button::after{content:none!important}
+html[data-fy-game="slot"] .fy-slot-layout .spin-button:disabled{background:#21344b!important;border-color:#435a74!important;color:#9eb1c8!important;opacity:.75;box-shadow:none!important;filter:none!important}
+html[data-fy-game="slot"] .fy-slot-layout .utility-button{
+ background:#1b3049!important;border:1px solid #385675!important;border-radius:9px!important;
+ color:#b7cde5!important;box-shadow:none!important;min-width:0!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout .utility-button.is-active{
+ background:linear-gradient(155deg,#24567e,#183954)!important;border-color:#69b5e8!important;color:#e8f6ff!important;
+}
+html[data-fy-game="slot"] .fy-slot-layout>.demo-note{flex:0 0 auto!important;margin:0 auto!important}
+@media(min-width:900px){
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)!important;
+  grid-template-areas:"bet auto spin utility"!important;align-items:stretch!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout .control-deck>:is(.bet-control,.auto-control,.utility-controls,.spin-button){min-height:66px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .auto-trigger{min-height:48px!important;padding-inline:10px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .auto-trigger small{min-width:62px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .utility-button{min-height:48px!important}
+}
+@media(max-width:899px){
+ html[data-fy-game="slot"] .fy-slot-layout>.fy-slot-header{
+  grid-template-columns:minmax(0,1fr) auto!important;gap:6px 8px!important;padding:6px 8px!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-header .fy-game-nav-left{grid-column:1;grid-row:1}
+ html[data-fy-game="slot"] .fy-slot-header .top-actions{grid-column:2;grid-row:1}
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats{grid-column:1 / -1;grid-row:2;padding-top:6px!important;border-top:1px solid #304764!important}
+ html[data-fy-game="slot"] .fy-slot-header .fy-game-title{display:block!important}
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats .hud-stat>strong{font-size:clamp(12px,3.3vw,17px)!important}
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats .hud-stat>span{font-size:9px!important}
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"bet spin" "auto utility"!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout .control-deck>:is(.bet-control,.auto-control,.utility-controls,.spin-button){min-height:58px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .auto-trigger{min-height:44px!important}
+}
 @media(max-width:620px) and (orientation:portrait){
- html[data-fy-game="slot"],html[data-fy-game="slot"] body,html[data-fy-game="slot"] #app{
-  height:auto!important;min-height:100%;max-height:none!important;overflow-x:clip!important;overflow-y:visible!important;
- }
- html[data-fy-game="slot"]{overflow-y:auto!important;touch-action:pan-y}
- html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab){
-  height:auto!important;min-height:var(--slot-visual-height,100dvh)!important;max-height:none!important;overflow:visible!important;
- }
- html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .game-layout,
- html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .game-stage{
-  flex:1 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
- }
- html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .board-wrap{
-  flex:0 0 auto!important;margin-top:4px!important;margin-bottom:4px!important;
- }
- html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .tumble-win-panel{
-  flex:0 0 auto!important;margin:4px auto 8px!important;
- }
- html[data-fy-game="slot"] .app-shell.is-slot-game:not(.is-lab) .control-deck{
-  position:relative!important;inset:auto!important;flex:0 0 auto!important;margin-top:8px!important;
- }
+ html[data-fy-game="slot"] .fy-slot-layout{gap:8px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .game-stage{gap:6px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .board-wrap,
+ html[data-fy-game="slot"] .fy-slot-layout .game-stage:has(.free-spin-calculation:not([hidden])) .board-wrap{width:min(100%,440px)!important}
+ html[data-fy-game="slot"] .fy-slot-layout .tumble-win-panel{min-height:48px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .tumble-win-panel:is(.is-active,.is-settling,.is-free-total){min-height:78px!important}
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck{grid-template-areas:"bet spin" "auto auto" "utility utility"!important}
+}
+@media(max-width:359px){
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:6px!important}
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats>.hud-stat:nth-child(3){border-left:0!important}
 }
