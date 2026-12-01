@@ -139,7 +139,7 @@ html[data-fy-game="slot"] .spin-button:not(:disabled){
  box-shadow:0 5px 20px #2378d235,inset 0 1px 0 #c0e5ff55!important;
 }
 @media(max-width:620px) and (min-height:760px){
- html[data-fy-game="slot"] .app-shell:not(.is-lab) .game-stage .board-wrap{margin-top:auto!important}
+ html[data-fy-game="slot"] .app-shell:not(.is-lab) .game-stage .board-wrap{margin-top:clamp(10px,3dvh,24px)!important}
  html[data-fy-game="slot"] .app-shell:not(.is-lab) .game-stage .tumble-win-panel{margin-bottom:auto!important}
 }
 /* Roulette: the table keeps its black/red/green meaning. The surrounding
@@ -196,7 +196,10 @@ html[data-fy-game="blackjack"] .bj-mobile-seat-tabs button{border-color:#385371!
 html[data-fy-game="blackjack"] .bj-live-authority{color:#96abc4!important}
 /* Businesses: one balance, one page title, and compact metric cards. */
 html[data-fy-game="businesses"] .fy-idle-header{margin-bottom:12px!important}
-html[data-fy-game="businesses"] .businesses-header-main{display:none!important}
+html[data-fy-game="businesses"] .businesses-header-main{display:grid!important;grid-template-columns:minmax(0,1fr);margin-block:0 10px}
+html[data-fy-game="businesses"] .businesses-header-main .businesses-wallet{display:none!important}
+html[data-fy-game="businesses"] .businesses-heading h1,html[data-fy-game="businesses"] .businesses-heading .businesses-kicker{display:none!important}
+html[data-fy-game="businesses"] .businesses-heading p{margin:0!important}
 html[data-fy-game="businesses"] .stadium-canonical-hero{border-radius:14px 14px 0 0!important}
 html[data-fy-game="businesses"] .stadium-canonical-primary article,
 html[data-fy-game="businesses"] .stadium-canonical-storage,
@@ -239,3 +242,35 @@ html[data-fy-game="roulette"] .fy-roulette-fallback>.roulette-settings-menu[hidd
  html[data-fy-game="roulette"] .fy-roulette-fallback>.fy-game-hud{grid-template-columns:46px minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 46px!important}
  html[data-fy-game="roulette"] .fy-roulette-fallback .fy-game-title,html[data-fy-game="roulette"] .fy-roulette-fallback .fy-nav-label{display:none}
 }
+
+/* Active-round geometry: leave room for wager labels, changing action rows,
+   dialogs and result banners instead of clipping them to idle-state sizes. */
+html[data-fy-game="blackjack"] .bj-felt{overflow:visible!important}
+html[data-fy-game="blackjack"] .bj-seat__leave{white-space:nowrap;min-height:28px}
+html[data-fy-game="blackjack"] .bj-seat__badge{bottom:-20px}
+html[data-fy-game="blackjack"] .bj-seat__round-badge{bottom:-22px}
+html[data-fy-game="blackjack"] .bj-seat__bet{top:72%}
+@media(max-width:900px) and (orientation:portrait){
+ html[data-fy-game="blackjack"] .bj-root{min-height:680px!important}
+ html[data-fy-game="blackjack"] .bj-stage{--fy-bj-dock:144px}
+ html[data-fy-game="blackjack"] .bj-stage:has(.bj-console-chip:disabled){--fy-bj-dock:96px}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-mobile-seat-tabs{bottom:calc(var(--fy-bj-dock) + 10px)!important}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-table-shell{bottom:calc(var(--fy-bj-dock) + 70px)!important}
+ html[data-fy-game="blackjack"] .bj-seat__leave{top:-12px;bottom:auto!important;font-size:9px;min-width:68px;padding:4px 6px;min-height:28px}
+ html[data-fy-game="blackjack"] .bj-seat--1{left:19%!important}
+ html[data-fy-game="blackjack"] .bj-seat--5{left:81%!important}
+ html[data-fy-game="blackjack"] .bj-seat__bet{top:77%}
+ html[data-fy-game="blackjack"] .bj-console__round-actions::before{content:none!important}
+ html[data-fy-game="blackjack"] .bj-round-action{white-space:normal;overflow-wrap:anywhere;min-width:0;padding-inline:4px}
+ html[data-fy-game="blackjack"] .bj-hud--status small{overflow-wrap:anywhere}
+}
+@media(max-width:900px) and (orientation:portrait) and (max-height:735px){
+ html[data-fy-game="blackjack"],html[data-fy-game="blackjack"] body,html[data-fy-game="blackjack"] #app{height:auto!important;max-height:none!important;overflow-y:auto!important;touch-action:pan-y}
+}
+@media(max-width:900px) and (orientation:portrait) and (max-height:700px){
+ html[data-fy-game="roulette"] .roulette-page[data-phase="spinning"]{--wheel-size:min(77vw,calc(100dvh - 430px),280px)}
+ html[data-fy-game="roulette"] .roulette-page[data-phase="settled"]{--wheel-size:min(76vw,calc(100dvh - 430px),276px)}
+ html[data-fy-game="roulette"] .roulette-page[data-phase="spinning"],html[data-fy-game="roulette"] .roulette-page[data-phase="settled"]{--spin-table-gap:8px}
+}
+html[data-fy-game="businesses"] .stadium-drawer-sheet{overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-bottom:max(30px,env(safe-area-inset-bottom))!important}
+html[data-fy-game="businesses"] .stadium-drawer-head{z-index:5}
