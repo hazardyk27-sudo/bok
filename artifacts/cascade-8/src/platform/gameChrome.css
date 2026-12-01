@@ -64,3 +64,16 @@ html[data-fy-game="cadi-kazan"] .fy-game-nav-button svg circle{fill:transparent}
  html[data-fy-game="roulette"] .fy-game-hud .roulette-top-hud__metric>strong{font-size:clamp(10px,3.4vw,15px)!important}
 }
 @media(max-width:820px) and (orientation:portrait){html[data-fy-game="cadi-kazan"]{--witch-chrome-size:36px}}
+
+/* Keep navigation order invariant even when legacy business header rules set order. */
+html[data-fy-game="businesses"] .fy-idle-header .fy-game-nav-left{flex-direction:row!important;order:0!important}
+html[data-fy-game="businesses"] .fy-idle-header .fy-game-back{order:0!important}
+html[data-fy-game="businesses"] .fy-idle-header .fy-game-title{order:1!important}
+html[data-fy-game="businesses"] .fy-idle-header .fy-game-settings{order:2!important}
+html[data-fy-game="roulette"] .roulette-top-hud,
+html[data-fy-game="roulette"] .roulette-recent-strip,
+html[data-fy-game="roulette"] .roulette-betting-timer,
+html[data-fy-game="roulette"] .roulette-settings-menu{
+  background:linear-gradient(155deg,#15243a,#0b1421)!important;
+  border-color:#36516f!important;
+}
