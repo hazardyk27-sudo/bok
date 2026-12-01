@@ -531,3 +531,112 @@ html[data-fy-game="slot"] .fy-slot-layout .utility-button{min-height:42px!import
  html[data-fy-game="slot"] .fy-slot-layout .bet-control>.eyebrow{display:none!important}
  html[data-fy-game="slot"] .fy-slot-layout .game-stage:has(.free-spin-calculation:not([hidden])){--fy-calc-h:36px}
 }
+
+/* Mobile Slot deck: two explicit rows, no legacy spanning or implicit tracks.
+   The wager value may wrap at the FREE separator but never be truncated. */
+@media(max-width:899px) and (orientation:portrait){
+ html[data-fy-game="slot"] .fy-slot-layout{
+  --fy-tumble-h:52px;--fy-stage-gap:4px;gap:5px!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout>.fy-slot-header{padding:4px 6px!important;gap:4px 6px!important}
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;padding-top:4px!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats>.hud-stat{padding:2px 4px!important;gap:2px!important;align-items:center!important;text-align:center}
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats .hud-stat>span{font-size:clamp(7px,2.1vw,9px)!important;letter-spacing:0!important}
+ html[data-fy-game="slot"] .fy-slot-header .fy-slot-stats .hud-stat>strong{font-size:clamp(10px,3vw,16px)!important;line-height:1.12!important;overflow-wrap:anywhere!important}
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck{
+  display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;
+  grid-template-rows:58px 48px!important;grid-template-areas:"bet spin" "auto utility"!important;
+  width:min(100%,520px)!important;padding:6px!important;gap:5px!important;
+  align-items:stretch!important;justify-items:stretch!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck>.bet-control{
+  grid-area:bet!important;order:0!important;display:grid!important;
+  grid-template-rows:10px minmax(0,1fr)!important;gap:2px!important;
+  height:100%!important;min-height:0!important;padding:4px!important;align-content:stretch!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout .bet-control>.eyebrow{font-size:8px!important;line-height:10px!important;margin:0!important;letter-spacing:.08em!important}
+ html[data-fy-game="slot"] .fy-slot-layout .bet-stepper{
+  display:grid!important;grid-template-columns:30px minmax(0,1fr) 30px!important;
+  align-items:center!important;gap:3px!important;width:100%!important;height:100%!important;
+  min-height:0!important;margin:0!important;padding:1px!important;box-sizing:border-box!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout .bet-stepper button{
+  width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+  max-width:30px!important;padding:0!important;border-radius:7px!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout .bet-stepper strong{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  margin:0!important;padding:0!important;text-align:center!important;
+  font:800 clamp(11px,3.25vw,15px)/1.1 Manrope,system-ui,sans-serif!important;
+  letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere!important;text-wrap:balance;
+  font-variant-numeric:tabular-nums;overflow:visible!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck>#spin{
+  grid-area:spin!important;order:0!important;width:100%!important;max-width:none!important;
+  height:100%!important;min-height:0!important;display:grid!important;place-items:center!important;
+  padding:0!important;overflow:hidden!important;border-radius:10px!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout #spin .spin-icon{display:none!important}
+ html[data-fy-game="slot"] .fy-slot-layout #spin .spin-label{font-size:clamp(19px,5.4vw,24px)!important;letter-spacing:.04em!important}
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck>.auto-control{
+  grid-area:auto!important;order:0!important;position:relative!important;display:block!important;
+  width:100%!important;height:100%!important;min-height:0!important;padding:0!important;
+  background:none!important;border:0!important;box-shadow:none!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout #auto-toggle{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(42px,35%)!important;gap:3px!important;
+  align-items:stretch!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;
+  padding:3px!important;border-radius:9px!important;box-sizing:border-box!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout #auto-action-desktop,
+ html[data-fy-game="slot"] .fy-slot-layout #auto-selection-desktop{display:none!important}
+ html[data-fy-game="slot"] .fy-slot-layout #auto-action-mobile{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;min-height:0!important;min-width:0!important;padding:0 2px!important;
+  font:800 clamp(9px,2.7vw,12px)/1.1 Manrope,system-ui,sans-serif!important;
+  text-align:center!important;white-space:normal!important;letter-spacing:.01em!important;color:inherit!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout #auto-selection{
+  display:grid!important;place-items:center!important;height:100%!important;min-height:0!important;min-width:0!important;
+  width:100%!important;max-width:none!important;margin:0!important;padding:2px!important;border-radius:6px!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout #auto-selection-mobile{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:2px!important;padding:0!important;min-width:0!important;width:100%!important;height:100%!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout #auto-selection-value{font-size:clamp(12px,3.9vw,17px)!important;line-height:1!important;letter-spacing:0!important}
+ html[data-fy-game="slot"] .fy-slot-layout #auto-selection-label{font-size:8px!important;line-height:1!important;letter-spacing:0!important;padding:0!important;white-space:normal!important;text-align:center!important}
+ html[data-fy-game="slot"] .fy-slot-layout #auto-menu{
+  position:absolute!important;bottom:calc(100% + 5px)!important;top:auto!important;left:0!important;right:auto!important;
+  width:min(290px,calc(100vw - 24px))!important;min-width:0!important;z-index:20!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck>.utility-controls{
+  grid-area:utility!important;order:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;height:100%!important;min-height:0!important;padding:0!important;gap:4px!important;
+  background:none!important;border:0!important;box-shadow:none!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout .utility-button{
+  display:grid!important;grid-template-rows:17px 11px!important;align-content:center!important;justify-items:center!important;gap:3px!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;padding:2px!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout .utility-button .utility-icon{font-size:16px!important;line-height:17px!important;height:17px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .utility-button span:last-child{font-size:8px!important;line-height:11px!important;letter-spacing:0!important}
+ html[data-fy-game="slot"] .fy-slot-layout .utility-button .sound-label-full{display:none!important}
+ html[data-fy-game="slot"] .fy-slot-layout .utility-button .sound-label-compact{display:block!important}
+ /* Native bonus mode hides the paid wager and spin. Keep the deck footprint
+    identical so the board does not jump when free spins start. */
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck.is-free-spin-mode{
+  grid-template-areas:"auto auto" "utility utility"!important;
+ }
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck.is-free-spin-mode>.bet-control,
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck.is-free-spin-mode>#spin{display:none!important}
+ html[data-fy-game="slot"] .fy-slot-layout .tumble-win-panel>#tumble{font-size:clamp(21px,6vw,32px)!important}
+ html[data-fy-game="slot"] .fy-slot-layout .tumble-settlement{font-size:10px!important;line-height:1.05!important}
+}
+@media(max-width:359px) and (orientation:portrait){
+ html[data-fy-game="slot"] .fy-slot-layout>.control-deck{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)!important}
+ html[data-fy-game="slot"] .fy-slot-layout .bet-stepper{grid-template-columns:28px minmax(0,1fr) 28px!important;gap:2px!important}
+ html[data-fy-game="slot"] .fy-slot-layout .bet-stepper button{width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important}
+}
