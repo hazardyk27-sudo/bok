@@ -12,7 +12,7 @@ function backLink(existing?: HTMLAnchorElement | null): HTMLAnchorElement {
   a.href = "/";
   a.classList.add("fy-game-nav-button","fy-game-back");
   a.setAttribute("aria-label","Ana menüye dön");
-  a.innerHTML = icons.back;
+  a.innerHTML = icons.back + '<span class="fy-nav-label">Ana menü</span>';
   a.title = "Ana menü";
   return a;
 }
@@ -22,7 +22,7 @@ function settingsButton(existing?: HTMLButtonElement | null): HTMLButtonElement 
   b.classList.add("fy-game-nav-button","fy-game-settings");
   b.setAttribute("aria-label","Oyun ayarları ve menüsü");
   b.title = "Oyun menüsü";
-  b.innerHTML = icons.settings;
+  b.innerHTML = icons.settings + '<span class="fy-nav-label">Ayarlar</span>';
   return b;
 }
 function title(route: GameRoute): HTMLElement {
@@ -89,7 +89,7 @@ export function installGameChrome(app: HTMLDivElement, route: GameRoute): void {
     const hud=app.querySelector<HTMLElement>(".roulette-top-hud");
     const settings=hud?.querySelector<HTMLButtonElement>("[data-roulette-menu-toggle]");
     if(!hud||!settings)return;
-    const slot=document.createElement("div");slot.className="fy-roulette-back-slot";slot.append(backLink());hud.prepend(slot);
+    const slot=document.createElement("div");slot.className="fy-roulette-back-slot";slot.append(backLink(),title(route));hud.prepend(slot);
     settingsButton(settings);
     hud.classList.add("fy-game-hud");
   }else if(route==="cadi-kazan"){
@@ -114,6 +114,11 @@ export function installGameChrome(app: HTMLDivElement, route: GameRoute): void {
     // Keep the existing leaderboard button and its handler, but expose it in
     // the menu. Moving navigation never creates a second game state authority.
     header.classList.add("fy-game-header","fy-idle-header");
+    const existingNav = app.querySelector(".businesses-sidebar-nav");
+    const rouletteLink = existingNav?.querySelector('a[href="/roulette"]');
+    if(rouletteLink && !existingNav?.querySelector('a[href="/blackjack"]')){
+      const link = document.createElement("a");link.className="businesses-sidebar-item";link.href="/blackjack";link.innerHTML='<span class="businesses-sidebar-item-icon" aria-hidden="true">♠</span><span>BLACKJACK</span>';rouletteLink.after(link);
+    }
     const left=document.createElement("div");left.className="fy-game-nav-left";
     left.append(backLink(back),title(route));header.prepend(left);header.append(trigger);
     createMenu(trigger,app,route);
