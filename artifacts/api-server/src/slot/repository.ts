@@ -229,17 +229,37 @@ export class SlotRepository {
           WHERE r.idempotency_key = $7
           LIMIT 1
        ),
-       settled_wallet AS (
+       existing_wallet AS MATERIALIZED (
+         SELECT session_id
+           FROM shared_wallets
+          WHERE session_id = $2
+       ),
+       updated_wallet AS (
+         UPDATE shared_wallets
+            SET balance_cents = shared_wallets.balance_cents + $1::bigint,
+                updated_at = now()
+          WHERE session_id = $2
+            AND NOT EXISTS (SELECT 1 FROM duplicate)
+            AND ($10::bigint = 0 OR shared_wallets.balance_cents >= $10::bigint)
+         RETURNING balance_cents
+       ),
+       new_wallet AS (
          INSERT INTO shared_wallets (session_id, balance_cents, updated_at)
          SELECT $2::text, $13::bigint + $1::bigint, now()
           WHERE NOT EXISTS (SELECT 1 FROM duplicate)
+            AND NOT EXISTS (SELECT 1 FROM existing_wallet)
+            AND NOT EXISTS (SELECT 1 FROM updated_wallet)
             AND ($10::bigint = 0 OR $13::bigint >= $10::bigint)
          ON CONFLICT (session_id) DO UPDATE
            SET balance_cents = shared_wallets.balance_cents + $1::bigint,
                updated_at = now()
-         WHERE NOT EXISTS (SELECT 1 FROM duplicate)
-           AND ($10::bigint = 0 OR shared_wallets.balance_cents >= $10::bigint)
+         WHERE ($10::bigint = 0 OR shared_wallets.balance_cents >= $10::bigint)
          RETURNING balance_cents
+       ),
+       settled_wallet AS (
+         SELECT balance_cents FROM updated_wallet
+         UNION ALL
+         SELECT balance_cents FROM new_wallet
        ),
        inserted_round AS (
          INSERT INTO slot_rounds
