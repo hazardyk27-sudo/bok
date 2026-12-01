@@ -1,0 +1,66 @@
+/* Shared chrome only. No changes to game mechanics, cards or the scratch themes. */
+html[data-fy-game] .fy-game-nav-button{
+  box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;
+  border:1px solid #3b567a!important;border-radius:10px!important;background:linear-gradient(155deg,#1c304d,#111d31)!important;
+  color:#c5e7ff!important;cursor:pointer;text-decoration:none!important;touch-action:manipulation;pointer-events:auto!important;
+  box-shadow:inset 0 1px 0 #b7ddff0d!important;
+}
+html[data-fy-game] .fy-game-nav-button svg{display:block!important;width:21px!important;height:21px!important;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-fy-game] .fy-game-nav-button svg circle{fill:#15263d}
+html[data-fy-game] .fy-game-nav-button:focus-visible{outline:2px solid #79c9ff!important;outline-offset:2px}
+html[data-fy-game] .fy-game-nav-button:hover{border-color:#7acaff!important;background:#29496d!important}
+.fy-game-header,.fy-game-nav-left{display:flex!important;align-items:center!important;gap:10px!important;min-width:0}
+.fy-game-header{justify-content:space-between!important}
+.fy-game-title{font:800 13px/1.15 Manrope,system-ui,sans-serif!important;letter-spacing:.08em;color:#dceaff;white-space:nowrap}
+html[data-fy-game="slot"] .fy-game-header{min-height:44px!important}
+html[data-fy-game="slot"] .fy-game-header .top-actions{gap:7px}
+html[data-fy-game="slot"] .fy-game-header [data-modal="info"]{width:36px;min-width:36px;height:36px}
+html[data-fy-game="roulette"] .fy-game-hud{grid-template-columns:48px minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 48px!important;min-height:46px!important;overflow:visible!important}
+.fy-roulette-back-slot{display:grid;place-items:center;min-width:0;pointer-events:auto;border-right:1px solid #3b567a66}
+html[data-fy-game="roulette"] .roulette-top-hud__menu-slot{min-width:0!important}
+html[data-fy-game="roulette"] .fy-game-hud .fy-game-nav-button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
+html[data-fy-game="roulette"] .fy-game-hud .fy-game-nav-button svg{width:19px!important;height:19px!important}
+html[data-fy-game="roulette"] .roulette-top-hud__metric{min-width:0!important;padding-inline:4px!important}
+html[data-fy-game="blackjack"] .fy-blackjack-header{position:relative;z-index:45;width:100%;height:56px;box-sizing:border-box;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:#101b2d;border-bottom:1px solid #2d435e}
+html[data-fy-game="blackjack"] .bj-root{height:calc(100dvh - 56px)!important;min-height:560px!important}
+html[data-fy-game="blackjack"] .bj-stage{height:100%!important;min-height:0!important}
+html[data-fy-game="blackjack"] .bj-hud{background:linear-gradient(155deg,#14243b,#0c1421)!important;border-color:#38516c!important}
+html[data-fy-game="blackjack"] .bj-table-rules{display:none}
+html[data-fy-game="blackjack"] .bj-casino-backdrop{background:linear-gradient(180deg,#15243b88,#07111a66)!important}
+html[data-fy-game="businesses"] .fy-idle-header{display:flex!important;min-height:48px!important;margin-bottom:10px!important}
+html[data-fy-game="businesses"] .fy-idle-header .businesses-mobile-brand,
+html[data-fy-game="businesses"] .fy-idle-header .businesses-header-status,
+html[data-fy-game="businesses"] .fy-idle-header [data-idle-open-leaderboard]{display:none!important}
+html[data-fy-game="businesses"] .fy-idle-header .back-link{position:static!important;transform:none!important}
+.fy-game-dialog{box-sizing:border-box;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 28px);padding:0;border:1px solid #3c5778;border-radius:15px;color:#edf5ff;background:#122035;box-shadow:0 24px 90px #0009;font:14px/1.5 Manrope,system-ui,sans-serif;overflow:auto}
+.fy-game-dialog::backdrop{background:#030a15bb;backdrop-filter:blur(4px)}
+.fy-game-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #2f4664}
+.fy-game-dialog header button{width:44px;height:44px;border:1px solid #395b83;border-radius:9px;background:#1d3553;color:#c9e8ff;font-size:24px;cursor:pointer}
+.fy-game-dialog-body{display:grid;gap:10px;padding:18px}
+.fy-game-dialog-body h3{margin:0;font-size:16px}
+.fy-game-dialog-body a,.fy-game-dialog-body button,.fy-game-dialog footer a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid #3b567a;border-radius:9px;background:#1c304d;color:#e1efff;text-decoration:none;font:inherit;cursor:pointer}
+.fy-game-dialog footer{padding:0 18px 18px}
+.fy-game-rules-copy{font-size:12px;color:#c6d8ea}
+.fy-game-rules-copy li{margin:6px 0}
+.fy-game-rules-copy ul{padding-left:19px}
+html[data-fy-game="cadi-kazan"] .fy-game-nav-button{
+  /* Scratch cards retain their own native colors, border and geometry. */
+  width:var(--witch-chrome-size,40px)!important;min-width:var(--witch-chrome-size,40px)!important;height:var(--witch-chrome-size,40px)!important;min-height:0!important;flex-basis:auto!important;
+  background:transparent!important;color:inherit!important;border-color:currentColor!important;box-shadow:none!important;
+}
+html[data-fy-game="cadi-kazan"] .fy-game-nav-button svg circle{fill:transparent}
+@media(max-width:900px) and (orientation:portrait){
+ html[data-fy-game="blackjack"] .bj-hud--bankroll,html[data-fy-game="blackjack"] .bj-hud--status{width:calc(50% - 13px)!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
+ html[data-fy-game="blackjack"] .bj-hud--bankroll{left:8px!important}
+ html[data-fy-game="blackjack"] .bj-hud--status{right:8px!important}
+ html[data-fy-game="blackjack"] .bj-hud__pair strong{font-size:clamp(15px,4.8vw,22px)!important}
+ html[data-fy-game="blackjack"] .bj-hud--status strong{font-size:clamp(12px,3.6vw,17px)!important}
+}
+@media(max-width:620px){
+ .fy-game-title{font-size:12px!important}
+ html[data-fy-game="roulette"] .fy-game-hud{grid-template-columns:42px minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 42px!important;min-height:44px!important}
+ html[data-fy-game="roulette"] .fy-game-hud .fy-game-nav-button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+ html[data-fy-game="roulette"] .fy-game-hud .roulette-top-hud__metric>strong{font-size:clamp(10px,3.4vw,15px)!important}
+}
+@media(max-width:820px) and (orientation:portrait){html[data-fy-game="cadi-kazan"]{--witch-chrome-size:36px}}
