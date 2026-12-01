@@ -47,7 +47,7 @@ describe("main menu regression", () => {
     expect(menuSource).toContain('fetch("/api/auth/me"');
     expect(menuSource).toContain('credentials: "same-origin"');
     expect(menuSource).toContain("data-hub-profile-name");
-    expect(menuSource).toContain("user.userCode");
+    expect(menuSource).toContain("user?.userCode");
     expect(menuSource).toContain("user.balanceCents");
     expect(menuSource).not.toContain("setCurrentUsername");
     expect(leaderboardSource).not.toContain("renderProfileSummary");
