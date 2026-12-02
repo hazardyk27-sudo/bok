@@ -141,12 +141,12 @@ html[data-fy-game="slot"] .spin-button:not(:disabled){
 /* Roulette: the table keeps its black/red/green meaning. The surrounding
    stage, history, status and controls share the lobby's midnight palette. */
 html[data-fy-game="roulette"] .roulette-page{
- background:radial-gradient(ellipse at 50% 28%,#203751 0,#111e31 46%,#080d19 90%)!important;
+ background:radial-gradient(ellipse at 50% 28%,#294b6c 0,#192e47 48%,#101c2f 90%)!important;
 }
 html[data-fy-game="roulette"] .fy-game-hud{
  grid-template-columns:minmax(146px,auto) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 98px!important;
  border-radius:12px!important;min-height:48px!important;
- background:linear-gradient(120deg,#192c46,#101b2c)!important;
+ background:linear-gradient(120deg,#284563,#182d45)!important;
 }
 html[data-fy-game="roulette"] .fy-roulette-back-slot{display:flex;gap:9px;padding:0 8px;align-items:center;justify-content:flex-start}
 html[data-fy-game="roulette"] .fy-roulette-back-slot .fy-game-title{font-size:11px!important}
