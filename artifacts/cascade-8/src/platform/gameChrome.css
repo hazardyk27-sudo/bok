@@ -640,3 +640,16 @@ html[data-fy-game="slot"] .fy-slot-layout .utility-button{min-height:42px!import
  html[data-fy-game="slot"] .fy-slot-layout .bet-stepper{grid-template-columns:28px minmax(0,1fr) 28px!important;gap:2px!important}
  html[data-fy-game="slot"] .fy-slot-layout .bet-stepper button{width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important}
 }
+
+/* Center the mobile payout between the actual aspect-ratio board and the
+   deck. The board stays centered in its existing grid row; the payout
+   shares its unused lower space with the outer five-pixel deck gap.
+   Only the payout position changes, not its reserved height or either
+   neighboring element. The bonus calculation row uses the same geometry. */
+@media(max-width:899px) and (orientation:portrait){
+ html[data-fy-game="slot"] .fy-slot-layout .tumble-win-panel{
+  --fy-board-room: max(0px,calc(100cqh - var(--fy-tumble-h) - var(--fy-calc-h) - 2 * var(--fy-stage-gap)));
+  --fy-board-rendered-h: min(calc(100cqw * 520 / 620),calc(680px * 520 / 620),var(--fy-board-room));
+  translate: 0 calc((5px - var(--fy-stage-gap)) / 2 - (var(--fy-board-room) - var(--fy-board-rendered-h)) / 4);
+ }
+}
