@@ -71,3 +71,8 @@ if (isWitchRoute) {
   const hubModule = await import("./hub");
   hubModule.mountHub(app);
 }
+
+if (isSlotRoute && !isLab || isWitchRoute || isBusinessesRoute || isRouletteRoute || isBlackjackRoute) {
+  const { installGameChrome } = await import("./platform/gameChrome");
+  installGameChrome(app, isWitchRoute ? "cadi-kazan" : isBusinessesRoute ? "businesses" : isRouletteRoute ? "roulette" : isBlackjackRoute ? "blackjack" : "slot");
+}

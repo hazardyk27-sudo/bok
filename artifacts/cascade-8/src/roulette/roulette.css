@@ -120,14 +120,14 @@ button {
 }
 
 .roulette-bet-table {
-  --bet-border: rgba(224, 231, 236, 0.78);
+  --bet-border: rgba(127, 161, 194, 0.32);
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr) 64px;
   grid-template-rows: auto auto auto;
   overflow: hidden;
   border: 1px solid var(--bet-border);
   border-radius: 14px;
-  background: #111519;
+  background: linear-gradient(155deg, #244d74, #172f4b);
 }
 
 .roulette-bet-cell {
@@ -139,8 +139,8 @@ button {
   border-bottom: 1px solid var(--bet-border);
   display: grid;
   place-items: center;
-  color: #f7f8f9;
-  background: #151a1e;
+  color: #e0efff;
+  background: linear-gradient(160deg, #1e4b78, #1b3d60);
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -195,17 +195,17 @@ button {
 .roulette-number-cell.is-red,
 .roulette-zero-cell.is-red {
   background:
-    linear-gradient(145deg, #e6312b, #a91412);
+    linear-gradient(160deg, #a82d43, #791f35);
 }
 
 .roulette-number-cell.is-black {
   background:
-    linear-gradient(145deg, #262b2f, #080a0c);
+    linear-gradient(160deg, #28679e, #194773);
 }
 
 .roulette-zero-cell.is-green {
   background:
-    linear-gradient(145deg, #15944b, #075727);
+    linear-gradient(160deg, #15996f, #12694e);
 }
 
 .roulette-column-bets {
@@ -218,7 +218,7 @@ button {
 .roulette-column-cell {
   min-height: 54px;
   border-right: 0;
-  color: #dbe1e5;
+  color: #e0efff;
   font: 800 11px/1.05 Arial, Helvetica, sans-serif;
   letter-spacing: 0.04em;
 }
@@ -232,7 +232,7 @@ button {
 
 .roulette-dozen-cell {
   min-height: 48px;
-  color: #eef1f3;
+  color: #e0efff;
   font: 800 13px/1 Arial, Helvetica, sans-serif;
   letter-spacing: 0.04em;
 }
@@ -247,7 +247,7 @@ button {
 .roulette-outside-cell {
   min-height: 50px;
   border-bottom: 0;
-  color: #eef1f3;
+  color: #e0efff;
   font: 800 12px/1 Arial, Helvetica, sans-serif;
 }
 
@@ -265,8 +265,8 @@ button {
 
 .roulette-page[data-phase="betting"] .roulette-wheel-panel {
   transform: translateY(-4px) scale(0.80);
-  opacity: 0.76;
-  filter: saturate(0.88) brightness(0.92);
+  opacity: 1;
+  filter: none;
 }
 
 .roulette-page[data-phase="betting"] .roulette-bet-panel {
@@ -303,11 +303,9 @@ button {
     translateY(18px)
     rotateX(6deg)
     scale(0.78);
-  opacity: 0.34;
+  opacity: 1;
   filter:
-    saturate(0.62)
-    brightness(0.62)
-    blur(0.35px);
+    none;
   pointer-events: none;
 }
 
@@ -317,10 +315,9 @@ button {
     translateY(10px)
     rotateX(3deg)
     scale(0.86);
-  opacity: 0.54;
+  opacity: 1;
   filter:
-    saturate(0.78)
-    brightness(0.76);
+    none;
   pointer-events: none;
 }
 
@@ -462,7 +459,7 @@ button {
       translateY(-6px)
       rotateX(4deg)
       scale(0.72);
-    opacity: 0.28;
+    opacity: 1;
   }
 
   .roulette-page[data-phase="settled"] {
@@ -473,7 +470,7 @@ button {
     transform:
       translateY(-3px)
       scale(0.80);
-    opacity: 0.42;
+    opacity: 1;
   }
 }
 
@@ -738,14 +735,14 @@ button {
 }
 
 .roulette-bet-summary span {
-  color: #8f9aa2;
+  color: #b4cee9;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
 
 .roulette-bet-summary strong {
-  color: #ffffff;
+  color: #f4f9ff;
   font-size: 23px;
   line-height: 1;
 }
@@ -759,10 +756,10 @@ button {
 
 .roulette-bet-actions button {
   min-height: 42px;
-  border: 1px solid rgba(219, 225, 229, 0.24);
+  border: 1px solid rgba(127, 161, 194, 0.32);
   border-radius: 11px;
-  color: #dce2e6;
-  background: #171c20;
+  color: #f0f7ff;
+  background: linear-gradient(155deg, #326997, #204766);
   font: 800 11px/1 Arial, Helvetica, sans-serif;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -774,10 +771,10 @@ button {
 }
 
 .roulette-bet-actions .roulette-spin-button {
-  border-color: rgba(232, 238, 242, 0.7);
-  color: #0b0e10;
+  border-color: rgba(127, 161, 194, 0.32);
+  color: #eaf5ff;
   background:
-    linear-gradient(180deg, #f8fafb 0%, #cbd2d7 100%);
+    linear-gradient(155deg, #449bdf, #2267a4);
   font-size: 13px;
   letter-spacing: 0.1em;
 }
@@ -874,7 +871,7 @@ button {
 }
 
 .roulette-page[data-phase="settled"] .roulette-bet-panel {
-  opacity: 0.70;
+  opacity: 1;
 }
 
 @media (max-width: 640px) {
@@ -1032,14 +1029,10 @@ button {
     padding: 8px;
     border:
       1px solid
-      rgba(220, 227, 232, 0.18);
+      rgba(127, 161, 194, 0.32);
     border-radius: 14px;
     background:
-      linear-gradient(
-        180deg,
-        rgba(28, 33, 37, 0.94),
-        rgba(10, 13, 15, 0.97)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 14px 32px
         rgba(0, 0, 0, 0.48),
@@ -1066,7 +1059,7 @@ button {
     transform:
       translateY(-2px)
       scale(0.86);
-    opacity: 0.76;
+    opacity: 1;
   }
 
   .roulette-page[data-phase="settled"] .roulette-bet-cell.is-result-number,
@@ -1457,7 +1450,7 @@ button {
   }
 
   .roulette-recent-result.is-red {
-    color: #c33a35;
+    color: #ff6d7c;
   }
 
   .roulette-recent-result.is-black {
@@ -1465,7 +1458,7 @@ button {
   }
 
   .roulette-recent-result.is-green {
-    color: #78a97a;
+    color: #69d4a3;
   }
 
   .roulette-recent-result.is-empty {
@@ -1549,16 +1542,12 @@ button {
     font-variant-numeric: tabular-nums;
     line-height: 1;
     background:
-      linear-gradient(
-        180deg,
-        rgba(14, 16, 17, 0.97),
-        rgba(4, 5, 6, 0.98)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
   }
 
   .roulette-result-banner__neighbor {
     height: clamp(36px, 9.6vw, 44px);
-    border: 1px solid rgba(228, 217, 192, 0.16);
+    border: 1px solid rgba(127, 161, 194, 0.32);
     border-radius: 6px;
     color: rgba(239, 235, 224, 0.54);
     font-size: clamp(17px, 5vw, 22px);
@@ -1570,7 +1559,7 @@ button {
 
   .roulette-result-banner__number {
     height: clamp(58px, 15.5vw, 70px);
-    border: 1.5px solid rgba(235, 205, 133, 0.92);
+    border: 1.5px solid rgba(127, 161, 194, 0.32);
     border-radius: 7px;
     color: #fffdf6;
     font-size: clamp(32px, 9.4vw, 42px);
@@ -1634,14 +1623,10 @@ button {
     display: grid;
     justify-items: center;
     gap: 4px;
-    border: 1px solid rgba(232, 203, 132, 0.48);
+    border: 1px solid rgba(127, 161, 194, 0.32);
     border-radius: 8px;
     background:
-      linear-gradient(
-        180deg,
-        rgba(13, 15, 16, 0.92),
-        rgba(4, 5, 6, 0.90)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 10px 26px rgba(0, 0, 0, 0.38),
       inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -1710,11 +1695,8 @@ button {
 
   .roulette-page[data-phase="betting"] .roulette-stage {
     transform: translateY(2px) scale(1);
-    opacity: 0.28;
-    filter:
-      saturate(0.70)
-      brightness(0.62)
-      contrast(0.96);
+    opacity: 1;
+    filter: none;
   }
 
   /* ----- table + controls layer ----- */
@@ -1769,14 +1751,14 @@ button {
     inset: -3px -3px -4px;
     pointer-events: none;
     border-radius: 2px;
-    background: rgba(2, 3, 3, 0.22);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    background: transparent;
+    box-shadow: none;
     z-index: -1;
   }
 
   .roulette-bet-table {
-    --bet-border: rgba(241, 234, 218, 0.74);
-    --bet-border-soft: rgba(241, 234, 218, 0.22);
+    --bet-border: rgba(127, 161, 194, 0.32);
+    --bet-border-soft: rgba(127, 161, 194, 0.12);
     position: relative;
     grid-column: 1;
     width: var(--table-width);
@@ -1804,8 +1786,8 @@ button {
     min-width: 0;
     min-height: 0;
     border: 0;
-    color: #f0efe9;
-    background: #070808;
+    color: #e0efff;
+    background: linear-gradient(160deg, #1e4b78, #1b3d60);
     box-shadow: none;
     cursor: pointer;
     touch-action: manipulation;
@@ -1837,7 +1819,7 @@ button {
     border: 0;
     clip-path: none;
     overflow: visible;
-    color: #9acb9b;
+    color: #f0fff7;
     background: transparent !important;
     font:
       780
@@ -1872,7 +1854,7 @@ button {
 
   .roulette-zero-cell::after {
     inset: 1px;
-    background: #07100b;
+    background: linear-gradient(160deg, #15996f, #12694e);
     z-index: 1;
   }
 
@@ -1894,7 +1876,7 @@ button {
     grid-template-rows: repeat(12, var(--number-row));
     border-top: 1px solid var(--bet-border);
     border-left: 1px solid var(--bet-border);
-    background: #070808;
+    background: linear-gradient(155deg, #244d74, #172f4b);
   }
 
   .roulette-number-cell {
@@ -1923,13 +1905,13 @@ button {
   }
 
   .roulette-number-cell.is-red {
-    color: #c43b35;
-    background: #070808;
+    color: #fff4f5;
+    background: linear-gradient(160deg, #a82d43, #791f35);
   }
 
   .roulette-number-cell.is-black {
-    color: #efeee8;
-    background: #070808;
+    color: #f4f9ff;
+    background: linear-gradient(160deg, #28679e, #194773);
   }
 
   .roulette-column-bets {
@@ -1939,7 +1921,7 @@ button {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: var(--column-row);
     border-left: 1px solid var(--bet-border);
-    background: #070808;
+    background: linear-gradient(155deg, #244d74, #172f4b);
   }
 
   .roulette-column-cell {
@@ -1947,8 +1929,8 @@ button {
     min-height: var(--column-row);
     border-right: 1px solid var(--bet-border);
     border-bottom: 1px solid var(--bet-border);
-    color: #d7d6cf;
-    background: #070808;
+    color: #e0efff;
+    background: linear-gradient(160deg, #1e4b78, #1b3d60);
     font:
       810
       clamp(9.5px, calc(var(--table-width) * 0.043), 15px)/1
@@ -1984,7 +1966,7 @@ button {
     grid-template-rows: repeat(3, 1fr);
     border-top: 1px solid var(--bet-border);
     border-left: 1px solid var(--bet-border);
-    background: #070808;
+    background: linear-gradient(155deg, #244d74, #172f4b);
   }
 
   .roulette-dozen-cell,
@@ -1992,8 +1974,8 @@ button {
     min-height: 0;
     border-right: 1px solid var(--bet-border);
     border-bottom: 1px solid var(--bet-border);
-    color: #d6d5ce;
-    background: #070808;
+    color: #e0efff;
+    background: linear-gradient(160deg, #1e4b78, #1b3d60);
     font:
       750
       clamp(10.5px, calc(var(--table-width) * 0.056), 17px)/1
@@ -2032,7 +2014,7 @@ button {
 
   .roulette-dozen-cell,
   .roulette-outside-cell {
-    background: #070808;
+    background: linear-gradient(160deg, #1e4b78, #1b3d60);
   }
 
   .roulette-outside-bets {
@@ -2043,24 +2025,24 @@ button {
     grid-template-rows: repeat(6, 1fr);
     border-top: 1px solid var(--bet-border);
     border-left: 1px solid var(--bet-border);
-    background: #070808;
+    background: linear-gradient(155deg, #244d74, #172f4b);
   }
 
   .roulette-outside-cell .roulette-diamond {
     width: clamp(22px, calc(var(--table-width) * 0.095), 30px);
     height: clamp(22px, calc(var(--table-width) * 0.095), 30px);
-    border: 1.5px solid rgba(241, 234, 218, 0.94);
+    border: 1.5px solid rgba(127, 161, 194, 0.32);
     box-shadow:
       0 2px 5px rgba(0, 0, 0, 0.28),
       inset 0 0 0 1px rgba(255, 255, 255, 0.025);
   }
 
   .roulette-outside-cell.is-red-symbol .roulette-diamond {
-    background: #b9322d;
+    background: linear-gradient(145deg, #f36473, #b12540);
   }
 
   .roulette-outside-cell.is-black-symbol .roulette-diamond {
-    background: #050606;
+    background: linear-gradient(145deg, #6aa9df, #1e4b78);
   }
 
   /*
@@ -2103,7 +2085,7 @@ button {
   .roulette-column-bets,
   .roulette-dozen-bets,
   .roulette-outside-bets {
-    box-shadow: none;
+    box-shadow: 0 8px 24px rgba(5, 14, 28, 0.30);
   }
 
   .roulette-number-cell.is-result-number,
@@ -2251,14 +2233,10 @@ button {
     align-content: center;
     gap: clamp(4px, calc(var(--control-gap) * 0.58), 7px);
     padding: 6px 4px;
-    border: 1px solid rgba(241, 234, 218, 0.14);
+    border: 1px solid rgba(127, 161, 194, 0.32);
     border-radius: 22px;
     background:
-      linear-gradient(
-        180deg,
-        rgba(13, 15, 16, 0.96),
-        rgba(5, 6, 7, 0.94)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 10px 28px rgba(0, 0, 0, 0.34),
       inset 0 1px 0 rgba(255, 255, 255, 0.035);
@@ -2281,13 +2259,9 @@ button {
     right: calc(var(--rail-button-size) + 10px);
     top: 50%;
     transform: translateY(-50%);
-    border: 1px solid rgba(188, 191, 185, 0.30);
+    border: 1px solid rgba(127, 161, 194, 0.32);
     background:
-      linear-gradient(
-        180deg,
-        rgba(12, 14, 15, 0.985),
-        rgba(5, 7, 8, 0.99)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 12px 28px rgba(0, 0, 0, 0.56),
       inset 0 1px 0 rgba(255, 255, 255, 0.035);
@@ -2343,12 +2317,12 @@ button {
     min-width: var(--rail-button-size);
     min-height: var(--rail-button-size);
     padding: 0;
-    border: 1px solid rgba(241, 234, 218, 0.28);
+    border: 1px solid rgba(127, 161, 194, 0.32);
     border-radius: 50%;
     display: grid;
     place-items: center;
-    color: #f4efe3;
-    background: #0b0d0e;
+    color: #f0f7ff;
+    background: linear-gradient(155deg, #326997, #204766);
     box-shadow:
       0 3px 9px rgba(0, 0, 0, 0.34),
       inset 0 1px 0 rgba(255, 255, 255, 0.055),
@@ -2380,8 +2354,8 @@ button {
   }
 
   .roulette-mobile-rail-button[aria-expanded="true"] {
-    border-color: rgba(247, 238, 215, 0.72);
-    background: #151718;
+    border-color: rgba(127, 161, 194, 0.32);
+    background: linear-gradient(155deg, #326997, #204766);
     box-shadow:
       0 5px 12px rgba(0, 0, 0, 0.38),
       0 0 0 1px rgba(247, 238, 215, 0.12),
@@ -2528,9 +2502,9 @@ button {
     gap: 5px;
     overflow-x: auto;
     overflow-y: hidden;
-    border: 1px solid rgba(184, 187, 181, 0.32);
+    border: 1px solid rgba(127, 161, 194, 0.32);
     border-radius: 20px;
-    background: rgba(6, 8, 9, 0.985);
+    background: linear-gradient(155deg, #234c72, #152e4a);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
     backdrop-filter: blur(10px);
     z-index: 20;
@@ -2577,9 +2551,9 @@ button {
     max-width: 94vw;
     margin: 0;
     padding: 6px 8px 7px;
-    border: 1px solid rgba(241, 234, 218, 0.11);
+    border: 1px solid rgba(127, 161, 194, 0.32);
     border-radius: 6px;
-    background: rgba(4, 5, 6, 0.76);
+    background: linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 6px 18px rgba(0, 0, 0, 0.16),
       inset 0 1px 0 rgba(255, 255, 255, 0.018);
@@ -2624,7 +2598,7 @@ button {
   .roulette-bet-summary span {
     max-width: 100%;
     overflow: hidden;
-    color: rgba(226, 219, 204, 0.60);
+    color: #b4cee9;
     font-size: clamp(7.5px, 1.95vw, 9.5px);
     font-weight: 730;
     line-height: 1;
@@ -2635,7 +2609,7 @@ button {
   .roulette-bet-summary strong {
     max-width: 100%;
     overflow: hidden;
-    color: #f1f0ea;
+    color: #f4f9ff;
     font-size: clamp(12px, 3.25vw, 15px);
     font-weight: 810;
     line-height: 1.05;
@@ -2673,10 +2647,10 @@ button {
     min-width: 0;
     min-height: 28px;
     padding: 0 5px;
-    border: 1px solid rgba(241, 234, 218, 0.15);
+    border: 1px solid rgba(127, 161, 194, 0.32);
     border-radius: 5px;
-    color: #d8d2c5;
-    background: #090a0b;
+    color: #f0f7ff;
+    background: linear-gradient(155deg, #326997, #204766);
     font:
       720
       clamp(7px, 1.9vw, 9px)/1
@@ -2689,9 +2663,9 @@ button {
   }
 
   .roulette-bet-actions .roulette-spin-button {
-    border-color: rgba(248, 240, 220, 0.82);
-    color: #0a0b0b;
-    background: #eee8d9;
+    border-color: rgba(127, 161, 194, 0.32);
+    color: #eaf5ff;
+    background: linear-gradient(155deg, #449bdf, #2267a4);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.48),
       0 3px 9px rgba(0, 0, 0, 0.18);
@@ -2806,11 +2780,11 @@ button {
   }
 
   .roulette-page[data-phase="spinning"] .roulette-bet-table {
-    --bet-border: rgba(241, 234, 218, 0.50);
+    --bet-border: rgba(127, 161, 194, 0.32);
   }
 
   .roulette-page[data-phase="settled"] .roulette-bet-table {
-    --bet-border: rgba(241, 234, 218, 0.60);
+    --bet-border: rgba(127, 161, 194, 0.32);
   }
 
   .roulette-page[data-phase="spinning"] .roulette-number-cell:not(.has-bet) > span,
@@ -2818,20 +2792,15 @@ button {
   .roulette-page[data-phase="spinning"] .roulette-column-cell > span:not(.roulette-placed-chip),
   .roulette-page[data-phase="spinning"] .roulette-dozen-cell > span:not(.roulette-placed-chip),
   .roulette-page[data-phase="spinning"] .roulette-outside-cell > span:not(.roulette-diamond):not(.roulette-placed-chip) {
-    opacity: 0.72;
+    opacity: 1;
   }
 
   .roulette-page[data-phase="spinning"] .roulette-table-layout::before,
   .roulette-page[data-phase="settled"] .roulette-table-layout::before {
     inset: -22px -4px -5px;
     background:
-      linear-gradient(
-        180deg,
-        rgba(2, 3, 3, 0) 0%,
-        rgba(2, 3, 3, 0.18) 36%,
-        rgba(2, 3, 3, 0.30) 100%
-      );
-    box-shadow: 0 9px 22px rgba(0, 0, 0, 0.14);
+      transparent;
+    box-shadow: none;
   }
 
   .roulette-page[data-phase="spinning"] .roulette-mobile-control-rail,
@@ -2851,11 +2820,11 @@ button {
   }
 
   .roulette-page[data-phase="spinning"] .roulette-bet-summary span {
-    color: rgba(220, 222, 216, 0.72);
+    color: #b4cee9;
   }
 
   .roulette-page[data-phase="spinning"] .roulette-bet-summary strong {
-    color: #f7f6f0;
+    color: #f4f9ff;
   }
 
   .roulette-page[data-phase="spinning"] .roulette-bet-actions,
@@ -2871,15 +2840,15 @@ button {
   .roulette-page[data-phase="spinning"] .roulette-bet-console {
     width: min(92vw, 400px);
     padding: 6px 8px;
-    border-color: rgba(241, 234, 218, 0.10);
-    background: rgba(4, 5, 6, 0.72);
+    border-color: rgba(127, 161, 194, 0.32);
+    background: linear-gradient(155deg, #234c72, #152e4a);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.14);
     backdrop-filter: blur(4px);
   }
 
   .roulette-page[data-phase="settled"] .roulette-bet-console {
-    border-color: rgba(241, 234, 218, 0.12);
-    background: rgba(4, 5, 6, 0.78);
+    border-color: rgba(127, 161, 194, 0.32);
+    background: linear-gradient(155deg, #234c72, #152e4a);
   }
 }
 
@@ -5216,7 +5185,7 @@ button {
   .roulette-page[data-phase="settled"]
     .roulette-bet-table {
     --bet-border:
-      rgba(241, 234, 218, 0.74);
+      rgba(127, 161, 194, 0.32);
     width:
       var(--roulette-table-design-width) !important;
   }
@@ -5323,10 +5292,9 @@ button {
     inset:
       -3px -3px -4px !important;
     background:
-      rgba(2, 3, 3, 0.22) !important;
+      transparent !important;
     box-shadow:
-      0 10px 24px
-      rgba(0, 0, 0, 0.18) !important;
+      none;
   }
 }
 
@@ -5779,7 +5747,7 @@ button {
   }
 
   .roulette-recent-result.is-red {
-    color: #c33a35;
+    color: #ff6d7c;
   }
 
   .roulette-recent-result.is-black {
@@ -5787,7 +5755,7 @@ button {
   }
 
   .roulette-recent-result.is-green {
-    color: #78a97a;
+    color: #69d4a3;
   }
 
   .roulette-recent-result.is-empty {
@@ -5935,7 +5903,7 @@ button {
 
   .roulette-bet-table {
     --bet-border:
-      rgba(229, 224, 209, 0.72);
+      rgba(127, 161, 194, 0.32);
 
     width: 100%;
     grid-template-columns:
@@ -5958,12 +5926,9 @@ button {
       var(--bet-border);
     border-radius: 5px;
     background:
-      rgba(8, 11, 12, 0.94);
+      linear-gradient(155deg, #244d74, #172f4b);
     box-shadow:
-      0 12px 34px
-      rgba(0, 0, 0, 0.40),
-      inset 0 1px 0
-      rgba(255, 255, 255, 0.035);
+      0 8px 24px rgba(5, 14, 28, 0.30);
   }
 
   .roulette-zero-cell {
@@ -6143,11 +6108,8 @@ button {
     transform:
       translateX(-50%)
       scale(0.96) !important;
-    opacity: 0.56 !important;
-    filter:
-      saturate(0.74)
-      brightness(0.67)
-      contrast(0.96) !important;
+    opacity: 1 !important;
+    filter: none !important;
   }
 
   .roulette-page[data-phase="betting"]
@@ -6172,12 +6134,7 @@ button {
   .roulette-page[data-phase="betting"]
     .roulette-bet-table {
     box-shadow:
-      0 16px 42px
-      rgba(0, 0, 0, 0.48),
-      0 0 0 1px
-      rgba(232, 224, 204, 0.035),
-      inset 0 1px 0
-      rgba(255, 255, 255, 0.035);
+      0 8px 24px rgba(5, 14, 28, 0.30);
   }
 
   /*
@@ -6233,10 +6190,9 @@ button {
       scale(0.62) !important;
     transform-origin:
       center bottom;
-    opacity: 0.82 !important;
+    opacity: 1 !important;
     filter:
-      saturate(0.84)
-      brightness(0.86) !important;
+      none !important;
     pointer-events: none;
     z-index: 17;
   }
@@ -6244,15 +6200,12 @@ button {
   .roulette-page[data-phase="spinning"]
     .roulette-bet-table {
     box-shadow:
-      0 10px 28px
-      rgba(0, 0, 0, 0.34),
-      inset 0 1px 0
-      rgba(255, 255, 255, 0.025);
+      0 8px 24px rgba(5, 14, 28, 0.30);
   }
 
   .roulette-page[data-phase="spinning"]
     .roulette-bet-console {
-    opacity: 0.62;
+    opacity: 1;
   }
 
   /*
@@ -6307,17 +6260,16 @@ button {
       scale(0.68) !important;
     transform-origin:
       center bottom;
-    opacity: 0.92 !important;
+    opacity: 1 !important;
     filter:
-      saturate(0.92)
-      brightness(0.94) !important;
+      none !important;
     pointer-events: none;
     z-index: 17;
   }
 
   .roulette-page[data-phase="settled"]
     .roulette-bet-console {
-    opacity: 0.72;
+    opacity: 1;
   }
 
   /* ----- desktop result layers ----- */
@@ -6377,11 +6329,7 @@ button {
       tabular-nums;
     line-height: 1;
     background:
-      linear-gradient(
-        180deg,
-        rgba(14, 16, 17, 0.97),
-        rgba(4, 5, 6, 0.985)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
   }
 
   .roulette-result-banner__neighbor {
@@ -6393,7 +6341,7 @@ button {
       );
     border:
       1px solid
-      rgba(228, 217, 192, 0.16);
+      rgba(127, 161, 194, 0.32);
     border-radius: 7px;
     color:
       rgba(239, 235, 224, 0.54);
@@ -6420,7 +6368,7 @@ button {
       );
     border:
       1.5px solid
-      rgba(235, 205, 133, 0.92);
+      rgba(127, 161, 194, 0.32);
     border-radius: 8px;
     color: #fffdf6;
     font-size:
@@ -6514,14 +6462,10 @@ button {
       scale(0.96);
     border:
       1px solid
-      rgba(232, 203, 132, 0.48);
+      rgba(127, 161, 194, 0.32);
     border-radius: 9px;
     background:
-      linear-gradient(
-        180deg,
-        rgba(13, 15, 16, 0.92),
-        rgba(4, 5, 6, 0.90)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 12px 30px
       rgba(0, 0, 0, 0.42),
@@ -6669,51 +6613,35 @@ button {
     inset: -5px -5px -6px;
     border-radius: 12px;
     background:
-      linear-gradient(
-        180deg,
-        rgba(33, 37, 38, 0.54),
-        rgba(4, 6, 7, 0.66)
-      );
+      transparent;
     box-shadow:
-      0 18px 46px rgba(0, 0, 0, 0.48),
-      0 0 0 1px rgba(233, 226, 209, 0.055),
-      inset 0 1px 0 rgba(255, 255, 255, 0.045);
+      none;
   }
 
   .roulette-bet-table {
     --bet-border:
-      rgba(229, 224, 210, 0.62);
+      rgba(127, 161, 194, 0.32);
     --bet-border-soft:
-      rgba(229, 224, 210, 0.18);
+      rgba(127, 161, 194, 0.12);
     overflow: hidden;
     border:
       1px solid
-      rgba(229, 224, 210, 0.68);
+      rgba(127, 161, 194, 0.32);
     border-radius: 8px;
     background:
-      linear-gradient(
-        180deg,
-        rgba(8, 10, 11, 0.985),
-        rgba(3, 5, 6, 0.992)
-      );
+      linear-gradient(155deg, #244d74, #172f4b);
     box-shadow:
-      0 16px 38px rgba(0, 0, 0, 0.46),
-      0 0 0 1px rgba(255, 255, 255, 0.025),
-      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      0 8px 24px rgba(5, 14, 28, 0.30);
   }
 
   .roulette-bet-cell {
     border-color:
       var(--bet-border);
-    color: #efece3;
+    color: #e0efff;
     background:
-      linear-gradient(
-        180deg,
-        rgba(10, 12, 13, 0.985),
-        rgba(5, 7, 8, 0.985)
-      );
+      linear-gradient(160deg, #1e4b78, #1b3d60);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.012);
+      none;
     text-rendering:
       geometricPrecision;
   }
@@ -6723,7 +6651,7 @@ button {
       brightness(1.13)
       saturate(1.04);
     box-shadow:
-      inset 0 0 0 1px rgba(244, 237, 219, 0.14),
+      inset 0 0 0 1px rgba(151, 202, 244, 0.30),
       inset 0 1px 0 rgba(255, 255, 255, 0.035);
   }
 
@@ -6731,13 +6659,13 @@ button {
     transform: none;
     filter: brightness(1.18);
     box-shadow:
-      inset 0 0 0 1px rgba(244, 237, 219, 0.28);
+      inset 0 0 0 1px rgba(151, 202, 244, 0.30);
   }
 
   .roulette-bet-cell:focus-visible {
     outline:
       2px solid
-      rgba(244, 222, 161, 0.92);
+      rgba(127, 161, 194, 0.32);
     outline-offset:
       -3px;
     z-index: 12;
@@ -6750,17 +6678,13 @@ button {
     border-color:
       var(--bet-border);
     background:
-      rgba(5, 7, 8, 0.985);
+      linear-gradient(155deg, #244d74, #172f4b);
   }
 
   .roulette-number-cell {
-    color: #f2efe7;
+    color: #e0efff;
     background:
-      linear-gradient(
-        180deg,
-        rgba(9, 11, 12, 0.99),
-        rgba(4, 6, 7, 0.99)
-      ) !important;
+      linear-gradient(160deg, #1e4b78, #1b3d60) !important;
     font-family:
       system-ui,
       -apple-system,
@@ -6784,33 +6708,21 @@ button {
   }
 
   .roulette-number-cell.is-red {
-    color: #d34943;
+    color: #fff4f5;
     background:
-      linear-gradient(
-        180deg,
-        rgba(18, 9, 9, 0.99),
-        rgba(7, 5, 6, 0.99)
-      ) !important;
+      linear-gradient(160deg, #a82d43, #791f35) !important;
   }
 
   .roulette-number-cell.is-black {
-    color: #f2efe7;
+    color: #f4f9ff;
     background:
-      linear-gradient(
-        180deg,
-        rgba(10, 12, 13, 0.99),
-        rgba(4, 6, 7, 0.99)
-      ) !important;
+      linear-gradient(160deg, #28679e, #194773) !important;
   }
 
   .roulette-zero-cell {
-    color: #8ec79d;
+    color: #f0fff7;
     background:
-      linear-gradient(
-        180deg,
-        rgba(8, 26, 17, 0.99),
-        rgba(4, 13, 9, 0.99)
-      ) !important;
+      linear-gradient(160deg, #15996f, #12694e) !important;
     font-family:
       system-ui,
       -apple-system,
@@ -6833,13 +6745,9 @@ button {
   }
 
   .roulette-column-cell {
-    color: #dcd8cc;
+    color: #e0efff;
     background:
-      linear-gradient(
-        180deg,
-        rgba(11, 13, 14, 0.99),
-        rgba(5, 7, 8, 0.99)
-      );
+      linear-gradient(160deg, #1e4b78, #1b3d60);
     font-family:
       system-ui,
       -apple-system,
@@ -6858,13 +6766,9 @@ button {
 
   .roulette-dozen-cell,
   .roulette-outside-cell {
-    color: #e7e2d7;
+    color: #e0efff;
     background:
-      linear-gradient(
-        180deg,
-        rgba(10, 12, 13, 0.99),
-        rgba(5, 7, 8, 0.99)
-      );
+      linear-gradient(160deg, #1e4b78, #1b3d60);
     font-family:
       system-ui,
       -apple-system,
@@ -6908,7 +6812,7 @@ button {
       );
     border:
       1.5px solid
-      rgba(239, 232, 215, 0.86);
+      rgba(127, 161, 194, 0.32);
     box-shadow:
       0 3px 8px rgba(0, 0, 0, 0.40),
       inset 0 0 0 1px rgba(255, 255, 255, 0.035);
@@ -6917,21 +6821,13 @@ button {
   .roulette-outside-cell.is-red-symbol
     .roulette-diamond {
     background:
-      linear-gradient(
-        145deg,
-        #d34a43,
-        #9f2825
-      );
+      linear-gradient(145deg, #f36473, #b12540);
   }
 
   .roulette-outside-cell.is-black-symbol
     .roulette-diamond {
     background:
-      linear-gradient(
-        145deg,
-        #23282b,
-        #050606
-      );
+      linear-gradient(145deg, #6aa9df, #1e4b78);
   }
 
   .roulette-bet-cell
@@ -7019,14 +6915,10 @@ button {
       );
     border:
       1px solid
-      rgba(226, 219, 202, 0.22);
+      rgba(127, 161, 194, 0.32);
     border-radius: 12px;
     background:
-      linear-gradient(
-        180deg,
-        rgba(18, 21, 22, 0.97),
-        rgba(6, 8, 9, 0.985)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 14px 34px rgba(0, 0, 0, 0.42),
       inset 0 1px 0 rgba(255, 255, 255, 0.045);
@@ -7143,7 +7035,7 @@ button {
     max-width: 100%;
     overflow: hidden;
     color:
-      rgba(217, 212, 199, 0.58);
+      #b4cee9;
     font-family:
       system-ui,
       -apple-system,
@@ -7166,7 +7058,7 @@ button {
   .roulette-bet-summary strong {
     max-width: 100%;
     overflow: hidden;
-    color: #f5f1e8;
+    color: #f4f9ff;
     font-family:
       system-ui,
       -apple-system,
@@ -7240,15 +7132,11 @@ button {
       );
     border:
       1px solid
-      rgba(223, 217, 201, 0.22);
+      rgba(127, 161, 194, 0.32);
     border-radius: 9px;
-    color: #ddd9cf;
+    color: #f0f7ff;
     background:
-      linear-gradient(
-        180deg,
-        rgba(34, 38, 40, 0.98),
-        rgba(12, 15, 16, 0.99)
-      );
+      linear-gradient(155deg, #326997, #204766);
     box-shadow:
       0 4px 10px rgba(0, 0, 0, 0.26),
       inset 0 1px 0 rgba(255, 255, 255, 0.045);
@@ -7287,14 +7175,10 @@ button {
   .roulette-bet-actions
     .roulette-spin-button {
     border-color:
-      rgba(225, 219, 204, 0.54);
-    color: #111416;
+      rgba(127, 161, 194, 0.32);
+    color: #eaf5ff;
     background:
-      linear-gradient(
-        180deg,
-        #f4f0e6,
-        #c7c3ba
-      );
+      linear-gradient(155deg, #449bdf, #2267a4);
     font-size:
       clamp(
         10px,
@@ -7509,7 +7393,7 @@ button {
     transform:
       translateX(-50%)
       scale(0.95) !important;
-    opacity: 0.52 !important;
+    opacity: 1 !important;
   }
 
   .roulette-page[data-phase="spinning"] {
@@ -7880,18 +7764,14 @@ button {
       translateY(-50%);
     border:
       1px solid
-      rgba(239, 229, 207, 0.18);
+      rgba(127, 161, 194, 0.32);
     border-radius:
       calc(
         var(--rail-button-size) *
         0.62
       );
     background:
-      linear-gradient(
-        180deg,
-        rgba(16, 18, 19, 0.985),
-        rgba(5, 6, 7, 0.975)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 12px 30px
       rgba(0, 0, 0, 0.42),
@@ -7927,17 +7807,13 @@ button {
     padding: 0;
     border:
       1px solid
-      rgba(239, 229, 207, 0.30);
+      rgba(127, 161, 194, 0.32);
     border-radius: 50%;
     display: grid;
     place-items: center;
-    color: #f3eee2;
+    color: #f0f7ff;
     background:
-      linear-gradient(
-        180deg,
-        #171a1b,
-        #080a0b
-      );
+      linear-gradient(155deg, #326997, #204766);
     box-shadow:
       0 3px 9px
       rgba(0, 0, 0, 0.38),
@@ -7987,8 +7863,8 @@ button {
 
   .roulette-mobile-rail-button[aria-expanded="true"] {
     border-color:
-      rgba(247, 238, 215, 0.72);
-    background: #1b1e1f;
+      rgba(127, 161, 194, 0.32);
+    background: linear-gradient(155deg, #326997, #204766);
   }
 
   .roulette-rail-icon {
@@ -8118,13 +7994,9 @@ button {
       translateY(-50%);
     border:
       1px solid
-      rgba(190, 190, 181, 0.30);
+      rgba(127, 161, 194, 0.32);
     background:
-      linear-gradient(
-        180deg,
-        rgba(13, 15, 16, 0.99),
-        rgba(5, 7, 8, 0.995)
-      );
+      linear-gradient(155deg, #234c72, #152e4a);
     box-shadow:
       0 13px 30px
       rgba(0, 0, 0, 0.58),

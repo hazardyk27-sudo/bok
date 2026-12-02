@@ -755,8 +755,8 @@ function drawCenterDisc(ctx: CanvasRenderingContext2D, radius: number) {
     discRadius,
   );
   wood.addColorStop(0, WHEEL_COLORS.woodGlow);
-  wood.addColorStop(0.34, "#3a4248");
-  wood.addColorStop(0.68, "#151a1e");
+  wood.addColorStop(0.34, "#426b8f");
+  wood.addColorStop(0.68, "#23415f");
   wood.addColorStop(1, WHEEL_COLORS.woodDeep);
 
   ctx.save();
