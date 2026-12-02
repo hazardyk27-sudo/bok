@@ -572,13 +572,13 @@ function createPocketGradient(
   index: number,
 ) {
   const gradient = ctx.createRadialGradient(0, 0, inner, 0, 0, outer);
-  const middle = index % 2 === 0 ? WHEEL_COLORS.green : WHEEL_COLORS.greenAlt;
+  const middle = index % 2 === 0 ? "#29445f" : "#2d4b65";
 
-  gradient.addColorStop(0, WHEEL_COLORS.greenDeep);
-  gradient.addColorStop(0.13, WHEEL_COLORS.greenDark);
+  gradient.addColorStop(0, "#101e30");
+  gradient.addColorStop(0.13, "#1b3048");
   gradient.addColorStop(0.50, middle);
-  gradient.addColorStop(0.78, WHEEL_COLORS.greenLight);
-  gradient.addColorStop(1, WHEEL_COLORS.greenDark);
+  gradient.addColorStop(0.78, "#4a6781");
+  gradient.addColorStop(1, "#1b3048");
   return gradient;
 }
 
@@ -755,8 +755,8 @@ function drawCenterDisc(ctx: CanvasRenderingContext2D, radius: number) {
     discRadius,
   );
   wood.addColorStop(0, WHEEL_COLORS.woodGlow);
-  wood.addColorStop(0.34, "#3a4248");
-  wood.addColorStop(0.68, "#151a1e");
+  wood.addColorStop(0.34, "#314960");
+  wood.addColorStop(0.68, "#172a3d");
   wood.addColorStop(1, WHEEL_COLORS.woodDeep);
 
   ctx.save();
