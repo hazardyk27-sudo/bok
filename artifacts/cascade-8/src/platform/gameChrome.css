@@ -653,3 +653,52 @@ html[data-fy-game="slot"] .fy-slot-layout .utility-button{min-height:42px!import
   translate: 0 calc((5px - var(--fy-stage-gap)) / 2 - (var(--fy-board-room) - var(--fy-board-rendered-h)) / 4);
  }
 }
+
+/* Roulette felt palette: keep every wager cell and its geometry intact.
+   Navy replaces black on the table only; red and zero remain distinct.
+   Do not recolor wheel pockets, chips, winner marks or result history. */
+html[data-fy-game="roulette"] .roulette-page .roulette-bet-table{
+ --bet-border:#526e8c!important;
+ --bet-border-soft:#344e6c!important;
+ background:linear-gradient(155deg,#1b304b,#112139)!important;
+ border-color:#6686a6!important;
+ box-shadow:0 8px 26px #07111e66,inset 0 1px 0 #b4dbff18!important;
+}
+html[data-fy-game="roulette"] .roulette-bet-table :is(.roulette-number-grid,.roulette-column-bets,.roulette-dozen-bets,.roulette-outside-bets){
+ background:#14253b!important;border-color:var(--bet-border)!important;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-bet-cell{
+ color:#e1edfa!important;
+ background:linear-gradient(155deg,#203650,#16283f)!important;
+ border-color:var(--bet-border)!important;
+ text-shadow:0 1px 2px #07132066!important;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-number-cell.is-black{
+ color:#edf5ff!important;
+ background:linear-gradient(155deg,#203b58,#162a43)!important;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-number-cell.is-red{
+ color:#fff2f3!important;
+ background:linear-gradient(155deg,#773c4b,#592a3b)!important;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell{
+ color:#c6ffdf!important;
+ background:linear-gradient(155deg,#24604f,#164638)!important;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-outside-cell.is-red-symbol .roulette-diamond{
+ background:linear-gradient(145deg,#c96b77,#933c50)!important;border-color:#f3b5bd!important;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-outside-cell.is-black-symbol .roulette-diamond{
+ background:linear-gradient(145deg,#294a6a,#162940)!important;border-color:#a4c5e5!important;
+}
+html[data-fy-game="roulette"] .roulette-page[data-phase="betting"] .roulette-bet-table .roulette-bet-cell:hover{
+ filter:brightness(1.14);
+}
+html[data-fy-game="roulette"] .roulette-page .roulette-bet-table .roulette-bet-cell:focus-visible{
+ outline-color:#9dd9ff!important;
+}
+@media(max-width:900px) and (orientation:portrait){
+ html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell{background:transparent!important}
+ html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell::before{background:var(--bet-border)!important}
+ html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell::after{background:linear-gradient(155deg,#24604f,#164638)!important}
+}
