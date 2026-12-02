@@ -654,51 +654,148 @@ html[data-fy-game="slot"] .fy-slot-layout .utility-button{min-height:42px!import
  }
 }
 
-/* Roulette felt palette: keep every wager cell and its geometry intact.
-   Navy replaces black on the table only; red and zero remain distinct.
-   Do not recolor wheel pockets, chips, winner marks or result history. */
+
+/* Roulette: machined blue-steel frame and individually beveled enamel tiles.
+   Lighting is directional (upper left), not neon bloom. All bet hitboxes
+   remain in their original grid, with the original chip and result layers. */
 html[data-fy-game="roulette"] .roulette-page .roulette-bet-table{
- --bet-border:#526e8c!important;
- --bet-border-soft:#344e6c!important;
- background:linear-gradient(155deg,#1b304b,#112139)!important;
- border-color:#6686a6!important;
- box-shadow:0 8px 26px #07111e66,inset 0 1px 0 #b4dbff18!important;
+ --bet-border:#0b182a!important;--bet-border-soft:#20364c!important;
+ background:linear-gradient(135deg,#5a7593 0%,#253e57 24%,#14263b 52%,#3d5a75 78%,#192d42 100%)!important;
+ border-color:#718ba3!important;
+ border-radius:9px!important;
+ box-shadow:inset 0 0 0 1px #b8d2e54a,inset 0 -3px 0 #091320,0 4px 0 #14283b,0 7px 0 #08111e,0 14px 22px #030b155e!important;
+}
+html[data-fy-game="roulette"] .roulette-page .roulette-table-layout::before{
+ background:linear-gradient(165deg,#637e96 0%,#324a60 22%,#182a3d 65%,#0b1726 100%)!important;
+ box-shadow:inset 0 1px 1px #bfd9ec66,inset 0 -3px 2px #08131f,0 5px 0 #07111d,0 12px 20px #02091266!important;
+ border-radius:10px!important;
 }
 html[data-fy-game="roulette"] .roulette-bet-table :is(.roulette-number-grid,.roulette-column-bets,.roulette-dozen-bets,.roulette-outside-bets){
- background:#14253b!important;border-color:var(--bet-border)!important;
+ background:#0c1c30!important;border-color:var(--bet-border)!important;
 }
 html[data-fy-game="roulette"] .roulette-bet-table .roulette-bet-cell{
- color:#e1edfa!important;
- background:linear-gradient(155deg,#203650,#16283f)!important;
+ --tile-top:#39536c;--tile-mid:#263e56;--tile-base:#172b42;--tile-rim:#91b1cc33;--tile-depth:#091728aa;
+ color:#e4edf7!important;
+ background:linear-gradient(135deg,#ffffff0d 0%,transparent 45%,#00000016 100%),linear-gradient(180deg,var(--tile-top) 0%,var(--tile-mid) 42%,var(--tile-base) 100%)!important;
  border-color:var(--bet-border)!important;
- text-shadow:0 1px 2px #07132066!important;
+ box-shadow:inset 1px 1px 0 var(--tile-rim),inset -1px -1px 0 #0a142766,inset 0 -3px 0 var(--tile-depth),inset 0 2px 4px #ffffff0c;
+ text-shadow:0 1px 1px #07111c,0 2px 3px #07111c55!important;
 }
 html[data-fy-game="roulette"] .roulette-bet-table .roulette-number-cell.is-black{
- color:#edf5ff!important;
- background:linear-gradient(155deg,#203b58,#162a43)!important;
+ --tile-top:#3b5b79;--tile-mid:#274761;--tile-base:#183049;--tile-rim:#b9d8f44d;--tile-depth:#0e2236cc;
+ color:#f3f8ff!important;
 }
 html[data-fy-game="roulette"] .roulette-bet-table .roulette-number-cell.is-red{
- color:#fff2f3!important;
- background:linear-gradient(155deg,#773c4b,#592a3b)!important;
+ --tile-top:#9b5360;--tile-mid:#783b4c;--tile-base:#52273a;--tile-rim:#ffd3ce45;--tile-depth:#371526cc;
+ color:#fff2ee!important;
 }
 html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell{
- color:#c6ffdf!important;
- background:linear-gradient(155deg,#24604f,#164638)!important;
+ --tile-top:#397c69;--tile-mid:#286251;--tile-base:#19483b;--tile-rim:#adedd057;--tile-depth:#102c25cc;
+ color:#e0fff0!important;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-column-cell{
+ --tile-top:#405970;--tile-mid:#2c435a;--tile-base:#1b3047;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-dozen-cell{
+ --tile-top:#49637b;--tile-mid:#354e67;--tile-base:#223b54;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-outside-cell{
+ --tile-top:#344e69;--tile-mid:#263f59;--tile-base:#1a3049;
+}
+html[data-fy-game="roulette"] .roulette-bet-table .roulette-outside-cell .roulette-diamond{
+ border-color:#adc3d6!important;box-shadow:inset 2px 2px 1px #ffffff33,inset -2px -2px 2px #00000066,1px 2px 2px #08152499!important;
 }
 html[data-fy-game="roulette"] .roulette-bet-table .roulette-outside-cell.is-red-symbol .roulette-diamond{
- background:linear-gradient(145deg,#c96b77,#933c50)!important;border-color:#f3b5bd!important;
+ background:linear-gradient(135deg,#bd6c74,#813b4d 52%,#4c2437)!important;
 }
 html[data-fy-game="roulette"] .roulette-bet-table .roulette-outside-cell.is-black-symbol .roulette-diamond{
- background:linear-gradient(145deg,#294a6a,#162940)!important;border-color:#a4c5e5!important;
+ background:linear-gradient(135deg,#577895,#2e4e6a 52%,#152a41)!important;
 }
 html[data-fy-game="roulette"] .roulette-page[data-phase="betting"] .roulette-bet-table .roulette-bet-cell:hover{
- filter:brightness(1.14);
+ filter:brightness(1.11);box-shadow:inset 0 0 0 1px #c5e2f68c,inset 0 -3px 0 var(--tile-depth),inset 1px 1px 0 var(--tile-rim);
 }
-html[data-fy-game="roulette"] .roulette-page .roulette-bet-table .roulette-bet-cell:focus-visible{
- outline-color:#9dd9ff!important;
+html[data-fy-game="roulette"] .roulette-page[data-phase="betting"] .roulette-bet-table .roulette-bet-cell:active{
+ filter:brightness(.94);box-shadow:inset 0 2px 4px #081320aa,inset 0 0 0 1px #c5e2f66b;
 }
+html[data-fy-game="roulette"] .roulette-page .roulette-bet-table .roulette-bet-cell:focus-visible{outline-color:#b4ddff!important}
 @media(max-width:900px) and (orientation:portrait){
- html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell{background:transparent!important}
- html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell::before{background:var(--bet-border)!important}
- html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell::after{background:linear-gradient(155deg,#24604f,#164638)!important}
+ html[data-fy-game="roulette"] .roulette-page{
+  --fy-table-design-width:min(86vw,calc((100dvh - var(--mobile-safe-bottom) - clamp(54px,8.5dvh,76px))/1.731));
+  --roulette-table-design-width:var(--fy-table-design-width)!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page:is([data-phase="spinning"],[data-phase="settled"]){
+  --wheel-size:min(94vw,418px,calc((100dvh - var(--mobile-chrome-bottom) - 24px)*.49))!important;
+  --table-width:var(--fy-table-design-width)!important;
+  --table-top:calc(var(--mobile-chrome-bottom) + var(--wheel-size) + var(--spin-table-gap))!important;
+  --fy-table-room:calc(100dvh - var(--table-top) - var(--mobile-safe-bottom) - 12px);
+  --fy-table-scale:min(.64,calc(var(--fy-table-room)/(var(--fy-table-design-width)*1.79)));
+ }
+ html[data-fy-game="roulette"] .roulette-page:is([data-phase="spinning"],[data-phase="settled"]) .roulette-table-layout{
+  transform:translateX(-56.5%) scale(var(--fy-table-scale))!important;
+  transform-origin:50% 0!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page .roulette-table-layout{
+  transition:top 460ms cubic-bezier(.2,.78,.2,1),transform 460ms cubic-bezier(.2,.78,.2,1)!important;
+ }
+ html[data-fy-game="roulette"] .roulette-bet-table{
+  border-radius:0 0 7px 7px!important;box-shadow:0 3px 0 #14283b,0 5px 0 #08111e,0 9px 14px #030b1544!important;
+ }
+ html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell{
+  background:transparent!important;box-shadow:none!important;
+ }
+ html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell::before{background:#7391a6!important}
+ html[data-fy-game="roulette"] .roulette-bet-table .roulette-zero-cell::after{
+  background:linear-gradient(145deg,#4a8d76,#286251 48%,#19483b 100%)!important;
+  box-shadow:inset 0 2px 0 #b9edcb44,inset 0 -3px 0 #102c25!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page[data-phase="betting"] .roulette-bet-table .roulette-zero-cell:is(:hover,:active){box-shadow:none}
+}
+@media(max-width:360px) and (orientation:portrait){
+ html[data-fy-game="roulette"] .roulette-page{
+  --fy-table-design-width:min(83vw,calc((100dvh - var(--mobile-safe-bottom) - clamp(50px,8dvh,66px))/1.731));
+ }
+}
+/* Keep the desktop spin panel above the wheel and fully within the page.
+   It remains an intact scaled table rather than clipping the lower rows. */
+@media(min-width:901px) and (orientation:landscape){
+ html[data-fy-game="roulette"] .roulette-page:is([data-phase="spinning"],[data-phase="settled"]){
+  --desktop-wheel-size:min(54vw,64dvh,740px)!important;
+  --wheel-size:var(--desktop-wheel-size)!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page:is([data-phase="spinning"],[data-phase="settled"]) .roulette-bet-panel{
+  opacity:1!important;filter:none!important;z-index:17!important;
+ }
+}
+/* The legacy horizontal phone fallback previously placed the entire table
+   below the wheel, outside the viewport. In active phases use two columns. */
+@media(max-width:900px) and (orientation:landscape){
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]){
+  min-height:100dvh!important;height:100dvh!important;overflow:hidden!important;
+  --wheel-size:min(36vw,calc(100dvh - 90px))!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-game-shell{
+  display:grid!important;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+  width:100%!important;height:calc(100dvh - 58px)!important;min-height:0!important;
+  padding:6px 12px!important;gap:10px!important;align-items:center!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-wheel-panel{
+  width:100%!important;min-height:0!important;transform:none!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-bet-panel{
+  padding:4px!important;min-height:0!important;transform:none!important;opacity:1!important;filter:none!important;background:none!important;border:none!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-table-layout{display:block!important}
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-bet-table{
+  grid-template-columns:34px minmax(0,1fr) 33px!important;grid-template-rows:auto auto auto!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-number-grid{
+  grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(3,30px)!important;
+ }
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-column-bets{grid-template-rows:repeat(3,30px)!important}
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-bet-cell{min-width:0!important;min-height:28px!important;font-size:10px!important;padding:0!important}
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-bet-panel__header,
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-chip-tray,
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-bet-actions,
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-mobile-control-rail{display:none!important}
+ html[data-fy-game="roulette"] .roulette-page.fy-roulette-fallback:is([data-phase="spinning"],[data-phase="settled"]) .roulette-bet-console{position:relative!important;min-height:0!important;padding:4px!important;gap:4px!important;margin:6px 0 0!important}
 }
