@@ -158,10 +158,6 @@ html[data-fy-game="roulette"] .roulette-recent-result{background:#0c1829!importa
 html[data-fy-game="roulette"] .roulette-settings-menu{
  border-radius:15px!important;color:#e5f0ff!important;
 }
-html[data-fy-game="roulette"] .roulette-audio-control{border-color:#36516f!important;background:#172a44!important}
-html[data-fy-game="roulette"] .roulette-audio-control__copy strong{color:#e4efff!important}
-html[data-fy-game="roulette"] .roulette-audio-control__copy small{color:#a9bfd9!important}
-html[data-fy-game="roulette"] .roulette-main-menu-button{border-color:#42658d!important;color:#dceaff!important;background:#1c304b!important}
 @media(max-width:900px) and (orientation:portrait){
  html[data-fy-game="roulette"] .roulette-page{--top-hud-height:48px}
  html[data-fy-game="roulette"] .fy-game-hud{grid-template-columns:46px minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 46px!important}
