@@ -173,7 +173,7 @@ export class GoalRushScene extends Phaser.Scene {
   // break, then restore the labels for the existing payout reveal.
   this.labels.forEach(l=>l.text.setVisible(false));
   const targets=[...winning].flatMap(i=>this.sprites[i]?[{i,s:this.sprites[i]!}]:[]);
-  await Promise.all(targets.map(({s})=>this.motion(s.image,{scaleX:s.image.scaleX*1.08,scaleY:s.image.scaleY*1.08},time(70),0,"Quad.Out")));
+  await Promise.all(targets.map(({s})=>this.motion(s.image,{scaleX:s.image.scaleX*1.025,scaleY:s.image.scaleY*1.025},time(70),0,"Quad.Out")));
   if(this.instant){
    for(const {i,s} of targets){s.image.destroy();this.sprites[i]=undefined;}
    this.labels.forEach(l=>l.text.setVisible(true));this.count();return;
@@ -184,28 +184,28 @@ export class GoalRushScene extends Phaser.Scene {
    const {x,y}=center(i);
    for(let j=0;j<6;j++){
     const angle=(j+.5)*Math.PI/3-.16;
-    const im=this.add.image(x,y,"gr-shard-"+s.id+"-"+j).setDisplaySize(CREST_SIZE*1.08,CREST_SIZE*1.08).setDepth(6);
-    shards.push({im,x,y,angle,distance:CELL*(.42+(j%3)*.045),turn:(j%2?1:-1)*(.24+j*.025),scale:im.scaleX});
+    const im=this.add.image(x,y,"gr-shard-"+s.id+"-"+j).setDisplaySize(CREST_SIZE*.96,CREST_SIZE*.96).setDepth(6);
+    shards.push({im,x,y,angle,distance:CELL*(.252+(j%3)*.027),turn:(j%2?1:-1)*(.12+j*.0125),scale:im.scaleX});
    }
-   const flash=this.acquireFx(this.particles,x,y,CELL*.29,0xffe1a0,false);
-   flash.setDepth(3).setAlpha(.65);flashes.push(flash);
+   const flash=this.acquireFx(this.particles,x,y,CELL*.19,0xffe1a0,false);
+   flash.setDepth(3).setAlpha(.30);flashes.push(flash);
    s.image.destroy();this.sprites[i]=undefined;
   }
   this.host.dataset.shardCount=String(shards.length);
   const duration=Math.max(55,Math.round(time(390)/this.speed));
   // One shared driver: travel and opacity have separate envelopes.
-  // Stay opaque through the separation and readable until the last third.
+  // Keep the short separation leg readable, then gently shrink and fade.
   await new Promise<void>(resolve=>{
    const driver={progress:0};let ended=false;let tween:Phaser.Tweens.Tween;let watchdog:number;
    const draw=()=>{
     const p=driver.progress;
     const travel=1-(1-p)**2.6;
-    const alpha=p<.68?1:Math.max(0,1-((p-.68)/.32)**1.5);
+    const alpha=p<.42?.94:.94*Math.max(0,1-((p-.42)/.58)**1.25);
     for(const {im,x,y,angle,distance,turn,scale} of shards){
-     im.setPosition(x+Math.cos(angle)*distance*travel,y+Math.sin(angle)*distance*travel+CELL*.075*p*p);
-     im.setRotation(turn*travel).setScale(scale*(1-.14*p)).setAlpha(alpha);
+     im.setPosition(x+Math.cos(angle)*distance*travel,y+Math.sin(angle)*distance*travel+CELL*.035*p*p);
+     im.setRotation(turn*travel).setScale(scale*(1-.32*p)).setAlpha(alpha);
     }
-    for(const flash of flashes)flash.setScale(1+1.1*travel).setAlpha(.65*Math.max(0,1-p*4));
+    for(const flash of flashes)flash.setScale(1+.45*travel).setAlpha(.30*Math.max(0,1-p*4));
    };
    const end=()=>{if(ended)return;ended=true;this.active.delete(end);window.clearTimeout(watchdog);tween?.stop();for(const {im} of shards)im.destroy();for(const flash of flashes)this.releaseFx(this.particles,flash);this.host.dataset.shardCount="0";resolve();};
    this.active.add(end);tween=this.tweens.add({targets:driver,progress:1,duration,ease:"Linear",onUpdate:draw,onComplete:end});
