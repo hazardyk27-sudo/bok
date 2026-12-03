@@ -1,0 +1,42 @@
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__bet-circle[data-table-bet] {cursor:pointer;}
+.bj-root[data-live-authority="server"] .bj-seat__bet-circle[data-table-bet]:focus-visible {outline:2px solid #f3d58e;outline-offset:3px;}
+.bj-root[data-live-authority="server"] .bj-seat.is-drop-target .bj-seat__bet-circle {outline:3px solid #f3d58e;outline-offset:3px;}
+.bj-root[data-live-authority="server"] .bj-console-chip {touch-action:none;cursor:grab;}
+.bj-root[data-live-authority="server"] .bj-console-chip:active {cursor:grabbing;}
+.bj-drag-chip {position:fixed!important;pointer-events:none!important;z-index:10000!important;transform:translate(-50%,-50%)!important;margin:0!important;opacity:.92;box-shadow:0 4px 15px #0009!important;}
+.bj-root[data-live-authority="server"] .bj-wager-tools {display:flex;gap:6px;width:100%;align-items:center;}
+.bj-root[data-live-authority="server"] .bj-wager-tools .bj-deal-round {flex:1;}
+.bj-root[data-live-authority="server"] .bj-repeat-bet {border:1px solid #46627d;border-radius:8px;background:#22364d;color:#e9f0f9;min-height:44px;padding:6px 10px;font-size:11px;font-weight:800;white-space:normal;}
+.bj-root[data-live-authority="server"] .bj-repeat-bet:disabled {opacity:.45;}
+.bj-root[data-live-authority="server"] .bj-round-action {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+.bj-root[data-live-authority="server"] .bj-round-action small {font-size:9px;font-weight:500;line-height:1.1;white-space:normal;}
+.bj-root[data-live-authority="server"] .bj-seat__cards .bj-card {width:clamp(42px,4.2vw,70px);}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__cards .bj-card {width:clamp(42px,4.2vw,70px);}
+.bj-experience-settings {border-bottom:1px solid #46627d;padding-bottom:14px;margin-bottom:14px;}
+.bj-experience-settings label {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px;}
+.bj-experience-settings select {background:#20354b;color:#fff;border:1px solid #58728e;border-radius:5px;padding:6px;}
+.bj-experience-settings input {accent-color:#42b994;}
+.bj-experience-settings p,.bj-experience-settings li {font-size:12px;color:#b8cce0;line-height:1.45;}
+.bj-experience-settings details {margin:8px 0;}
+.bj-session-grid {display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.bj-session-grid>div {display:flex;flex-direction:column;gap:5px;background:#0c1a2b;border-radius:7px;padding:9px;}
+.bj-session-grid small {color:#b8cce0;font-size:11px;}
+.bj-session-grid strong {font-size:15px;}
+@media(max-width:900px) and (orientation:portrait) {
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__cards .bj-card {width:clamp(26px,8.4vw,37px);}
+ .bj-root[data-live-authority="server"] .bj-repeat-bet {min-height:40px;font-size:10px;}
+ .bj-root[data-live-authority="server"] .bj-round-action small {font-size:8px;}
+}
+@media(orientation:landscape) and (max-height:500px) {
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__cards .bj-card {width:30px;}
+ .bj-root[data-live-authority="server"] .bj-repeat-bet {min-height:40px;font-size:9px;padding:3px 5px;}
+}
+/* Native controls must look like felt, not browser-default grey buttons. */
+.bj-root[data-live-authority="server"] button.bj-seat__bet-circle[data-table-bet] {
+  background:rgba(1,29,21,.24);color:#ead39d;padding:0;appearance:none;
+  transition:background-color .14s,border-color .14s;
+}
+.bj-root[data-live-authority="server"] button.bj-seat__bet-circle[data-table-bet]:hover {background:rgba(45,151,105,.18);}
+.bj-root[data-live-authority="server"] .bj-seat.is-selected button.bj-seat__bet-circle[data-table-bet] {box-shadow:0 0 8px #27dc8b55,inset 0 0 15px #27dc8b16;}
+.bj-root[data-live-authority="server"] .bj-split-hand.is-active-subhand {box-shadow:0 0 9px #39e39c44;}
+.bj-root[data-live-authority="server"] .bj-seat.is-active-hand:not(.bj-seat--split) {box-shadow:0 0 9px #39e39c44;}

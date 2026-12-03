@@ -9,6 +9,8 @@ import "./polish.css";
 import "./live.css";
 import "./threeSeat.css";
 import "./tableLayout.css";
+import "./experience.css";
+import { readPreferences, savePreferences, emptyWagers, repeatWagers, completedRound, createTableAudio, installExperienceMenu, type SessionRound } from "./experience";
 import { summarizeBlackjackRound } from "./roundSummary";
 import {
   animateBlackjackCardPlan,
@@ -147,11 +149,11 @@ function renderBettingSeat(
     const remaining = Math.max(0, tableMin - seat.bet);
     return `
       <div class="bj-seat bj-seat--${seat.id} bj-seat--active bj-seat--seated${selected ? " is-selected" : ""}" data-seat="${seat.id}" data-seat-status="seated">
-        <div class="bj-seat__bet-circle">
+        <button type="button" class="bj-seat__bet-circle" data-table-bet="${seat.id}" aria-label="Koltuk ${seat.id}, seçili fişi ekle">
           <span class="bj-seat__waiting-icon" aria-hidden="true"></span>
           <strong class="bj-seat__waiting-title">KOLTUK ${seat.id}</strong>
-          <span class="bj-seat__waiting-copy">${seat.bet > 0 ? `En az $${remaining} daha` : "Fiş seç, bahis ekle"}</span>
-        </div>
+          <span class="bj-seat__waiting-copy">${seat.bet > 0 ? `En az $${remaining} daha` : "Fiş seç, masaya dokun"}</span>
+        </button>
         ${renderWagerChips(seat)}
         ${seat.bet > 0 ? `<div class="bj-seat__bet">$${seat.bet}</div>` : ""}
         <button class="bj-seat__badge" type="button" data-seat-action="select" data-seat-id="${seat.id}" aria-pressed="${selected}">
@@ -165,7 +167,7 @@ function renderBettingSeat(
 
   return `
     <div class="bj-seat bj-seat--${seat.id} bj-seat--active${selected ? " is-selected" : ""}" data-seat="${seat.id}" data-seat-status="betReady">
-      <div class="bj-seat__bet-circle"></div>
+      <button type="button" class="bj-seat__bet-circle" data-table-bet="${seat.id}" aria-label="Koltuk ${seat.id}, seçili fişi ekle"></button>
       ${renderWagerChips(seat)}
       <div class="bj-seat__bet">$${seat.bet}</div>
       <button class="bj-seat__badge" type="button" data-seat-action="select" data-seat-id="${seat.id}" aria-pressed="${selected}">
@@ -344,9 +346,9 @@ function bettingStatusCopy(
     return `Koltuk ${seat.id} için $${tableMin - seat.bet} daha gerekli`;
   }
   if (readiness.participating.length > 0) {
-    return `${readiness.participating.length} el hazır · $${selectedChip} fiş seçili`;
+    return `${readiness.participating.length} el hazır · Masaya dokun: +$${selectedChip}`;
   }
-  if (getOccupiedSeats(state).length > 0) return `En az $${tableMin} bahis ekle`;
+  if (getOccupiedSeats(state).length > 0) return `Masaya dokun: +$${selectedChip} · En az $${tableMin}`;
   return "Başlamak için koltuk seç";
 }
 
@@ -402,6 +404,7 @@ function renderLiveTable(
   snapshot: BlackjackServerSnapshot | null,
   pending: boolean,
   notice: string | null,
+  previousWagers: BlackjackSeatState | null,
 ) {
   const round = snapshot?.round ?? null;
   const visibleSeats = [...state.seats];
@@ -431,6 +434,7 @@ function renderLiveTable(
     selectedSeat.status !== "empty" &&
     localTotal + selectedChip <= walletDollars,
   );
+  const canRepeat = !bettingLocked && repeatWagers(state, previousWagers, walletDollars, tableMin) !== null;
   const hasSelectedBet = Boolean(!bettingLocked && selectedSeat && selectedSeat.bet > 0);
   const canX2 = Boolean(hasSelectedBet && selectedSeat && localTotal + selectedSeat.bet <= walletDollars);
   const allowed = new Set(snapshot?.allowedActions ?? []);
@@ -450,12 +454,14 @@ function renderLiveTable(
             : "BAHİS SEÇ";
   const detail = notice
     ?? (round ? roundStatusCopy(round) : bettingStatusCopy(state, selectedChip, tableMin));
+  const unavailableReason = (a: BlackjackServerActionName) => pending ? "Kartlar açılıyor" : active && (a === "double" || a === "split") && walletDollars < active.wager ? "Bakiye yetersiz" : a === "split" ? "Bölmeye uygun değil" : a === "double" ? "Bu elde mümkün değil" : a === "insurance" ? "Bakiye yetersiz" : "Hamle uygun değil";
+  const hint = (a: BlackjackServerActionName, label: string) => `<small>${allowed.has(a) && !pending ? label : unavailableReason(a)}</small>`;
   const splitLabel = active?.splitDepth && active.splitDepth > 0 ? "TEKRAR BÖL" : "BÖL";
 
   const summary = round?.phase === "complete" ? summarizeBlackjackRound(round) : null;
   const hasSplit = Boolean(round?.hands.some((hand) => hand.splitDepth > 0));
   app.innerHTML = `
-    <main class="bj-root" data-phase="${round?.phase ?? "betting"}" data-blackjack-part="17" data-has-split="${hasSplit}" data-live-authority="server">
+    <main class="bj-root" data-phase="${round?.phase ?? "betting"}" data-blackjack-part="18" data-has-split="${hasSplit}" data-live-authority="server">
       <div class="bj-casino-backdrop" aria-hidden="true">
         <span class="bj-bokeh bj-bokeh--1"></span><span class="bj-bokeh bj-bokeh--2"></span>
         <span class="bj-bokeh bj-bokeh--3"></span><span class="bj-bokeh bj-bokeh--4"></span>
@@ -463,7 +469,7 @@ function renderLiveTable(
       <section class="bj-stage" aria-label="Blackjack masası">
         <div class="bj-dashboard">
         <aside class="bj-hud bj-hud--bankroll">
-          <div class="bj-hud__pair"><span>BAKİYE</span><strong data-bankroll-target>${snapshot ? centsMoney(snapshot.wallet.balanceCents) : "—"}</strong></div>
+          <div class="bj-hud__pair"><span>${round ? "BAKİYE" : "KULLANILABİLİR"}</span><strong data-bankroll-target>${snapshot ? centsMoney(Math.max(0, snapshot.wallet.balanceCents - (round ? 0 : localTotal * 100))) : "—"}</strong></div>
           <div class="bj-hud__pair"><span>TOPLAM BAHİS</span><strong>${money(roundTotal)}</strong></div>
           <div class="bj-hud__min"><span>EN AZ BAHİS</span><strong>$${tableMin}</strong></div>
         </aside>
@@ -516,16 +522,16 @@ function renderLiveTable(
                 <button class="bj-round-action bj-round-action--stand" type="button" data-server-action="declineInsurance" ${allowed.has("declineInsurance") && !pending ? "" : "disabled"}>SİGORTA YOK</button>
               `
               : `
-                <button class="bj-round-action bj-round-action--hit" type="button" data-server-action="hit" ${allowed.has("hit") && !pending ? "" : "disabled"}>KART ÇEK</button>
-                <button class="bj-round-action bj-round-action--stand" type="button" data-server-action="stand" ${allowed.has("stand") && !pending ? "" : "disabled"}>DUR</button>
-                <button class="bj-round-action bj-round-action--double" type="button" data-server-action="double" ${allowed.has("double") && !pending ? "" : "disabled"}>İKİ KAT${allowed.has("double") && active ? ` · +$${active.wager}` : ""}</button>
-                <button class="bj-round-action bj-round-action--split" type="button" data-server-action="split" ${allowed.has("split") && !pending ? "" : "disabled"}>${splitLabel}${allowed.has("split") && active ? ` · +$${active.wager}` : ""}</button>
+                <button class="bj-round-action bj-round-action--hit" type="button" data-server-action="hit" ${allowed.has("hit") && !pending ? "" : "disabled"}>KART ÇEK${hint("hit","Bir kart al · H")}</button>
+                <button class="bj-round-action bj-round-action--stand" type="button" data-server-action="stand" ${allowed.has("stand") && !pending ? "" : "disabled"}>DUR${hint("stand","Eli tamamla · S")}</button>
+                <button class="bj-round-action bj-round-action--double" type="button" data-server-action="double" ${allowed.has("double") && !pending ? "" : "disabled"}>İKİ KAT${allowed.has("double") && active ? ` · +$${active.wager}` : ""}${hint("double","Bir kart al · D")}</button>
+                <button class="bj-round-action bj-round-action--split" type="button" data-server-action="split" ${allowed.has("split") && !pending ? "" : "disabled"}>${splitLabel}${allowed.has("split") && active ? ` · +$${active.wager}` : ""}${hint("split","İki el oluştur · P")}</button>
               `}
           </div>
           <div class="bj-console__primary">          ${round?.phase === "complete"
             ? `<div class="bj-result-inline" role="status" aria-live="polite"><div><span>${summary!.net > 0 ? "NET KAZANÇ" : summary!.net < 0 ? "NET KAYIP" : "BERABERE"}</span><strong class="${summary!.net > 0 ? "is-win" : summary!.net < 0 ? "is-loss" : ""}">${summary!.net > 0 ? "+" : summary!.net < 0 ? "−" : ""}${money(Math.abs(summary!.net))}</strong></div><small>${summary!.seatCount} KOLTUK · ${summary!.handCount} EL<br>BAHİS ${money(summary!.totalStake)} · İADE ${money(summary!.totalReturn)}</small></div><button class="bj-deal-round" type="button" data-server-action="next" ${pending ? "disabled" : ""}>YENİ TUR</button>`
             : !round
-              ? `<button class="bj-deal-round" type="button" data-server-action="deal" ${canDeal ? "" : "disabled"} >KART DAĞIT${readiness.participating.length ? ` · ${readiness.participating.length} EL` : ""}</button>`
+              ? `<div class="bj-wager-tools">${previousWagers ? `<button class="bj-repeat-bet" type="button" data-repeat-bet ${canRepeat ? "" : "disabled"} title="Önceki turun ilk bahislerini yerleştirir; kart dağıtmaz">BAHSİ TEKRARLA</button>` : ""}<button class="bj-deal-round" type="button" data-server-action="deal" ${canDeal ? "" : "disabled"} >KART DAĞIT${readiness.participating.length ? ` · ${readiness.participating.length} EL` : ""}</button></div>`
               : ""}
           </div>
           <div class="bj-live-authority" aria-live="polite">SUNUCU · REV ${snapshot?.revision ?? "—"}${snapshot?.shoe.shufflePending ? " · DESTE KARIŞACAK" : ""}</div>
@@ -536,7 +542,7 @@ function renderLiveTable(
 }
 
 
-function presentCardPlan(app: HTMLDivElement, plan: BlackjackCardAnimationPlan): Promise<void> {
+function presentCardPlan(app: HTMLDivElement, plan: BlackjackCardAnimationPlan, speed: number, sound: (kind: "card" | "flip") => void): Promise<void> {
   const elements = new Map([...app.querySelectorAll<HTMLElement>("[data-card-id]")].map((card) => [card.dataset.cardId, card]));
   const dealerCards = app.querySelector(".bj-dealer-hand__cards");
   const dealerTotal = app.querySelector<HTMLElement>(".bj-dealer-hand__total");
@@ -556,18 +562,19 @@ function presentCardPlan(app: HTMLDivElement, plan: BlackjackCardAnimationPlan):
     return [{ step, card, label }];
   });
   updateDealer();
-  animateBlackjackCardPlan(app, plan);
+  animateBlackjackCardPlan(app, plan, speed);
   return new Promise((resolve) => {
     for (const { step, card, label } of steps) {
       // Reduced-motion disables travel, not the order in which information is revealed.
-      const delay = step.delayMs + (step.kind === "holeReveal" ? 440 : 520);
+      const delay = (step.delayMs + (step.kind === "holeReveal" ? 440 : 520)) * speed;
       window.setTimeout(() => {
         delete card.dataset.pendingFace;
         if (label) card.setAttribute("aria-label", label);
         updateDealer();
+        sound(step.kind === "holeReveal" ? "flip" : "card");
       }, delay);
     }
-    window.setTimeout(resolve, plan.totalDurationMs + 70);
+    window.setTimeout(resolve, plan.totalDurationMs * speed + 70);
   });
 }
 
@@ -593,12 +600,36 @@ export function mountBlackjackLive(app: HTMLDivElement) {
   let notice: string | null = null;
   let visualDelay: Promise<void> = Promise.resolve();
   const client = new BlackjackServerClient();
+  let preferences = readPreferences();
+  const audio = createTableAudio(() => preferences);
+  let previousWagers: BlackjackSeatState | null = null;
+  let rows: SessionRound[] = [];
+  const recorded = new Set<string>();
+  let started = Date.now();
+  const cleanupMenu = installExperienceMenu(() => preferences, p => { preferences = p; savePreferences(p); audio.unlock(); }, () => rows, () => started, () => { rows = []; started = Date.now(); });
+  window.addEventListener("pagehide", () => { cleanupMenu(); audio.close(); }, {once:true});
+  const recordCompleted = () => {
+    if (!snapshot) return;
+    const result = completedRound(snapshot);
+    if (result && !recorded.has(result.id)) { recorded.add(result.id); rows.push(result); }
+  };
+  const betUnlocked = () => Boolean(snapshot && !snapshot.round && !pending);
+  const speed = () => preferences.speed === "fast" ? .55 : 1;
+
 
   const render = (
     previousSnapshot: BlackjackServerSnapshot | null = lastRenderedSnapshot,
     action: BlackjackServerActionName | null = null,
   ) => {
-    renderLiveTable(app, state, selectedChip, snapshot, pending, notice);
+    const focused = document.activeElement;
+    const focusData = focused instanceof HTMLElement && app.contains(focused)
+      ? ["data-table-bet","data-chip-value","data-bet-action","data-repeat-bet"].map(k => [k,focused.getAttribute(k)] as const).find(([,v])=>v!==null)
+      : null;
+    renderLiveTable(app, state, selectedChip, snapshot, pending, notice, previousWagers);
+    if (focusData) {
+      const control = [...app.querySelectorAll<HTMLButtonElement>("button")].find(b=>b.getAttribute(focusData[0])===focusData[1]&&!b.disabled);
+      control?.focus({preventScroll:true});
+    }
     if (!snapshot || !action) {
       lastRenderedSnapshot = snapshot;
       return;
@@ -626,7 +657,7 @@ export function mountBlackjackLive(app: HTMLDivElement) {
     const hiddenInitial = action === "deal" ? root.querySelector<HTMLElement>(".bj-dealer-hand .bj-card--back") : null;
     if (hiddenInitial) {
       hiddenInitial.style.visibility = "hidden";
-      window.setTimeout(() => { hiddenInitial.style.visibility = "visible"; }, Math.max(0, cardPlan.totalDurationMs - 80));
+      window.setTimeout(() => { hiddenInitial.style.visibility = "visible"; }, Math.max(0, cardPlan.totalDurationMs * speed() - 80));
     }
     if (snapshot.round?.phase === "complete" || cardPlan.steps.length > 0) {
       const title = root.querySelector(".bj-hud--status > strong");
@@ -636,14 +667,23 @@ export function mountBlackjackLive(app: HTMLDivElement) {
       const wallet = root.querySelector("[data-bankroll-target]");
       if (wallet && previousSnapshot && snapshot.round?.phase === "complete") wallet.textContent = centsMoney(previousSnapshot.wallet.balanceCents);
     }
-    visualDelay = presentCardPlan(app, cardPlan);
-    animateBlackjackChipPlan(app, chipPlan);
+    const tempo = speed();
+    visualDelay = Promise.all([
+      presentCardPlan(app, cardPlan, tempo, audio.play),
+      new Promise<void>(resolve => window.setTimeout(resolve, chipPlan.totalDurationMs * tempo + 70)),
+    ]).then(() => {});
+    animateBlackjackChipPlan(app, chipPlan, tempo);
+    if (snapshot.round?.phase === "complete") window.setTimeout(() => audio.play("chip"), cardPlan.totalDurationMs * tempo);
+
   };
 
   client.subscribe((incoming) => {
     const previous = snapshot;
     snapshot = incoming;
-    if (!pending) render(previous, null);
+    if (!pending) {
+      if (previous?.roundId && previous.roundId === incoming.roundId && previous.round?.phase !== "complete") recordCompleted();
+      render(previous, null);
+    }
   });
 
   const cleanupReconnect = installBlackjackReconnectListeners(client);
@@ -651,6 +691,7 @@ export function mountBlackjackLive(app: HTMLDivElement) {
 
   const performServerAction = async (action: BlackjackServerActionName) => {
     if (!snapshot || pending) return;
+    audio.unlock(); audio.play("button");
     notice = null;
     pending = true;
     const previous = snapshot;
@@ -663,9 +704,16 @@ export function mountBlackjackLive(app: HTMLDivElement) {
             .filter((seat) => seat.status === "betReady" && seat.bet >= snapshot!.tableMin)
             .map((seat) => ({ seatId: seat.id, wager: seat.bet }))
         : undefined;
+      const dealtWagers = action === "deal" ? state : null;
       await client.action(action, seats);
+      if (dealtWagers && snapshot?.roundId) {
+        previousWagers = dealtWagers;
+        if (previous?.shoe.shufflePending) audio.play("shuffle");
+      }
+      if (action === "next" && !snapshot?.round) state = emptyWagers(state);
       render(previous, action);
       await visualDelay;
+      if (action !== "next") recordCompleted();
     } catch (error) {
       snapshot = client.getSnapshot() ?? snapshot;
       notice = errorNotice(error);
@@ -675,9 +723,80 @@ export function mountBlackjackLive(app: HTMLDivElement) {
     }
   };
 
+  const placeAt = (seatId: BlackjackSeatId, chip: BlackjackChipValue, allowSit = false) => {
+    if (!betUnlocked() || !snapshot) return;
+    if (getTotalSeatBet(state) + chip > snapshot.wallet.balanceCents / 100) {
+      notice = "Bu bahis için bakiye yetersiz."; render(); return;
+    }
+    if (getSeat(state,seatId).status === "empty" && !allowSit) return;
+    const before = state;
+    state = selectSeat(state,seatId);
+    selectedChip = chip;
+    state = addSeatChip(state,seatId,chip,snapshot.tableMin);
+    notice = null; audio.unlock(); audio.play("chip"); render();
+    animateBlackjackChipPlan(app,buildBlackjackBetChipAnimationPlan(before,state,"place",seatId),speed());
+  };
+  const undoAt = (id: BlackjackSeatId) => {
+    if (!betUnlocked() || !snapshot || !getSeat(state,id).bet) return;
+    const before=state;state=selectSeat(state,id);state=undoSeatChip(state,id,snapshot.tableMin);
+    notice=null;audio.unlock();audio.play("chip");render();
+    animateBlackjackChipPlan(app,buildBlackjackBetChipAnimationPlan(before,state,"undo",id),speed());
+  };
+  let drag: {id:number; chip:BlackjackChipValue; x:number;y:number; source:HTMLElement; ghost:HTMLElement|null} | null = null;
+  let suppressClickUntil=0;
+  const clearDrag=()=>{
+    drag?.ghost?.remove();drag=null;app.querySelectorAll(".is-drop-target").forEach(e=>e.classList.remove("is-drop-target"));
+  };
+  const seatAt=(x:number,y:number)=>document.elementFromPoint(x,y)?.closest<HTMLElement>(".bj-seat[data-seat]")??null;
+  app.addEventListener("pointerdown",e=>{
+    if(!betUnlocked()||e.button!==0||!(e.target instanceof Element))return;
+    const source=e.target.closest<HTMLElement>("[data-chip-value]");
+    const chip=Number(source?.dataset.chipValue);
+    if(!source||!isBlackjackChipValue(chip)||drag)return;
+    audio.unlock();
+    drag={id:e.pointerId,chip,x:e.clientX,y:e.clientY,source,ghost:null};
+    try{source.setPointerCapture(e.pointerId);}catch{}
+  });
+  app.addEventListener("pointermove",e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
+      drag.ghost=drag.source.cloneNode(true) as HTMLElement;
+      drag.ghost.classList.add("bj-drag-chip");drag.ghost.removeAttribute("data-chip-value");drag.ghost.setAttribute("aria-hidden","true");document.body.append(drag.ghost);
+    }
+    if(!drag.ghost)return;
+    e.preventDefault();drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+    app.querySelectorAll(".is-drop-target").forEach(el=>el.classList.remove("is-drop-target"));
+    seatAt(e.clientX,e.clientY)?.classList.add("is-drop-target");
+  });
+  app.addEventListener("pointerup",e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const chip=drag.chip, moved=Boolean(drag.ghost);
+    const id=parseSeatId(seatAt(e.clientX,e.clientY)?.dataset.seat);
+    clearDrag();
+    if(moved){suppressClickUntil=Date.now()+300;if(id)placeAt(id,chip,true);}
+  });
+  app.addEventListener("pointercancel",clearDrag);
+  app.addEventListener("lostpointercapture",clearDrag);
+  app.addEventListener("contextmenu",e=>{
+    if(!betUnlocked()||!(e.target instanceof Element))return;
+    const id=parseSeatId(e.target.closest<HTMLElement>(".bj-seat[data-seat]")?.dataset.seat);
+    if(id){e.preventDefault();undoAt(id);}
+  });
+  const keyHandler=(e:KeyboardEvent)=>{
+    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||pending||document.querySelector("dialog[open]"))return;
+    const t=e.target;if(t instanceof HTMLElement&&(t.matches("input,select,textarea")||t.isContentEditable))return;
+    if(snapshot?.round?.phase!=="playerTurns")return;
+    const action=({h:"hit",s:"stand",d:"double",p:"split"} as Record<string,string>)[e.key.toLowerCase()];
+    const button=action?app.querySelector<HTMLButtonElement>('[data-server-action="'+action+'"]'):null;
+    if(button&&!button.disabled){e.preventDefault();button.click();}
+  };
+  document.addEventListener("keydown",keyHandler);
+  window.addEventListener("pagehide",()=>{clearDrag();document.removeEventListener("keydown",keyHandler);},{once:true});
   app.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    if (Date.now() < suppressClickUntil && event.detail > 0) return;
+    audio.unlock();
 
     const serverAction = target.closest<HTMLElement>("[data-server-action]");
     if (serverAction) {
@@ -689,11 +808,22 @@ export function mountBlackjackLive(app: HTMLDivElement) {
 
     if (snapshot?.round || pending || !snapshot) return;
 
+    const repeat = target.closest<HTMLButtonElement>("[data-repeat-bet]");
+    if (repeat) {
+      if (!repeat.disabled) {
+        const next = repeatWagers(state,previousWagers,snapshot.wallet.balanceCents/100,snapshot.tableMin);
+        if (next) { state=next; notice="Önceki bahisler yerleştirildi. Kart dağıtmayı sen başlat."; audio.play("chip"); render(); }
+      }
+      return;
+    }
+    const tableBet = target.closest<HTMLElement>("[data-table-bet]");
+    if (tableBet) { const id=parseSeatId(tableBet.dataset.tableBet); if(id)placeAt(id,selectedChip); return; }
     const chipControl = target.closest<HTMLElement>("[data-chip-value]");
     if (chipControl) {
       const value = Number(chipControl.dataset.chipValue);
       if (isBlackjackChipValue(value)) {
         selectedChip = value;
+        audio.play("button");
         notice = null;
         render();
       }
@@ -708,13 +838,11 @@ export function mountBlackjackLive(app: HTMLDivElement) {
       let animationAction: BlackjackBetChipAnimationAction;
       switch (betAction.dataset.betAction) {
         case "place":
-          state = addSeatChip(state, seatId, selectedChip, snapshot.tableMin);
-          animationAction = "place";
-          break;
+          placeAt(seatId, selectedChip);
+          return;
         case "undo":
-          state = undoSeatChip(state, seatId, snapshot.tableMin);
-          animationAction = "undo";
-          break;
+          undoAt(seatId);
+          return;
         case "double":
           state = doubleSeatBet(state, seatId, snapshot.tableMin);
           animationAction = "x2";
@@ -727,9 +855,10 @@ export function mountBlackjackLive(app: HTMLDivElement) {
           return;
       }
       notice = null;
+      audio.play("chip");
       render();
       const chipPlan = buildBlackjackBetChipAnimationPlan(previous, state, animationAction, seatId);
-      if (chipPlan.steps.length > 0) window.requestAnimationFrame(() => animateBlackjackChipPlan(app, chipPlan));
+      if (chipPlan.steps.length > 0) window.requestAnimationFrame(() => animateBlackjackChipPlan(app, chipPlan, speed()));
       return;
     }
 

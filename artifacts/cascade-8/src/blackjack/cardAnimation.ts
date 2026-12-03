@@ -246,6 +246,7 @@ function sourceCenter(root: HTMLElement): { x: number; y: number } | null {
 export function animateBlackjackCardPlan(
   root: HTMLElement,
   plan: BlackjackCardAnimationPlan,
+  speed = 1,
 ): void {
   if (plan.steps.length === 0 || reducedMotionPreferred()) return;
 
@@ -271,8 +272,8 @@ export function animateBlackjackCardPlan(
           { scale: "1 1", filter: "brightness(1)" },
         ],
         {
-          duration: REVEAL_DURATION_MS,
-          delay: step.delayMs,
+          duration: REVEAL_DURATION_MS * speed,
+          delay: step.delayMs * speed,
           easing: "ease-out",
           fill: "backwards",
         },
@@ -307,8 +308,8 @@ export function animateBlackjackCardPlan(
         },
       ],
       {
-        duration: FLIGHT_DURATION_MS,
-        delay: step.delayMs,
+        duration: FLIGHT_DURATION_MS * speed,
+        delay: step.delayMs * speed,
         easing: "cubic-bezier(0.18, 0.72, 0.18, 1)",
         fill: "backwards",
       },
@@ -323,7 +324,7 @@ export function animateBlackjackCardPlan(
   if (blackjackRoot) {
     window.setTimeout(
       () => blackjackRoot.classList.remove("is-card-animating"),
-      plan.totalDurationMs + 40,
+      plan.totalDurationMs * speed + 40,
     );
   }
 }

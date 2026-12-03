@@ -210,14 +210,14 @@ function bankrollTarget(root: HTMLElement) {
 }
 
 function genericStakeSource(root: HTMLElement) {
-  return root.querySelector<HTMLElement>(".bj-console__chips")
-    ?? bankrollTarget(root);
+  const chips = root.querySelector<HTMLElement>(".bj-console__chips");
+  return chips?.getClientRects().length ? chips : bankrollTarget(root);
 }
 
 function denominationSource(root: HTMLElement, chipValue: BlackjackChipValue | null) {
   if (chipValue !== null) {
     const source = root.querySelector<HTMLElement>(`[data-chip-value="${chipValue}"]`);
-    if (source) return source;
+    if (source && source.getClientRects().length) return source;
   }
   return genericStakeSource(root);
 }
@@ -241,6 +241,7 @@ function centeredTranslate(deltaX: number, deltaY: number): string {
 export function animateBlackjackChipPlan(
   root: HTMLElement,
   plan: BlackjackChipAnimationPlan,
+  speed = 1,
 ): void {
   if (plan.steps.length === 0 || reducedMotionPreferred()) return;
 
@@ -310,8 +311,8 @@ export function animateBlackjackChipPlan(
         },
       ],
       {
-        duration: CHIP_FLIGHT_MS,
-        delay: step.delayMs,
+        duration: CHIP_FLIGHT_MS * speed,
+        delay: step.delayMs * speed,
         easing: "cubic-bezier(0.2, 0.78, 0.2, 1)",
         fill: "both",
       },
@@ -322,6 +323,6 @@ export function animateBlackjackChipPlan(
 
   window.setTimeout(
     () => blackjackRoot.classList.remove("is-chip-animating"),
-    plan.totalDurationMs + 60,
+    plan.totalDurationMs * speed + 60,
   );
 }
