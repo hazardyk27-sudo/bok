@@ -19,7 +19,7 @@ function applySoftTotal(total: HTMLElement, cardScope: Element): void {
   if (ranks.length === 0) { if (total.textContent !== "—") total.textContent = "—"; return; }
   const display = formatBlackjackRanksTotal(ranks).replace("SOFT", "YUMUŞAK");
   if (total.textContent !== display) total.textContent = display;
-  const isSoft = display.endsWith("· SOFT");
+  const isSoft = display.endsWith("· YUMUŞAK");
   total.classList.toggle("is-soft-total", isSoft);
   if (isSoft) {
     total.setAttribute(

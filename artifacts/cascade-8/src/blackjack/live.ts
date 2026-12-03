@@ -8,6 +8,8 @@ import "./chipAnimation.css";
 import "./polish.css";
 import "./live.css";
 import "./threeSeat.css";
+import "./tableLayout.css";
+import { summarizeBlackjackRound } from "./roundSummary";
 import {
   animateBlackjackCardPlan,
   buildBlackjackCardAnimationPlan,
@@ -119,14 +121,14 @@ function renderWagerChips(seat: BlackjackSeat) {
   `;
 }
 
-function renderEmptySeat(seat: BlackjackSeat, locked = false) {
+function renderEmptySeat(seat: BlackjackSeat, locked = false, finished = false) {
   return `
     <div class="bj-seat bj-seat--${seat.id} bj-seat--empty" data-seat="${seat.id}" data-seat-status="empty">
       <div class="bj-seat__bet-circle">
         <div class="bj-seat__empty-icon" aria-hidden="true">♣</div>
         <div class="bj-seat__empty-copy">KOLTUK ${seat.id}</div>
         ${locked
-          ? `<span class="bj-round-lock-note">TUR SÜRÜYOR</span>`
+          ? `<span class="bj-round-lock-note">${finished ? "BOŞ" : "TUR DIŞI"}</span>`
           : `<button class="bj-seat__take-seat" type="button" data-seat-action="sit" data-seat-id="${seat.id}">OTUR</button>`}
       </div>
     </div>
@@ -211,7 +213,7 @@ function renderRoundSeat(
     .sort((left, right) => left.handIndex - right.handIndex);
 
   if (hands.length === 0) {
-    if (seat.status === "empty") return renderEmptySeat(seat, true);
+    if (seat.status === "empty") return renderEmptySeat(seat, true, round.phase === "complete");
     return `
       <div class="bj-seat bj-seat--${seat.id} bj-seat--active bj-seat--sitting-out" data-seat="${seat.id}" data-seat-status="sittingOut">
         <div class="bj-seat__bet-circle">TUR DIŞI</div>
@@ -246,7 +248,7 @@ function renderRoundSeat(
   const totalWager = hands.reduce((total, hand) => total + hand.wager, 0);
   const aceSplit = hands.every((hand) => hand.splitFromAces);
   return `
-    <div class="bj-seat bj-seat--${seat.id} bj-seat--active bj-seat--split${hands.length > 2 ? " bj-seat--split-many" : ""}${seatActive ? " is-active-hand" : ""}${aceSplit ? " is-ace-split" : ""}" data-seat="${seat.id}" data-seat-status="split">
+    <div class="bj-seat bj-seat--${seat.id} bj-seat--active bj-seat--split${hands.length > 2 ? " bj-seat--split-many" : ""}${seatActive ? " is-active-hand" : ""}${aceSplit ? " is-ace-split" : ""}" data-seat="${seat.id}" data-seat-status="split" data-hand-count="${hands.length}">
       <div class="bj-split-hands">
         ${hands.map((hand) => {
           const active = round.activeHandId === hand.handId;
@@ -292,10 +294,9 @@ function renderDealerHand(round: BlackjackPublicRound | null) {
 
   return `
     <div class="bj-dealer-hand">
-      <div class="bj-dealer-hand__label">KRUPİYER</div>
+      <div class="bj-dealer-hand__heading"><div class="bj-dealer-hand__label">KRUPİYER</div><span class="bj-dealer-hand__total">${total}</span></div>
       <div class="bj-dealer-hand__cards">
         ${cardsHtml}
-        <span class="bj-dealer-hand__total">${total}</span>
       </div>
     </div>
   `;
@@ -434,6 +435,8 @@ function renderLiveTable(
   const canX2 = Boolean(hasSelectedBet && selectedSeat && localTotal + selectedSeat.bet <= walletDollars);
   const allowed = new Set(snapshot?.allowedActions ?? []);
   const active = activeHand(round);
+  if (active && walletDollars < active.wager) { allowed.delete("double"); allowed.delete("split"); }
+  if (active && walletDollars < active.wager / 2) allowed.delete("insurance");
   const phaseTitle = !snapshot
     ? "BAĞLANIYOR"
     : round?.phase === "insurance"
@@ -449,13 +452,16 @@ function renderLiveTable(
     ?? (round ? roundStatusCopy(round) : bettingStatusCopy(state, selectedChip, tableMin));
   const splitLabel = active?.splitDepth && active.splitDepth > 0 ? "TEKRAR BÖL" : "BÖL";
 
+  const summary = round?.phase === "complete" ? summarizeBlackjackRound(round) : null;
+  const hasSplit = Boolean(round?.hands.some((hand) => hand.splitDepth > 0));
   app.innerHTML = `
-    <main class="bj-root" data-phase="${round?.phase ?? "betting"}" data-blackjack-part="16" data-live-authority="server">
+    <main class="bj-root" data-phase="${round?.phase ?? "betting"}" data-blackjack-part="17" data-has-split="${hasSplit}" data-live-authority="server">
       <div class="bj-casino-backdrop" aria-hidden="true">
         <span class="bj-bokeh bj-bokeh--1"></span><span class="bj-bokeh bj-bokeh--2"></span>
         <span class="bj-bokeh bj-bokeh--3"></span><span class="bj-bokeh bj-bokeh--4"></span>
       </div>
       <section class="bj-stage" aria-label="Blackjack masası">
+        <div class="bj-dashboard">
         <aside class="bj-hud bj-hud--bankroll">
           <div class="bj-hud__pair"><span>BAKİYE</span><strong data-bankroll-target>${snapshot ? centsMoney(snapshot.wallet.balanceCents) : "—"}</strong></div>
           <div class="bj-hud__pair"><span>TOPLAM BAHİS</span><strong>${money(roundTotal)}</strong></div>
@@ -467,15 +473,11 @@ function renderLiveTable(
 
         </aside>
 
-        <div class="bj-dealer-zone" aria-label="Krupiyer">
+        </div>
+        <div class="bj-dealer-zone" aria-hidden="true">
           <div class="bj-chip-rack" aria-hidden="true">
             <span class="bj-rack-chip bj-rack-chip--black"></span><span class="bj-rack-chip bj-rack-chip--green"></span>
             <span class="bj-rack-chip bj-rack-chip--red"></span><span class="bj-rack-chip bj-rack-chip--purple"></span><span class="bj-rack-chip bj-rack-chip--gold"></span>
-          </div>
-          <div class="bj-dealer-figure" aria-hidden="true">
-            <div class="bj-dealer-figure__hair"></div><div class="bj-dealer-figure__head"></div><div class="bj-dealer-figure__neck"></div>
-            <div class="bj-dealer-figure__torso"><span class="bj-dealer-figure__shirt"></span><span class="bj-dealer-figure__vest"></span><span class="bj-dealer-figure__bow"></span></div>
-            <div class="bj-dealer-figure__arms"></div><div class="bj-dealer-figure__hands"></div>
           </div>
           <div class="bj-shoe" aria-hidden="true"><div class="bj-shoe__deck"></div></div>
           <div class="bj-discard" aria-hidden="true"><div class="bj-discard__cards"></div><span>ATILAN</span></div>
@@ -521,7 +523,7 @@ function renderLiveTable(
               `}
           </div>
           <div class="bj-console__primary">          ${round?.phase === "complete"
-            ? `<button class="bj-deal-round" type="button" data-server-action="next" ${pending ? "disabled" : ""}>YENİ TUR</button>`
+            ? `<div class="bj-result-inline" role="status" aria-live="polite"><div><span>${summary!.net > 0 ? "NET KAZANÇ" : summary!.net < 0 ? "NET KAYIP" : "BERABERE"}</span><strong class="${summary!.net > 0 ? "is-win" : summary!.net < 0 ? "is-loss" : ""}">${summary!.net > 0 ? "+" : summary!.net < 0 ? "−" : ""}${money(Math.abs(summary!.net))}</strong></div><small>${summary!.seatCount} KOLTUK · ${summary!.handCount} EL<br>BAHİS ${money(summary!.totalStake)} · İADE ${money(summary!.totalReturn)}</small></div><button class="bj-deal-round" type="button" data-server-action="next" ${pending ? "disabled" : ""}>YENİ TUR</button>`
             : !round
               ? `<button class="bj-deal-round" type="button" data-server-action="deal" ${canDeal ? "" : "disabled"} >KART DAĞIT${readiness.participating.length ? ` · ${readiness.participating.length} EL` : ""}</button>`
               : ""}
@@ -537,7 +539,7 @@ function renderLiveTable(
 function presentCardPlan(app: HTMLDivElement, plan: BlackjackCardAnimationPlan): Promise<void> {
   const elements = new Map([...app.querySelectorAll<HTMLElement>("[data-card-id]")].map((card) => [card.dataset.cardId, card]));
   const dealerCards = app.querySelector(".bj-dealer-hand__cards");
-  const dealerTotal = dealerCards?.querySelector<HTMLElement>(".bj-dealer-hand__total");
+  const dealerTotal = app.querySelector<HTMLElement>(".bj-dealer-hand__total");
   const updateDealer = () => {
     if (!dealerCards || !dealerTotal) return;
     const ranks = [...dealerCards.querySelectorAll<HTMLElement>(".bj-card:not(.bj-card--back):not([data-pending-face])")]

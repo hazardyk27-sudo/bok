@@ -1,0 +1,166 @@
+/* Live table: independent dashboard, dealer, player, and result/control zones. */
+.bj-root[data-live-authority="server"] .bj-dashboard {display:contents;}
+.bj-root[data-live-authority="server"] .bj-dealer-figure,
+.bj-root[data-live-authority="server"] .bj-chip-rack,
+.bj-root[data-live-authority="server"] .bj-discard {display:none!important;}
+.bj-root[data-live-authority="server"] .bj-dealer-zone {height:0;z-index:15;}
+.bj-root[data-live-authority="server"] .bj-shoe {top:100px;bottom:auto;right:5%;width:58px;height:40px;min-width:0;opacity:.8;}
+.bj-root[data-live-authority="server"] .bj-shoe__deck {width:30px;height:22px;top:4px;right:5px;}
+.bj-root[data-live-authority="server"] .bj-dealer-hand__heading {display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:6px;}
+.bj-root[data-live-authority="server"] .bj-dealer-hand__label {margin:0;}
+.bj-root[data-live-authority="server"] .bj-dealer-hand__total {margin:0;min-height:25px;height:auto;padding:4px 8px;font-size:15px;border-radius:7px;white-space:nowrap;}
+.bj-root[data-live-authority="server"] .bj-card--back {background:repeating-linear-gradient(45deg,#742b33 0 4px,#9d4b52 4px 6px)!important;border-color:#e6bf79;color:#f4dca1;}
+.bj-root[data-live-authority="server"] .bj-table-arc {display:none;}
+.bj-root[data-live-authority="server"] .bj-table-shell {top:115px;}
+.bj-root[data-live-authority="server"] .bj-dealer-hand__waiting {margin-top:8px;}
+/* In active play, use document flow rather than absolute percent positions.
+   Each seat and subhand owns its label, total, cards, stake and status. */
+html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"]:not([data-phase="betting"]),
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) {
+  height:auto!important;min-height:max(520px,calc(100dvh - 64px));overflow:visible;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-stage {
+  display:flex;flex-direction:column;gap:12px;height:auto;min-height:inherit;overflow:visible;padding:10px 12px;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dashboard {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dashboard .bj-hud {
+  position:relative;inset:auto!important;width:100%!important;min-width:0;max-width:none;min-height:0;margin:0;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-hud--status small {max-width:none;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-table-shell {
+  position:relative;inset:auto!important;flex:1;display:flex;padding:11px;min-height:0;filter:none;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-felt {
+  position:relative;inset:auto;flex:1;display:flex;flex-direction:column;align-items:stretch;
+  gap:20px;padding:20px 18px 24px;border-radius:30px;min-width:0;overflow:visible;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-rail {border-radius:36px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-rail--inner {inset:5px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dealer-hand {
+  position:relative;left:auto;top:auto;transform:none;width:100%;padding:0 0 16px;border-bottom:1px solid #e9c47644;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dealer-hand__cards {display:flex;flex-wrap:wrap;gap:6px;min-height:65px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dealer-hand .bj-card {width:clamp(38px,4.1vw,66px);flex:0 0 auto;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seats {
+  position:relative;inset:auto;flex:1;display:grid;grid-template-columns:repeat(var(--bj-seat-count,3),minmax(0,1fr));
+  gap:12px;align-items:stretch;width:100%;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat {
+  position:relative;inset:auto;transform:none;width:100%;height:auto;min-height:140px;max-height:none;max-width:none;
+  min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding:12px 8px;border:1px solid #c9ac6a50;border-radius:14px;background:#032b2080;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat::before {display:none;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat.is-active-hand:not(.bj-seat--split) {border-color:#39e39c;box-shadow:0 0 15px #39e39c33;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__bet-circle {position:relative;inset:auto;transform:none;max-width:150px;width:95%;border:0;background:none;aspect-ratio:auto;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__empty-icon {font-size:20px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__empty-copy {display:block;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__chip-stack {display:none!important;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__total,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__cards,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__bet,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__badge,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand__label,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand__bet,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand__status,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-hand-insurance {
+  position:relative;inset:auto;transform:none;margin:0;max-width:100%;min-width:0;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__total {order:1;height:auto;min-height:24px;padding:4px 7px;font-size:14px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__cards {order:2;display:flex;flex-wrap:wrap;justify-content:center;gap:3px;width:100%;min-height:0;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__cards .bj-card {
+  width:clamp(35px,3.8vw,62px);flex:0 0 auto;transform:none!important;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__bet,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand__bet {order:3;white-space:nowrap;font-size:12px;line-height:1.3;padding:4px 8px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-hand-insurance {order:4;white-space:normal;overflow:visible;font-size:10px;line-height:1.3;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__badge {
+  order:5;display:flex;justify-content:center;width:100%;max-width:none;gap:5px;padding:7px 5px;
+  background:transparent;border:0;box-shadow:none;white-space:normal;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__badge strong {font-size:13px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__badge small {font-size:10px;line-height:1.3;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat--split .bj-split-hands {
+  position:relative;inset:auto;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:7px;order:1;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:5px;padding:8px 4px;transform:none;
+}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand__label {order:0;font-size:10px;line-height:1.2;padding:2px 5px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand .bj-seat__cards .bj-card {width:clamp(28px,2.9vw,48px);}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand__status {order:5;white-space:normal;overflow:visible;font-size:9px;line-height:1.25;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-console {
+  position:sticky;bottom:0;inset-inline:auto;width:100%;flex:none;min-height:64px;height:auto;margin:0;z-index:40;padding:8px;
+}
+.bj-root[data-live-authority="server"][data-phase="complete"] .bj-console__primary {display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.55fr);align-items:center;gap:12px;}
+.bj-root[data-live-authority="server"] .bj-result-inline {
+  display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;min-width:0;color:#e9edf2;
+}
+.bj-root[data-live-authority="server"] .bj-result-inline > div {display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.bj-root[data-live-authority="server"] .bj-result-inline span,.bj-root[data-live-authority="server"] .bj-result-inline small {font-size:11px;font-weight:800;line-height:1.35;}
+.bj-root[data-live-authority="server"] .bj-result-inline strong {font-size:23px;color:#e9c476;}
+.bj-root[data-live-authority="server"] .bj-result-inline .is-win {color:#39e39c;}
+.bj-root[data-live-authority="server"] .bj-result-inline .is-loss {color:#ff8585;}
+.bj-root[data-live-authority="server"][data-presenting="true"] .bj-result-inline {visibility:hidden;}
+.bj-root[data-live-authority="server"][data-presenting="true"] .bj-console__primary {visibility:hidden;}
+@media(max-width:900px) and (orientation:portrait) {
+ .bj-root[data-live-authority="server"][data-phase="betting"] .bj-table-shell {top:125px;}
+ .bj-root[data-live-authority="server"] .bj-shoe {top:118px;right:4%;width:40px;height:29px;}
+ .bj-root[data-live-authority="server"] .bj-shoe__deck {width:23px;height:16px;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"]:not([data-phase="betting"]) {height:auto!important;min-height:max(520px,calc(100dvh - 58px));}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-stage {gap:6px;padding:6px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dashboard {grid-template-columns:1fr;gap:5px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-table-shell {padding:6px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-felt {gap:10px;padding:10px 5px 12px;border-radius:18px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-rail {border-radius:22px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dealer-hand {padding-bottom:10px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seats {gap:4px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat {gap:5px;padding:6px 3px;min-height:100px;justify-content:center;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__cards .bj-card {width:clamp(24px,8vw,35px);}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__total {font-size:10px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__badge strong {font-size:11px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__badge small {font-size:8px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__bet,.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand__bet {font-size:10px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat--split {grid-column:1/-1;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand .bj-seat__cards .bj-card {width:clamp(30px,10vw,43px);}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat--split .bj-split-hand__status {font-size:10px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-console {min-height:56px;padding:5px;}
+ .bj-root[data-live-authority="server"][data-phase="complete"] .bj-console__primary {grid-template-columns:1fr;gap:5px;}
+ .bj-root[data-live-authority="server"] .bj-result-inline {gap:8px;}
+ .bj-root[data-live-authority="server"] .bj-result-inline > div {gap:4px;flex-direction:column;align-items:flex-start;}
+ .bj-root[data-live-authority="server"] .bj-result-inline strong {font-size:19px;}
+ .bj-root[data-live-authority="server"] .bj-result-inline span,.bj-root[data-live-authority="server"] .bj-result-inline small {font-size:9px;}
+}
+@media(orientation:landscape) and (max-height:500px) {
+ .bj-root[data-live-authority="server"][data-phase="betting"] .bj-table-shell {top:65px;}
+ .bj-root[data-live-authority="server"] .bj-shoe {top:62px;right:3%;width:36px;height:24px;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"]:not([data-phase="betting"]) {height:auto!important;min-height:calc(100dvh - 64px);}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-stage {gap:5px;padding:4px 7px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-table-shell {padding:5px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-felt {gap:6px;padding:6px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dealer-hand {padding-bottom:5px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dealer-hand__cards {min-height:0;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-dealer-hand .bj-card {width:29px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat {min-height:80px;gap:3px;padding:4px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat__cards .bj-card {width:28px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-split-hand .bj-seat__cards .bj-card {width:25px;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-console {min-height:44px;padding:4px;}
+}
+
+/* No legacy absolute bottom offset may move the dealer into the dashboard. */
+html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-table-shell {inset:auto!important;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-console {position:relative;inset:auto;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat--empty {background:transparent;border-color:#c9ac6a30;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat--split-many .bj-split-hand {gap:4px;padding:5px 3px;}
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat--split-many .bj-split-hand .bj-seat__cards .bj-card {width:clamp(25px,2.5vw,42px);}
+@media(max-width:900px) and (orientation:portrait) {
+ .bj-root[data-live-authority="server"][data-has-split="true"]:not([data-phase="betting"]) .bj-seats {grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;grid-auto-rows:auto;}
+ .bj-root[data-live-authority="server"][data-has-split="true"]:not([data-phase="betting"]) .bj-seat--split {grid-column:1/-1;order:0;}
+ .bj-root[data-live-authority="server"][data-has-split="true"]:not([data-phase="betting"]) .bj-seat:not(.bj-seat--split) {order:1;}
+ .bj-root[data-live-authority="server"][data-has-split="true"]:not([data-phase="betting"]) .bj-seat--empty,
+ .bj-root[data-live-authority="server"][data-has-split="true"]:not([data-phase="betting"]) .bj-seat--sitting-out {min-height:45px;padding:4px;order:2;}
+ .bj-root[data-live-authority="server"][data-has-split="true"]:not([data-phase="betting"]) .bj-seat__empty-icon {display:none;}
+ .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-seat--split-many .bj-split-hand .bj-seat__cards .bj-card {width:clamp(29px,9vw,36px);}
+}
