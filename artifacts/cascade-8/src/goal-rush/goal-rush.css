@@ -7,3 +7,5 @@ html:has(.gr-page),body:has(.gr-page){margin:0;min-height:100%;background:#07121
 /* Reserve header, status and control height rather than allowing the field to grow the viewport. */
 @media(min-width:761px) and (min-height:501px){.gr-field{max-width:min(100%,calc(100dvh - 260px))}}
 @media(max-height:500px) and (orientation:landscape){.gr-field{max-width:min(100%,calc(100dvh - 155px))}}
+
+.gr-symbol:not(.gr-cup){width:94%;height:94%;aspect-ratio:auto;border:0;border-radius:0;background:transparent;box-shadow:none}.gr-symbol img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0007);pointer-events:none}

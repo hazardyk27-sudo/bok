@@ -1,6 +1,7 @@
 import "./goal-rush.css";
 import { CLUBS,CELLS,SIZE,MAX_SCORE,MAX_MULTIPLIER,PAYTABLE,freshHits,generateBoard,playSpin,multiplier,demoDraw } from "./engine";
 import type { Board,Draw } from "./engine";
+const crestUrls=import.meta.glob("./logos/*.png",{eager:true,query:"?url",import:"default"}) as Record<string,string>;
 const fmt=(n:number)=>new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}).format(n/100);
 const wait=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
 export function mountGoalRush(app:HTMLElement,draw:Draw=demoDraw){
@@ -9,7 +10,7 @@ export function mountGoalRush(app:HTMLElement,draw:Draw=demoDraw){
  <section class="gr-stage">
  <aside class="gr-side"><p class="gr-eyebrow">MATCHDAY EDITION</p><h1>GOAL<br>RUSH <em>1000</em></h1><p class="gr-subtitle">7 × 7 · CLUSTER TUMBLE</p><div class="gr-side-box"><span>ÜCRETSİZ TUR</span><strong data-gr-free>0</strong></div><div class="gr-side-box"><span>TUR PUANI</span><strong data-gr-round>0</strong></div></aside>
  <div class="gr-field"><div class="gr-field-head"><span>STADIUM GRID</span><span data-gr-phase>HAZIR</span></div><div class="gr-board" role="grid" aria-label="7 çarpı 7 futbol sembolleri"></div><div class="gr-message" role="status" aria-live="polite">Oynamaya hazır.</div></div>
- <aside class="gr-details"><p class="gr-eyebrow">MAÇ RAPORU</p><h2>Son eşleşmeler</h2><div data-gr-log class="gr-log">Henüz eşleşme yok.</div><small>Demo puanları sanal cüzdandan bağımsızdır. Sembol kısaltmaları geçicidir.</small></aside>
+ <aside class="gr-details"><p class="gr-eyebrow">MAÇ RAPORU</p><h2>Son eşleşmeler</h2><div data-gr-log class="gr-log">Henüz eşleşme yok.</div><small>Demo puanları sanal cüzdandan bağımsızdır. Kulüp armaları ilgili kulüplere aittir.</small></aside>
  </section><footer class="gr-controls"><div><span>SON TUR</span><strong data-gr-win>0</strong></div><button class="gr-spin" type="button">DÖNDÜR <span aria-hidden="true">↻</span></button><button class="gr-test" type="button">10 bonus turu test et</button></footer>
  <dialog class="gr-dialog"><h2>Goal Rush 1000 · Demo</h2><p>Yatay ve dikey bağlı en az 5 takım sembolü eşleşir. İlk patlama hücreyi işaretler; sonraki patlamalar çarpanı 2x'ten 1024x'e çıkarır. Aynı kümedeki mevcut çarpanlar toplanır. Ücretsiz turlarda hücreler korunur.</p><p>3–7 kupa: 10 / 12 / 15 / 20 / 30 ücretsiz tur. Bu prototipin olasılıkları kalibre edilmemiştir; gerçek veya ortak sanal bakiye kullanılmaz.</p><div class="gr-table-wrap"><table><thead><tr><th>Takım</th><th>5</th><th>6</th><th>10</th><th>15+</th></tr></thead><tbody>${CLUBS.map(c=>`<tr><td>${c.name}</td>${[0,1,5,10].map(i=>`<td>${fmt(PAYTABLE[c.id][i]!)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><button class="gr-close" type="button">Kapat</button></dialog>
  </main>`;
@@ -25,7 +26,7 @@ export function mountGoalRush(app:HTMLElement,draw:Draw=demoDraw){
    tile.node.className="gr-cell"+(hits[i]!>0?" gr-marked":"")+(factor?" gr-boost":"")+(winning.has(i)?" gr-winning":"")+(fall?" gr-fall":"");
    tile.node.style.setProperty("--boost",factor>=64?"#b867e0":factor>=8?"#f09a3d":"#d1b34b");
    tile.node.style.setProperty("--club",club?.color??"#eacb67");
-   tile.symbol.textContent=club?.short??"🏆";tile.symbol.classList.toggle("gr-cup",s==="cup");
+   if(tile.symbol.dataset.symbol!==s){tile.symbol.replaceChildren();tile.symbol.dataset.symbol=s;if(club){const img=document.createElement("img");img.src=crestUrls["./logos/"+club.id+".png"]!;img.alt=club.name;img.draggable=false;tile.symbol.append(img);}else{tile.symbol.textContent="🏆";}}tile.symbol.classList.toggle("gr-cup",s==="cup");
    tile.mark.textContent=factor?factor+"x":hits[i]?"•":"";
    tile.node.setAttribute("aria-label",(club?.name??"Kupa")+(factor?", "+factor+" çarpan":""));
   }
