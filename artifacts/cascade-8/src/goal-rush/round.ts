@@ -1,4 +1,4 @@
-import { CELLS, MAX_SCORE, freshHits, playSpin } from "./engine";
+import { CELLS, MAX_SCORE, freshHits, playSpin, MATH_VERSION, PAYTABLE, LEGACY_PAYTABLE } from "./engine";
 import type { Draw, Spin } from "./engine";
 // Preview limits: no free-money spins or bonus purchases. All denominations are
 // in hundredths of the same virtual currency used by the other BokGame games.
@@ -28,7 +28,7 @@ export function beginRound(stakeCents:number,draw:Draw,mode:RoundMode):Round{
  const first=mode==="normal"?playSpin(draw):null;
  const score=first?.score??0;
  const count=mode==="bonus"?10:first?.freeSpins??0;
- return {mode,costCents,stakeCents,score,spins:first?[first]:[],payoutCents:count?0:scoreToCents(score,stakeCents),capped:!!first?.capped,...(count?{pendingBonus:count}:{})};
+ return {mathVersion:MATH_VERSION,mode,costCents,stakeCents,score,spins:first?[first]:[],payoutCents:count?0:scoreToCents(score,stakeCents),capped:!!first?.capped,...(count?{pendingBonus:count}:{})};
 }
 export function finishBonus(round:Round,draw:Draw,choice:BonusChoice):Round{
  if(!round.pendingBonus||round.bonusChoice)throw Error("NO_PENDING_BONUS");
@@ -37,7 +37,7 @@ export function finishBonus(round:Round,draw:Draw,choice:BonusChoice):Round{
  const spins=[...round.spins];
  while(free>0&&score<MAX_SCORE){
   if(spins.length>=300)throw Error("GOAL_RUSH_ROUND_LIMIT");
-  const s=playSpin(draw,hits,MAX_SCORE-score);spins.push(s);score+=s.score;hits=s.hits;free=free-1+s.freeSpins;
+  const s=playSpin(draw,hits,MAX_SCORE-score,undefined,round.mathVersion===MATH_VERSION?PAYTABLE:LEGACY_PAYTABLE);spins.push(s);score+=s.score;hits=s.hits;free=free-1+s.freeSpins;
  }
  const {pendingBonus,...rest}=round;
  return {...rest,bonusChoice:choice,bonusStart:start,spins,score,payoutCents:scoreToCents(score,round.stakeCents),capped:score>=MAX_SCORE};

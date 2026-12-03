@@ -28,8 +28,13 @@ const ORIGINAL_PAYTABLE: Record<Club, readonly number[]> = {
   fenerbahce: [25,30,40,50,75,125,200,300,600,1200,2500],
   marseille: [20,25,30,40,50,100,150,250,500,1000,2000],
 };
+export const LEGACY_PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
 export const PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
-for(const club of CLUBS){const values=ORIGINAL_PAYTABLE[club.id];PAYTABLE[club.id]=[Math.floor(values[0]!/2),...values];}
+for(const club of CLUBS){
+ const values=ORIGINAL_PAYTABLE[club.id];
+ LEGACY_PAYTABLE[club.id]=[Math.floor(values[0]!/2),...values];
+ PAYTABLE[club.id]=[Math.round(values[0]!*0.75),...values];
+}
 export interface Cluster { symbol: Club; cells: number[]; }
 export interface Win extends Cluster { base: number; multiplier: number; score: number; }
 export interface Step { board: SymbolId[]; hits: number[]; wins: Win[]; nextBoard: SymbolId[]; nextHits: number[]; score: number; capped: boolean; }
@@ -84,7 +89,7 @@ export function refill(board: Board, removed: ReadonlySet<number>, draw: Draw): 
   }
   validate(next);return next;
 }
-export function settleStep(board: Board, hits: readonly number[], draw: Draw, remaining=MAX_SCORE): Step|null {
+export function settleStep(board: Board, hits: readonly number[], draw: Draw, remaining=MAX_SCORE,paytable=PAYTABLE): Step|null {
   validate(board,hits);
   if(!Number.isSafeInteger(remaining)||remaining<1||remaining>MAX_SCORE)throw new Error("Invalid score cap");
   const clusters=findClusters(board);if(!clusters.length)return null;
@@ -92,7 +97,7 @@ export function settleStep(board: Board, hits: readonly number[], draw: Draw, re
   // Existing multipliers apply to the current cluster; newly created multipliers
   // apply from the next tumble. This ordering is a prototype interpretation.
   const wins=clusters.map(cluster=>{
-    const base=PAYTABLE[cluster.symbol][Math.min(cluster.cells.length,15)-4]!;
+    const base=paytable[cluster.symbol][Math.min(cluster.cells.length,15)-4]!;
     const factor=cluster.cells.reduce((sum,i)=>sum+multiplier(hits[i]!),0)||1;
     for(const i of cluster.cells){removed.add(i);nextHits[i]=Math.min(11,nextHits[i]!+1);}
     return {...cluster,base,multiplier:factor,score:base*factor};
@@ -100,14 +105,14 @@ export function settleStep(board: Board, hits: readonly number[], draw: Draw, re
   const raw=wins.reduce((sum,w)=>sum+w.score,0), score=Math.min(raw,remaining), capped=score===remaining;
   return {board:[...board],hits:[...hits],wins,nextBoard:capped?[...board]:refill(board,removed,draw),nextHits,score,capped};
 }
-export function playSpin(draw: Draw, initialHits=freshHits(), remaining=MAX_SCORE, initialBoard?:Board): Spin {
+export function playSpin(draw: Draw, initialHits=freshHits(), remaining=MAX_SCORE, initialBoard?:Board,paytable=PAYTABLE): Spin {
   const initial=initialBoard?[...initialBoard]:generateBoard(draw);
   validate(initial,initialHits);
   if(!Number.isSafeInteger(remaining)||remaining<1||remaining>MAX_SCORE)throw new Error("Invalid score cap");
   let board=initial,hits=[...initialHits],score=0,capped=false;
   const steps:Step[]=[];
   while(true){
-    const step=settleStep(board,hits,draw,remaining-score);if(!step)break;
+    const step=settleStep(board,hits,draw,remaining-score,paytable);if(!step)break;
     steps.push(step);board=step.nextBoard;hits=step.nextHits;score+=step.score;capped=step.capped;
     if(capped)break;
     if(steps.length>=1000)throw new Error("Prototype cascade guard reached");
@@ -117,7 +122,8 @@ export function playSpin(draw: Draw, initialHits=freshHits(), remaining=MAX_SCOR
 // Fixed virtual-credit preview distribution, never player-dependent.
 export const V1_MATH_VERSION="GR_WEIGHTED_PREVIEW_V1";
 export const V2_MATH_VERSION="GR_PAIR_PREVIEW_V2";
-export const MATH_VERSION="GR_PAIR_PREVIEW_V3";
+export const V3_MATH_VERSION="GR_PAIR_PREVIEW_V3";
+export const MATH_VERSION="GR_PAIR_PREVIEW_V4_FOUR75";
 export type DrawProfile="normal"|"extra"|"boost";
 export const SYMBOL_WEIGHTS:Readonly<Record<DrawProfile,readonly number[]>>=Object.freeze({
  normal:Object.freeze([10,11,12,13,15,18,21]),

@@ -34,3 +34,5 @@ Current milestones:
 - V2 pair experiment: one uniformly selected column per spin, 85% copy branch normal / 50% bonus for a singleton below, all columns third-repeat weight quartered. Fixed through refill; original paytable, cups, wallet, and legacy V1 pending bonus distribution preserved. Auto menu matches Slot counts 10/25/50/100/250/500, displays max virtual spend, stops after current round, never resumes automatically after bonus/hidden tab/error. Preview only; estimates not certified RTP.
 
 - V3 (preview only): normal, extra and boost use identical 85% pair-copy branch and existing quarter-weight third-repeat rule; single random column remains unchanged. V2 pending bonuses retain their original 50% bonus branch. No paytable changes; RTP requires recalibration.
+
+- V4_FOUR75: four-symbol tier only is 75% of five-symbol tier, rounded to nearest 0.01x. Both normal and bonus use new tier for new rounds; old pending rounds retain previous tier and draw profile. No other odds or payout changes. Virtual-credit preview only; RTP not recalibrated.

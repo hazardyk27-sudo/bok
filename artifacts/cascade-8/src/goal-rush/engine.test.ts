@@ -37,7 +37,7 @@ describe("Goal Rush pure prototype",()=>{
  });
 });
 
-it("pays four orthogonally connected symbols but not three",()=>{const four=group([0,1,2,9]);assert.equal(findClusters(four)[0]?.cells.length,4);assert.equal(settleStep(four,freshHits(),draw)?.wins[0]?.base,50);assert.equal(findClusters(group([0,1,2])).length,0);});
+it("pays four orthogonally connected symbols but not three",()=>{const four=group([0,1,2,9]);assert.equal(findClusters(four)[0]?.cells.length,4);assert.equal(settleStep(four,freshHits(),draw)?.wins[0]?.base,75);assert.equal(findClusters(group([0,1,2])).length,0);});
 
 import { makeDraw,weightedClub,SYMBOL_WEIGHTS,CUP_TICKETS } from "./engine";
 it("fixed draw profiles cover exactly 100 tickets and honor cup eligibility",()=>{for(const profile of ["normal","extra","boost"] as const){const counts=CLUBS.map(c=>Array.from({length:100},(_,i)=>weightedClub(profile,i)).filter(s=>s===c.id).length);assert.deepEqual(counts,[...SYMBOL_WEIGHTS[profile]]);assert.equal(makeDraw(profile,()=>CUP_TICKETS[profile]-1)(0,false),"cup");assert.notEqual(makeDraw(profile,()=>0)(0,true),"cup");}});
@@ -47,3 +47,6 @@ it("pair column persists through refill and suppresses third repeats",()=>{const
 it("passes visible column context into initial and refill draws",()=>{let resets=0,previous:SymbolId|undefined;const d:import("./engine").Draw=(_c,_s,below,_second,start)=>{if(start)resets++;previous=below;return "inter";};generateBoard(d);assert.equal(resets,1);assert.equal(previous,"inter");refill(clean(),new Set([0]),d);assert.equal(resets,1);assert.equal(previous,clean()[7]);});
 
 it("uses identical pair branch and third-repeat rule in all current profiles",()=>{for(const profile of ["normal","extra","boost"] as const){const d=makePairDraw(profile,max=>max===100?84:0);d(0,true,undefined,undefined,true);assert.equal(d(0,true,"marseille","inter"),"marseille");assert.equal(d(0,true,"marseille","marseille"),"man-city");}});
+
+import {PAYTABLE,LEGACY_PAYTABLE} from "./engine";
+it("four-symbol tier is 75% of five rounded to hundredths; all higher tiers unchanged",()=>{for(const club of CLUBS){const p=PAYTABLE[club.id],old=LEGACY_PAYTABLE[club.id];assert.equal(p[0],Math.round(p[1]!*0.75));assert.deepEqual(p.slice(1),old.slice(1));}const b=group([0,1,2,9]);assert.equal(settleStep(b,freshHits(),draw,MAX_SCORE,LEGACY_PAYTABLE)?.wins[0]?.base,50);});
