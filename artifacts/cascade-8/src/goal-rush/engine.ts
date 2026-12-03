@@ -28,7 +28,8 @@ const ORIGINAL_PAYTABLE: Record<Club, readonly number[]> = {
   fenerbahce: [25,30,40,50,75,125,200,300,600,1200,2500],
   marseille: [20,25,30,40,50,100,150,250,500,1000,2000],
 };
-export const PAYTABLE:Record<Club,readonly number[]>=Object.fromEntries(Object.entries(ORIGINAL_PAYTABLE).map(([id,values])=>[id,[Math.floor(values[0]!/2),...values]])) as Record<Club,readonly number[]>;
+export const PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
+for(const club of CLUBS){const values=ORIGINAL_PAYTABLE[club.id];PAYTABLE[club.id]=[Math.floor(values[0]!/2),...values];}
 export interface Cluster { symbol: Club; cells: number[]; }
 export interface Win extends Cluster { base: number; multiplier: number; score: number; }
 export interface Step { board: SymbolId[]; hits: number[]; wins: Win[]; nextBoard: SymbolId[]; nextHits: number[]; score: number; capped: boolean; }

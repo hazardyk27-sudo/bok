@@ -36,3 +36,5 @@ describe("Goal Rush pure prototype",()=>{
   assert.throws(()=>findClusters([]));assert.throws(()=>generateBoard(()=>"cup"));
  });
 });
+
+it("pays four orthogonally connected symbols but not three",()=>{const four=group([0,1,2,9]);assert.equal(findClusters(four)[0]?.cells.length,4);assert.equal(settleStep(four,freshHits(),draw)?.wins[0]?.base,50);assert.equal(findClusters(group([0,1,2])).length,0);});
