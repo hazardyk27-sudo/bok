@@ -6,3 +6,5 @@ Current milestones:
 - Original game screenshots and documented controls reviewed, not full trailer playback. Existing Slot's GameConfig and settlement patterns used for UI pacing and common virtual-wallet design.
 
 - Visual-only revision based on the actually deployed preview (1b300168). Navy native Slot reference, Phaser canvas renderer with persistent survivor objects and separate fixed cell graphics, compact HUD/deck. No math, API, wallet or schema changes. Pending math branch remains separate.
+
+- Native Slot animation reference: GameScene.ts animateDrop/animateCascade/highlightCells/burstCells and GameConfig.ts ANIMATION. Ported per-column driver, Back.easeOut entry, Cubic.easeInOut survivor movement, 820/380/560ms base timings, 340ms highlight, 330ms expansion burst, pooled club-colored rings/particles, watchdog completion. Presentation only.
