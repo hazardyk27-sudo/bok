@@ -114,8 +114,21 @@ export function playSpin(draw: Draw, initialHits=freshHits(), remaining=MAX_SCOR
   }
   return {initial,initialHits:[...initialHits],steps,board,hits,score,capped,freeSpins:capped?0:bonusSpins(board.filter(s=>s==="cup").length)};
 }
-// Explicitly a demo sampler, NOT a calibrated slot probability model.
-export function demoDraw(_column:number, scatterPresent:boolean):SymbolId {
-  if(!scatterPresent&&Math.random()<0.012)return "cup";
-  return CLUBS[Math.floor(Math.random()*CLUBS.length)]!.id;
+// Fixed virtual-credit preview distribution, never player-dependent.
+export const MATH_VERSION="GR_WEIGHTED_PREVIEW_V1";
+export type DrawProfile="normal"|"extra"|"boost";
+export const SYMBOL_WEIGHTS:Readonly<Record<DrawProfile,readonly number[]>>=Object.freeze({
+ normal:Object.freeze([10,11,12,13,15,18,21]),
+ extra:Object.freeze([10,10,11,13,15,19,22]),
+ boost:Object.freeze([11,12,13,14,15,16,19])
+});
+export const CUP_TICKETS:Readonly<Record<DrawProfile,number>>=Object.freeze({normal:75,extra:30,boost:30});
+export function weightedClub(profile:DrawProfile,ticket:number):Club {
+ if(!Number.isInteger(ticket)||ticket<0||ticket>=100)throw Error("Invalid symbol ticket");
+ for(let i=0;i<CLUBS.length;i++){ticket-=SYMBOL_WEIGHTS[profile][i]!;if(ticket<0)return CLUBS[i]!.id;}
+ throw Error("Invalid profile weights");
 }
+export function makeDraw(profile:DrawProfile,randomTicket:(max:number)=>number):Draw {
+ return (_column,scatterPresent)=>!scatterPresent&&randomTicket(10000)<CUP_TICKETS[profile]?"cup":weightedClub(profile,randomTicket(100));
+}
+export const demoDraw=makeDraw("normal",max=>Math.floor(Math.random()*max));

@@ -38,3 +38,6 @@ describe("Goal Rush pure prototype",()=>{
 });
 
 it("pays four orthogonally connected symbols but not three",()=>{const four=group([0,1,2,9]);assert.equal(findClusters(four)[0]?.cells.length,4);assert.equal(settleStep(four,freshHits(),draw)?.wins[0]?.base,50);assert.equal(findClusters(group([0,1,2])).length,0);});
+
+import { makeDraw,weightedClub,SYMBOL_WEIGHTS,CUP_TICKETS } from "./engine";
+it("fixed draw profiles cover exactly 100 tickets and honor cup eligibility",()=>{for(const profile of ["normal","extra","boost"] as const){const counts=CLUBS.map(c=>Array.from({length:100},(_,i)=>weightedClub(profile,i)).filter(s=>s===c.id).length);assert.deepEqual(counts,[...SYMBOL_WEIGHTS[profile]]);assert.equal(makeDraw(profile,()=>CUP_TICKETS[profile]-1)(0,false),"cup");assert.notEqual(makeDraw(profile,()=>0)(0,true),"cup");}});

@@ -7,7 +7,7 @@ export const BONUS_PRICE_MULTIPLIER = 100;
 export type RoundMode = "normal"|"bonus";
 export function roundCost(stakeCents:number,mode:RoundMode="normal"){if(!(BETS as readonly number[]).includes(stakeCents))throw Error("INVALID_GOAL_RUSH_STAKE");return stakeCents*(mode==="bonus"?BONUS_PRICE_MULTIPLIER:1);}
 export type BonusChoice="extra"|"boost";
-export interface Round { pendingBonus?:number; bonusChoice?:BonusChoice; bonusStart?:number; mode?:RoundMode; costCents?:number; stakeCents:number; payoutCents:number; score:number; spins:Spin[]; capped:boolean; }
+export interface Round { mathVersion?:string; pendingBonus?:number; bonusChoice?:BonusChoice; bonusStart?:number; mode?:RoundMode; costCents?:number; stakeCents:number; payoutCents:number; score:number; spins:Spin[]; capped:boolean; }
 export function scoreToCents(score:number,stakeCents:number) {
  if(!Number.isSafeInteger(score)||score<0||score>MAX_SCORE||!Number.isSafeInteger(stakeCents)||stakeCents<0||stakeCents>10000)throw Error("Invalid virtual amount");
  return Math.floor(score*stakeCents/100);
