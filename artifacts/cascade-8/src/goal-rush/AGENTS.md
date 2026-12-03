@@ -6,3 +6,5 @@ Current milestones:
 - Original game screenshots and documented controls reviewed, not full trailer playback. Existing Slot's GameConfig and settlement patterns used for UI pacing and common virtual-wallet design.
 
 - v2: previous virtual return measured ~25.36% across 100k seeded rounds. New fixed weights [22,14,13,13,13,13,12], eligible cup 12/1000; no player-specific controls. Initial candidate sample 94.66% with high uncertainty; not certified original RTP. Three independent board layers, column gravity, burst particles and enlarged field. Preview only.
+
+- Independent holdout: 500,000 rounds, seed xorshift32 0x5871bc93, fixed v2 distribution, $1 virtual stake: observed RTP 91.01415%, approximate standard error 2.84234 percentage points, 95% normal interval 85.44–96.59%; hit 33.8288%, bonus 1.6858%, base multiple tumbles 5.1838%, rounds with multiplier win 1.1184%; no simulation errors. This is a sampled estimate, not certification or exact original odds. Preview only.
