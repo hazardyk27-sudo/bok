@@ -116,7 +116,8 @@ export function playSpin(draw: Draw, initialHits=freshHits(), remaining=MAX_SCOR
 }
 // Fixed virtual-credit preview distribution, never player-dependent.
 export const V1_MATH_VERSION="GR_WEIGHTED_PREVIEW_V1";
-export const MATH_VERSION="GR_PAIR_PREVIEW_V2";
+export const V2_MATH_VERSION="GR_PAIR_PREVIEW_V2";
+export const MATH_VERSION="GR_PAIR_PREVIEW_V3";
 export type DrawProfile="normal"|"extra"|"boost";
 export const SYMBOL_WEIGHTS:Readonly<Record<DrawProfile,readonly number[]>>=Object.freeze({
  normal:Object.freeze([10,11,12,13,15,18,21]),
@@ -134,15 +135,17 @@ export function makeDraw(profile:DrawProfile,randomTicket:(max:number)=>number):
 }
 // Pick one pair-enabled column independently at each spin start, keep it for
 // every refill in that spin. No adaptive odds, payout targets or forced wins.
-export const PAIR_COPY:Readonly<Record<DrawProfile,number>>=Object.freeze({normal:85,extra:50,boost:50});
+export const PAIR_COPY:Readonly<Record<DrawProfile,number>>=Object.freeze({normal:85,extra:85,boost:85});
+const V2_PAIR_COPY:Readonly<Record<DrawProfile,number>>=Object.freeze({normal:85,extra:50,boost:50});
 export const THIRD_REPEAT_WEIGHT_FACTOR=.25;
-export function makePairDraw(profile:DrawProfile,randomTicket:(max:number)=>number):Draw{
+export function makePairDraw(profile:DrawProfile,randomTicket:(max:number)=>number,version:string=MATH_VERSION):Draw{
+ const pairCopy=version===V2_MATH_VERSION?V2_PAIR_COPY:PAIR_COPY;
  let pairColumn=-1;
  return (column,scatterPresent,below,secondBelow,newSpin)=>{
   if(newSpin)pairColumn=randomTicket(SIZE);
   if(!scatterPresent&&randomTicket(10000)<CUP_TICKETS[profile])return "cup";
   if(!below||below==="cup")return weightedClub(profile,randomTicket(100));
-  if(below!==secondBelow&&column===pairColumn&&randomTicket(100)<PAIR_COPY[profile])return below;
+  if(below!==secondBelow&&column===pairColumn&&randomTicket(100)<pairCopy[profile])return below;
   if(below!==secondBelow)return weightedClub(profile,randomTicket(100));
   const weights=CLUBS.map((club,i)=>SYMBOL_WEIGHTS[profile][i]!*(club.id===below?1:4));
   let ticket=randomTicket(weights.reduce((a,b)=>a+b,0));
