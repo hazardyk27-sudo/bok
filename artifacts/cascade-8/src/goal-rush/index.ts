@@ -72,15 +72,17 @@ export function mountGoalRush(app:HTMLElement){
     const img=document.createElement("img");img.src=crestUrls["./logos/"+club.id+".png"]!;img.alt=club.name;
     const detail=document.createElement("span");detail.textContent=`${w.cells.length} × ${club.short} · ${cash(scoreToCents(w.base,round.stakeCents))} × ${w.multiplier}`;
     const amount=document.createElement("strong");amount.textContent=cash(value);item.append(img,detail,amount);log.prepend(item);while(log.children.length>8)log.lastElementChild?.remove();
-    scene.label(w.cells,cash(scoreToCents(w.base,round.stakeCents))+" × "+w.multiplier);
+    scene.label(w.cells,cash(scoreToCents(w.base,round.stakeCents))+" × "+w.multiplier,cash(value));
    }
    const before=scoreToCents(totalScore,round.stakeCents);const after=scoreToCents(totalScore+step.score,round.stakeCents);
    tumbleEl.textContent=cash(after-before);calc.textContent=step.wins.map(w=>`${cash(scoreToCents(w.base,round.stakeCents))} × ${w.multiplier}`).join(" + ");
    message.textContent=step.wins.map(w=>CLUBS.find(c=>c.id===w.symbol)!.short+" × "+w.cells.length).join(" · ");
    await scene.highlight(winning);await pause(320);audio.play("burst");await scene.burst(winning);
+   await scene.revealPayouts();
    totalScore+=step.score;if(isBonus)bonusScore+=step.score;
    win.textContent=cash(after);bonusEl.textContent=cash(scoreToCents(bonusScore,round.stakeCents));
-   if(!step.capped){phase.textContent="TUMBLE";await pause(300);audio.play("fall");await scene.refill(step.nextBoard,step.nextHits,winning);audio.play("land");if(step.nextHits.some((v,i)=>v>step.hits[i]!&&v>=2))audio.play("mark");await pause(330);}
+   await pause(650);
+   if(!step.capped){phase.textContent="TUMBLE";audio.play("fall");await scene.refill(step.nextBoard,step.nextHits,winning);audio.play("land");if(step.nextHits.some((v,i)=>v>step.hits[i]!&&v>=2))audio.play("mark");await pause(330);}
    else{scene.snapshot(step.nextBoard,step.nextHits);break;}
   }
   if(!skip){scene.paint(result.hits);await pause(320);}

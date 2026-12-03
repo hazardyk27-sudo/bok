@@ -16,7 +16,7 @@ export class GoalRushScene extends Phaser.Scene {
  private bg!:Phaser.GameObjects.Graphics;
  private marks:Phaser.GameObjects.Text[]=[];
  private tileFaces:Phaser.GameObjects.Image[]=[];
- private labels:Phaser.GameObjects.Text[]=[];
+ private labels:{text:Phaser.GameObjects.Text;paid:string;x:number;y:number}[]=[];
  private rings:Phaser.GameObjects.Arc[]=[];
  private particles:Phaser.GameObjects.Arc[]=[];
  private active=new Set<End>();
@@ -107,7 +107,7 @@ export class GoalRushScene extends Phaser.Scene {
   return {id,image:im};
  }
  private count(){this.host.dataset.symbolCount=String(this.sprites.filter(Boolean).length);}
- private clearLabels(){this.labels.forEach(x=>x.destroy());this.labels=[];}
+ private clearLabels(){this.labels.forEach(x=>x.text.destroy());this.labels=[];}
  paint(hits:readonly number[],win:ReadonlySet<number>=new Set()){
   this.bg.clear();
   this.bg.fillStyle(0x0d192b,1).fillRect(0,0,W,W);
@@ -133,12 +133,22 @@ export class GoalRushScene extends Phaser.Scene {
   await Promise.all(Array.from({length:SIZE},(_,c)=>this.columnMove(this.sprites.flatMap((v,i)=>v&&i%SIZE===c?[{crest:v,target:crestY(i)}]:[]),790+c*14,c*36,"land")));
   this.host.dataset.phase="settled";
  }
- label(indices:readonly number[],amount:string){
+ label(indices:readonly number[],amount:string,paid:string){
   if(!indices.length)return;
   const pts=indices.map(center);const x=pts.reduce((n,v)=>n+v.x,0)/pts.length,y=pts.reduce((n,v)=>n+v.y,0)/pts.length;
   const label=this.add.text(x,y,amount,{fontFamily:"Arial",fontSize:"30px",fontStyle:"bold",color:"#fff5d6",backgroundColor:"#142033",padding:{x:9,y:5},stroke:"#0b1525",strokeThickness:2}).setOrigin(.5).setDepth(8);
   const halfW=label.width/2+4,halfH=label.height/2+4;label.setPosition(Phaser.Math.Clamp(x,halfW,W-halfW),Phaser.Math.Clamp(y,halfH,W-halfH));
-  this.labels.push(label);
+  this.labels.push({text:label,paid,x,y});
+ }
+ // Reveal the actual settled amount at the same cluster, before refill.
+ async revealPayouts(){
+  await Promise.all(this.labels.map(async ({text,paid,x,y})=>{
+   text.setText(paid).setColor("#ffe3a3").setFontSize(36).setOrigin(.5);
+   const hw=text.width/2+5,hh=text.height/2+5;
+   text.setPosition(Phaser.Math.Clamp(x,hw,W-hw),Phaser.Math.Clamp(y,hh,W-hh));
+   if(this.instant)return;
+   text.setScale(.88);await this.motion(text,{scaleX:1,scaleY:1},140,0,"Quad.Out");
+  }));
  }
  async burst(winning:ReadonlySet<number>){
   this.host.dataset.phase="burst";

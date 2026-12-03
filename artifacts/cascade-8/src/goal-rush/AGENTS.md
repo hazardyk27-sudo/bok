@@ -28,3 +28,5 @@ Current milestones:
 - Slow normal animation pacing: 340ms exit, 790ms+ entrance, 500ms+66ms per hole refill, 340ms highlight plus 320ms formula hold, 460ms burst, 300ms empty-cell pause and 330ms settled hold. Keep 1.8x turbo, reduced motion, skip, rules and wallet unchanged. Preview only.
 
 - Versioned virtual-credit odds experiment: fixed normal [10,11,12,13,15,18,21], extra [10,10,11,13,15,19,22], boost [11,12,13,14,15,16,19] club weights in CLUBS order; eligible cup 75/10000 normal, 30/10000 bonus. Original paytable, cost and choices unchanged. Disclose profiles in rules; pending legacy bonuses keep legacy draw. No player-dependent odds. Preview only; sampled estimates are not certified RTP.
+
+- Cluster payout label now changes from base × multiplier to actual settled cash amount at the same position after burst; holds 650ms normal speed before refill/cap snapshot. Uses existing rounded and capped per-cluster settlement value, including cumulative rounding. No odds or wallet changes.
