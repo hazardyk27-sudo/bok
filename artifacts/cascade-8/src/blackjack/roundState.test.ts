@@ -382,23 +382,32 @@ describe("blackjack double and split", () => {
     expect(canSplitBlackjackHand(split3.round)).toBe(false);
   });
 
-  it("split Aces receive one card each, auto-stand and cannot DAS/resplit", () => {
-    const cards = [
-      card("A", 0),
-      card("10", 1),
-      card("A", 2),
-      card("7", 3),
-      card("A", 4),
-      card("K", 5),
-    ];
-    const started = startBlackjackRound(onlySeatOne(), shoeWith(cards), 10);
-    const split = splitBlackjackHand(started.round, started.shoe);
-
-    expect(split.round.hands.every((hand) => hand.splitFromAces)).toBe(true);
-    expect(split.round.hands.every((hand) => hand.cards.length === 2)).toBe(true);
-    expect(split.round.hands.every((hand) => hand.status === "stood")).toBe(true);
-    expect(split.round.hands.every((hand) => hand.result !== "blackjack")).toBe(true);
+  it("offers resplit only on another Ace, and permits standing instead", () => {
+    const cards = ["A","10","A","7","A","K"].map((rank,i) => card(rank as BlackjackRank,i));
+    const started = startBlackjackRound(onlySeatOne(),shoeWith(cards),10);
+    const split = splitBlackjackHand(started.round,started.shoe);
+    expect(split.round.phase).toBe("playerTurns");
+    expect(split.round.hands.map(h=>h.status)).toEqual(["playing","stood"]);
     expect(canDoubleBlackjackHand(split.round)).toBe(false);
-    expect(canSplitBlackjackHand(split.round)).toBe(false);
+    expect(canSplitBlackjackHand(split.round)).toBe(true);
+    expect(hitBlackjackHand(split.round,split.shoe).round).toBe(split.round);
+    const done = standBlackjackHand(split.round,split.shoe);
+    expect(done.round.phase).toBe("complete");
+    expect(done.round.hands.every(h=>h.cards.length===2 && h.result!=="blackjack")).toBe(true);
+  });
+
+  it("automatically closes all same-seat Ace pairs at the four-hand cap", () => {
+    const cards = ["A","10","A","7","A","A","A","A","A","A"].map((rank,i) => card(rank as BlackjackRank,i));
+    const started = startBlackjackRound(onlySeatOne(),shoeWith(cards),10);
+    const first = splitBlackjackHand(started.round,started.shoe);
+    const second = splitBlackjackHand(first.round,first.shoe);
+    expect(second.round.hands.length).toBe(3);
+    expect(second.round.phase).toBe("playerTurns");
+    const third = splitBlackjackHand(second.round,second.shoe);
+    expect(third.round.hands.length).toBe(4);
+    expect(third.round.hands.every(h=>h.status==="stood" && h.cards.length===2)).toBe(true);
+    expect(third.round.phase).toBe("complete");
+    expect(canSplitBlackjackHand(third.round)).toBe(false);
+    expect(third.shoe.nextIndex).toBe(10);
   });
 });

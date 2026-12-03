@@ -16,10 +16,11 @@
 - Pre-deal `X2 BET` doubles the selected seat's wager and is distinct from in-round Blackjack `DOUBLE`/double-down.
 - Pre-deal controls must support chip placement, last-chip undo, clearing a selected wager, and clear seat state feedback.
 - Empty seats expose a clear `TAKE SEAT` / `TAP TO SIT` affordance. Occupied, selected, bet-ready and in-round states are visually distinct.
-- Rules baseline: 6-deck shoe, ~75% cut-card reshuffle after a completed round, dealer hits soft 17, Blackjack pays 3:2, normal win 1:1, push returns stake, insurance pays 2:1, normal split hands may reach four hands, DAS is enabled, and split Aces receive one card each with no resplit/DAS.
+- Rules baseline: 6-deck shoe, ~75% cut-card reshuffle after a completed round, dealer hits soft 17, Blackjack pays 3:2, normal win 1:1, push returns stake, insurance pays 2:1, normal split hands may reach four hands, DAS is enabled, and split Aces receive one card each with Ace-pair resplit up to four hands, no hit/DAS.
 - The shared `shared_wallets` row and root-scoped `game_session` remain the only live wallet/session authorities; Blackjack never creates an independent spendable wallet.
 
 ## Current milestones
+- 2026-12-03: Allow resplitting Aces when another Ace is drawn, up to four hands per seat. Split-Ace hands cannot hit or double; stand remains available. Server validates eligibility and existing wager rules.
 - 2026-12-03: Fit Studio table to actual visual viewport; preserve full-size action dock and header, adapt card/seat scale and compact split rows, including orientation changes.
 - 2026-12-03: Studio table: stable felt/rail and dealer lane across phases, solo-hand focus, opposing card indices, physical chip styling, sequential card flight/flip and collection. Preview-only rollout.
 - 2026-12-03: Live experience controls: explicit tap/drop/undo and repeat wagers, available-balance display, contextual keyboard actions, animation speed and optional audio, tab-local completed-round history. Server authority and three-seat layout unchanged.

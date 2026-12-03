@@ -1,3 +1,4 @@
+import { BLACKJACK_CANONICAL_RULES } from "./canonicalRules";
 import {
   dealerShouldHit,
   evaluateBlackjackHand,
@@ -580,7 +581,7 @@ export function canSplitBlackjackHand(round: BlackjackRoundState): boolean {
     activeHand.status !== "playing" ||
     activeHand.cards.length !== 2 ||
     activeHand.doubled ||
-    activeHand.splitFromAces
+    (activeHand.splitFromAces && !BLACKJACK_CANONICAL_RULES.resplitAces)
   ) {
     return false;
   }
@@ -597,15 +598,17 @@ export function canSplitBlackjackHand(round: BlackjackRoundState): boolean {
     return false;
   }
 
+  if (activeHand.splitFromAces && (first.rank !== "A" || second.rank !== "A")) return false;
   return getBlackjackRankValue(first.rank) === getBlackjackRankValue(second.rank);
 }
 
 function splitHandStatus(
   cards: readonly BlackjackCard[],
   splitFromAces: boolean,
+  seatHandCount: number,
 ): BlackjackRoundHandStatus {
   if (splitFromAces) {
-    return "stood";
+    return BLACKJACK_CANONICAL_RULES.resplitAces && seatHandCount < BLACKJACK_MAX_HANDS_PER_SEAT && cards.length === 2 && cards.every(card => card.rank === "A") ? "playing" : "stood";
   }
 
   const value = evaluateBlackjackHand(cards);
@@ -653,6 +656,7 @@ export function splitBlackjackHand(
   const secondCards = [secondCard, secondDraw.card];
   const splittingAces = firstCard.rank === "A" && secondCard.rank === "A";
   const splitDepth = activeHand.splitDepth + 1;
+  const seatHandCount = round.hands.filter(hand => hand.seatId === activeHand.seatId).length + 1;
 
   const firstHand: BlackjackRoundHand = {
     ...activeHand,
@@ -660,7 +664,7 @@ export function splitBlackjackHand(
     splitDepth,
     splitFromAces: splittingAces,
     cards: firstCards,
-    status: splitHandStatus(firstCards, splittingAces),
+    status: splitHandStatus(firstCards, splittingAces, seatHandCount),
     doubled: false,
     result: null,
     returnAmount: null,
@@ -672,7 +676,7 @@ export function splitBlackjackHand(
     splitDepth,
     splitFromAces: splittingAces,
     cards: secondCards,
-    status: splitHandStatus(secondCards, splittingAces),
+    status: splitHandStatus(secondCards, splittingAces, seatHandCount),
     doubled: false,
     insuranceDecision: "notOffered",
     insuranceWager: 0,
@@ -692,7 +696,12 @@ export function splitBlackjackHand(
     secondHand,
     ...round.hands.slice(activeIndex + 1),
   ];
-  const hands = reindexSeatHands(insertedHands, activeHand.seatId);
+  const hands = reindexSeatHands(insertedHands, activeHand.seatId).map(hand =>
+    seatHandCount >= BLACKJACK_MAX_HANDS_PER_SEAT &&
+    hand.seatId === activeHand.seatId && hand.splitFromAces && hand.status === "playing"
+      ? { ...hand, status: "stood" as const }
+      : hand
+  );
   const nextRound: BlackjackRoundState = { ...round, hands };
   const nextFirst = hands.find((hand) => hand.handId === firstHand.handId) ?? firstHand;
   const nextSecond = hands.find((hand) => hand.handId === secondHand.handId) ?? secondHand;

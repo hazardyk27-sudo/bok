@@ -142,6 +142,23 @@ describe("BlackjackServerTableStore", () => {
     expect(stood.allowedActions).toEqual(["next"]);
   });
 
+  it("offers only stand or resplit for split-Ace pairs; settles after resplitting", () => {
+    const cards = ["A","10","A","7","A","K","3","Q"].map((rank,i)=>card(rank as BlackjackRank,i));
+    const store = new BlackjackServerTableStore({createShoe:()=>shoeWith(cards)});
+    const dealt = store.applyAction("rsa",action(0,"deal",[{seatId:1,wager:50}]));
+    const split = store.applyAction("rsa",action(dealt.revision,"split"));
+    expect(split.allowedActions).toEqual(["stand","split"]);
+    expect(split.round?.dealer.cards[1]).toBeNull();
+    expect(()=>store.applyAction("rsa",action(split.revision,"hit"))).toThrow("BLACKJACK_ACTION_NOT_ALLOWED");
+    expect(()=>store.applyAction("rsa",action(split.revision,"double"))).toThrow("BLACKJACK_ACTION_NOT_ALLOWED");
+    const resplit = store.applyAction("rsa",action(split.revision,"split"));
+    expect(resplit.round?.phase).toBe("complete");
+    expect(resplit.round?.hands).toHaveLength(3);
+    expect(resplit.round?.hands.map(h=>h.wager)).toEqual([50,50,50]);
+    expect(resplit.round?.hands.map(h=>h.returnAmount)).toEqual([0,100,100]);
+    expect(resplit.allowedActions).toEqual(["next"]);
+  });
+
   it("rejects stale revisions instead of replaying an action", () => {
     const cards = [
       card("5", 0),

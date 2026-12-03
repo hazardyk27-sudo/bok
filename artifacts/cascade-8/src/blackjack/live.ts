@@ -457,7 +457,7 @@ function renderLiveTable(
             : "BAHİS SEÇ";
   const detail = notice
     ?? (round ? roundStatusCopy(round) : bettingStatusCopy(state, selectedChip, tableMin));
-  const unavailableReason = (a: BlackjackServerActionName) => pending ? "Kartlar açılıyor" : active && (a === "double" || a === "split") && walletDollars < active.wager ? "Bakiye yetersiz" : a === "split" ? "Bölmeye uygun değil" : a === "double" ? "Bu elde mümkün değil" : a === "insurance" ? "Bakiye yetersiz" : "Hamle uygun değil";
+  const unavailableReason = (a: BlackjackServerActionName) => pending ? "Kartlar açılıyor" : active?.splitFromAces && (a === "hit" || a === "double") ? "As bölme: tek kart" : active && (a === "double" || a === "split") && walletDollars < active.wager ? "Bakiye yetersiz" : a === "split" ? "Bölmeye uygun değil" : a === "double" ? "Bu elde mümkün değil" : a === "insurance" ? "Bakiye yetersiz" : "Hamle uygun değil";
   const hint = (a: BlackjackServerActionName, label: string) => `<small>${allowed.has(a) && !pending ? label : unavailableReason(a)}</small>`;
   const splitLabel = active?.splitDepth && active.splitDepth > 0 ? "TEKRAR BÖL" : "BÖL";
 
@@ -530,7 +530,7 @@ function renderLiveTable(
                 <button class="bj-round-action bj-round-action--hit" type="button" data-server-action="hit" ${allowed.has("hit") && !pending ? "" : "disabled"}>KART ÇEK${hint("hit","Bir kart al · H")}</button>
                 <button class="bj-round-action bj-round-action--stand" type="button" data-server-action="stand" ${allowed.has("stand") && !pending ? "" : "disabled"}>DUR${hint("stand","Eli tamamla · S")}</button>
                 <button class="bj-round-action bj-round-action--double" type="button" data-server-action="double" ${allowed.has("double") && !pending ? "" : "disabled"}>İKİ KAT${allowed.has("double") && active ? ` · +$${active.wager}` : ""}${hint("double","Bir kart al · D")}</button>
-                <button class="bj-round-action bj-round-action--split" type="button" data-server-action="split" ${allowed.has("split") && !pending ? "" : "disabled"}>${splitLabel}${allowed.has("split") && active ? ` · +$${active.wager}` : ""}${hint("split","İki el oluştur · P")}</button>
+                <button class="bj-round-action bj-round-action--split" type="button" data-server-action="split" ${allowed.has("split") && !pending ? "" : "disabled"}>${splitLabel}${allowed.has("split") && active ? ` · +$${active.wager}` : ""}${hint("split",active?.cards.length === 2 && active.cards.every(c => c.rank === "A") ? "Aslara birer kart · P" : "İki el oluştur · P")}</button>
               `}
           </div>
           <div class="bj-console__primary">          ${round?.phase === "complete"

@@ -97,7 +97,7 @@ describe("canonical 6-deck hole-card no-peek H17 rules", () => {
     expect(canDoubleBlackjackHand(round(postSplit))).toBe(BLACKJACK_CANONICAL_RULES.doubleAfterSplit);
   });
 
-  it("forbids hit/double/resplit on split Aces under the canonical profile", () => {
+  it("forbids hit/double but permits Ace-pair resplit under the canonical profile", () => {
     const splitAceHand = hand({
       handId: "seat-1-hand-0-L",
       splitDepth: 1,
@@ -106,8 +106,8 @@ describe("canonical 6-deck hole-card no-peek H17 rules", () => {
       status: "stood",
     });
     expect(canDoubleBlackjackHand(round(splitAceHand))).toBe(false);
-    expect(canSplitBlackjackHand(round({ ...splitAceHand, status: "playing", cards: [card("A", "a1"), card("A", "a2")] }))).toBe(false);
+    expect(canSplitBlackjackHand(round({ ...splitAceHand, status: "playing", cards: [card("A", "a1"), card("A", "a2")] }))).toBe(true);
     expect(BLACKJACK_CANONICAL_RULES.hitSplitAces).toBe(false);
-    expect(BLACKJACK_CANONICAL_RULES.resplitAces).toBe(false);
+    expect(BLACKJACK_CANONICAL_RULES.resplitAces).toBe(true);
   });
 });

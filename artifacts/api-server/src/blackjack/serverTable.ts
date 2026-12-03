@@ -240,7 +240,7 @@ export function allowedBlackjackServerActions(
       return [];
     }
 
-    const actions: BlackjackServerActionName[] = ["hit", "stand"];
+    const actions: BlackjackServerActionName[] = activeHand.splitFromAces ? ["stand"] : ["hit", "stand"];
     if (canDoubleBlackjackHand(round)) actions.push("double");
     if (canSplitBlackjackHand(round)) actions.push("split");
     return actions;

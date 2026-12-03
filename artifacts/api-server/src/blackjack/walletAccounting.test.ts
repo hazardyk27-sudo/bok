@@ -127,6 +127,19 @@ describe("Blackjack wallet accounting", () => {
     });
   });
 
+  it("debits one additional wager per Ace resplit and settles once", () => {
+    const cards = ["A","10","A","7","A","K","3","Q"].map((r,i)=>card(r as BlackjackRank,i));
+    const current=createBlackjackServerSession({createShoe:()=>shoeWith(cards)});
+    const deal=action(0,"deal",[{seatId:1,wager:50}]);
+    const started=transitionBlackjackServerSession(current,deal,{createRoundId:()=>"round-rsa"});
+    const split=action(1,"split");
+    const first=transitionBlackjackServerSession(started,split);
+    expect(planBlackjackWalletMutation(started,first,split)).toMatchObject({debitCents:5000,payoutCreditCents:0});
+    const resplit=action(2,"split");
+    const done=transitionBlackjackServerSession(first,resplit);
+    expect(planBlackjackWalletMutation(first,done,resplit)).toEqual({debitCents:5000,debitKind:"SPLIT_DEBIT",payoutCreditCents:20000,netDeltaCents:15000});
+  });
+
   it("debits insurance immediately but credits its 2:1 return only when dealer is revealed", () => {
     const current = createBlackjackServerSession({
       createShoe: () => shoeWith([
