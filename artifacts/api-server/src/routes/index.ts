@@ -8,6 +8,8 @@ import { router as blackjackRouter } from "../blackjack";
 import { authRouter } from "../auth";
 import { sessionConvergenceRouter } from "../platform/sessionConvergence";
 
+import goalRushRouter from "../goal-rush/routes";
+
 const router: IRouter = Router();
 
 router.use(healthRouter);
@@ -18,5 +20,6 @@ router.use(slotRouter);
 router.use(idleRouter);
 router.use(rouletteRouter);
 router.use(blackjackRouter);
+router.use(goalRushRouter);
 
 export default router;
