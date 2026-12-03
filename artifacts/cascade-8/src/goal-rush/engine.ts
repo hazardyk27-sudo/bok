@@ -19,7 +19,7 @@ export type Board = readonly SymbolId[];
 export type Draw = (column: number, scatterPresent: boolean) => SymbolId;
 // Prototype tier mapping, publicly documented reference amounts in hundredths.
 // Mapping to clubs is provisional; not a statement of original symbol odds.
-export const PAYTABLE: Record<Club, readonly number[]> = {
+const ORIGINAL_PAYTABLE: Record<Club, readonly number[]> = {
   "man-city": [100,150,175,200,250,500,750,1500,3500,7000,15000],
   "man-united": [75,100,125,150,200,400,600,1250,3000,6000,10000],
   inter: [50,75,100,125,150,300,450,1000,2000,4000,6000],
@@ -28,6 +28,7 @@ export const PAYTABLE: Record<Club, readonly number[]> = {
   fenerbahce: [25,30,40,50,75,125,200,300,600,1200,2500],
   marseille: [20,25,30,40,50,100,150,250,500,1000,2000],
 };
+export const PAYTABLE:Record<Club,readonly number[]>=Object.fromEntries(Object.entries(ORIGINAL_PAYTABLE).map(([id,values])=>[id,[Math.floor(values[0]!/2),...values]])) as Record<Club,readonly number[]>;
 export interface Cluster { symbol: Club; cells: number[]; }
 export interface Win extends Cluster { base: number; multiplier: number; score: number; }
 export interface Step { board: SymbolId[]; hits: number[]; wins: Win[]; nextBoard: SymbolId[]; nextHits: number[]; score: number; capped: boolean; }
@@ -53,7 +54,7 @@ export function findClusters(board: Board): Cluster[] {
     for(let j=0;j<cells.length;j++)for(const n of neighbors(cells[j]!)){
       if(!seen.has(n)&&board[n]===symbol){seen.add(n);cells.push(n);}
     }
-    if(cells.length>=5)result.push({symbol,cells});
+    if(cells.length>=4)result.push({symbol,cells});
   }
   return result;
 }
@@ -90,7 +91,7 @@ export function settleStep(board: Board, hits: readonly number[], draw: Draw, re
   // Existing multipliers apply to the current cluster; newly created multipliers
   // apply from the next tumble. This ordering is a prototype interpretation.
   const wins=clusters.map(cluster=>{
-    const base=PAYTABLE[cluster.symbol][Math.min(cluster.cells.length,15)-5]!;
+    const base=PAYTABLE[cluster.symbol][Math.min(cluster.cells.length,15)-4]!;
     const factor=cluster.cells.reduce((sum,i)=>sum+multiplier(hits[i]!),0)||1;
     for(const i of cluster.cells){removed.add(i);nextHits[i]=Math.min(11,nextHits[i]!+1);}
     return {...cluster,base,multiplier:factor,score:base*factor};

@@ -4,7 +4,7 @@ import { pool } from "@workspace/db";
 import { SESSION_COOKIE, isValidSessionId, SESSION_COOKIE_MAX_AGE_MS } from "../platform/session";
 import { INITIAL_SHARED_BALANCE_CENTS } from "../platform/wallet";
 import { CLUBS } from "../../../cascade-8/src/goal-rush/engine";
-import { BETS,playRound,roundCost,BONUS_PRICE_MULTIPLIER } from "../../../cascade-8/src/goal-rush/round";
+import { BETS,beginRound,finishBonus,roundCost,BONUS_PRICE_MULTIPLIER } from "../../../cascade-8/src/goal-rush/round";
 import type { Round } from "../../../cascade-8/src/goal-rush/round";
 const router=Router();
 // Fail closed outside the explicitly enabled, isolated test runtime.
@@ -24,16 +24,19 @@ router.get("/goal-rush/state",async(req,res,next)=>{
  try{
  await pool.query("INSERT INTO shared_wallets(session_id,balance_cents) VALUES($1,$2) ON CONFLICT(session_id) DO NOTHING",[id,INITIAL_SHARED_BALANCE_CENTS]);
  const w=await pool.query("SELECT balance_cents FROM shared_wallets WHERE session_id=$1",[id]);
- const last=await pool.query("SELECT stake_cents,payout_cents FROM goal_rush_rounds WHERE session_id=$1 ORDER BY created_at DESC LIMIT 1",[id]);
- res.json({balanceCents:money(w.rows[0]?.balance_cents),bets:BETS,bonusPriceMultiplier:BONUS_PRICE_MULTIPLIER,last:last.rows[0]?{stakeCents:money(last.rows[0].stake_cents),payoutCents:money(last.rows[0].payout_cents)}:null,math:"UNCALIBRATED_PREVIEW"});
+ const last=await pool.query("SELECT stake_cents,payout_cents FROM goal_rush_rounds WHERE session_id=$1 AND NOT (result ? 'pendingBonus') ORDER BY created_at DESC LIMIT 1",[id]);
+ const pending=await pool.query("SELECT idempotency_key,stake_cents,result FROM goal_rush_rounds WHERE session_id=$1 AND result ? 'pendingBonus' LIMIT 1",[id]);
+ res.json({balanceCents:money(w.rows[0]?.balance_cents),bets:BETS,bonusPriceMultiplier:BONUS_PRICE_MULTIPLIER,last:last.rows[0]?{stakeCents:money(last.rows[0].stake_cents),payoutCents:money(last.rows[0].payout_cents)}:null,pending:pending.rows[0]?{idempotencyKey:pending.rows[0].idempotency_key,stakeCents:money(pending.rows[0].stake_cents),mode:pending.rows[0].result.mode}:null,bonusChoiceVersion:1,math:"UNCALIBRATED_FOUR_CLUSTER_PREVIEW"});
  }catch(e){next(e);}
 });
 router.post("/goal-rush/spins",async(req,res,next)=>{
  const id=session(req,res);if(!id)return;
- const stake=req.body?.stakeCents,key=req.body?.idempotencyKey,mode=req.body?.mode??"normal";
+ const stake=req.body?.stakeCents,key=req.body?.idempotencyKey,mode=req.body?.mode??"normal",choice=req.body?.choice;
+ if(choice!==undefined&&choice!=="extra"&&choice!=="boost"){res.status(400).json({error:"INVALID_BONUS_CHOICE"});return;}
  if(mode!=="normal"&&mode!=="bonus"){res.status(400).json({error:"INVALID_GOAL_RUSH_MODE"});return;}
  if(typeof stake!=="number"||!(BETS as readonly number[]).includes(stake)||typeof key!=="string"||!(/^[A-Za-z0-9_-]{12,100}$/).test(key)){res.status(400).json({error:"INVALID_GOAL_RUSH_INPUT"});return;}
  const cost=roundCost(stake,mode);
+ const draw=(_column:number,scatter:boolean)=>!scatter&&randomInt(1000)<12?"cup" as const:CLUBS[randomInt(CLUBS.length)]!.id;
  const client=await pool.connect();
  try{
  await client.query("BEGIN");
@@ -41,15 +44,27 @@ router.post("/goal-rush/spins",async(req,res,next)=>{
  await client.query("INSERT INTO shared_wallets(session_id,balance_cents) VALUES($1,$2) ON CONFLICT(session_id) DO NOTHING",[id,INITIAL_SHARED_BALANCE_CENTS]);
  const w=await client.query("SELECT balance_cents FROM shared_wallets WHERE session_id=$1 FOR UPDATE",[id]);
  const before=money(w.rows[0]?.balance_cents);
- const dupe=await client.query("SELECT stake_cents,result FROM goal_rush_rounds WHERE session_id=$1 AND idempotency_key=$2",[id,key]);
+ const dupe=await client.query("SELECT id,stake_cents,result FROM goal_rush_rounds WHERE session_id=$1 AND idempotency_key=$2",[id,key]);
  if(dupe.rows[0]){
   if(money(dupe.rows[0].stake_cents)!==stake||(dupe.rows[0].result?.mode??"normal")!==mode){await client.query("ROLLBACK");res.status(409).json({error:"IDEMPOTENCY_KEY_REUSED"});return;}
-  await client.query("COMMIT");res.json({round:dupe.rows[0].result as Round,balanceCents:before,replayed:true});return;
+  const previous=dupe.rows[0].result as Round;
+  if(choice&&previous.pendingBonus){
+   const round=finishBonus(previous,draw,choice);
+   const after=money(before+round.payoutCents);
+   await client.query("UPDATE shared_wallets SET balance_cents=$2,updated_at=now() WHERE session_id=$1",[id,after]);
+   await client.query("UPDATE goal_rush_rounds SET payout_cents=$2,result=$3::jsonb WHERE id=$1",[dupe.rows[0].id,round.payoutCents,JSON.stringify(round)]);
+   await client.query("COMMIT");res.json({round,balanceCents:after,replayed:false});return;
+  }
+  if(choice&&previous.bonusChoice!==choice){await client.query("ROLLBACK");res.status(409).json({error:"BONUS_ALREADY_CHOSEN"});return;}
+  await client.query("COMMIT");res.json({round:previous,balanceCents:before,replayed:true});return;
  }
+ if(choice){await client.query("ROLLBACK");res.status(409).json({error:"BONUS_NOT_FOUND"});return;}
+ const unfinished=await client.query("SELECT 1 FROM goal_rush_rounds WHERE session_id=$1 AND result ? 'pendingBonus' LIMIT 1",[id]);
+ if(unfinished.rowCount){await client.query("ROLLBACK");res.status(409).json({error:"BONUS_PENDING"});return;}
  if(before<cost){await client.query("ROLLBACK");res.status(402).json({error:"INSUFFICIENT_GOAL_RUSH_CREDITS"});return;}
  // Same provisional independent-symbol sampler as the demo, but server-side
  // cryptographic random draws. Not calibrated to the original game's RTP.
- const round=playRound(stake,(_column,scatter)=>!scatter&&randomInt(1000)<12?"cup":CLUBS[randomInt(CLUBS.length)]!.id,mode);
+ const round=beginRound(stake,draw,mode);
  const after=money(before-cost+round.payoutCents);
  await client.query("UPDATE shared_wallets SET balance_cents=$2,updated_at=now() WHERE session_id=$1",[id,after]);
  await client.query("INSERT INTO goal_rush_rounds(id,session_id,idempotency_key,stake_cents,payout_cents,result) VALUES($1,$2,$3,$4,$5,$6::jsonb)",[randomUUID(),id,key,stake,round.payoutCents,JSON.stringify(round)]);

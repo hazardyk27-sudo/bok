@@ -6,7 +6,8 @@ export const BETS = [20,50,100,200,500,1000,2000,5000,10000] as const;
 export const BONUS_PRICE_MULTIPLIER = 100;
 export type RoundMode = "normal"|"bonus";
 export function roundCost(stakeCents:number,mode:RoundMode="normal"){if(!(BETS as readonly number[]).includes(stakeCents))throw Error("INVALID_GOAL_RUSH_STAKE");return stakeCents*(mode==="bonus"?BONUS_PRICE_MULTIPLIER:1);}
-export interface Round { mode?:RoundMode; costCents?:number; stakeCents:number; payoutCents:number; score:number; spins:Spin[]; capped:boolean; }
+export type BonusChoice="extra"|"boost";
+export interface Round { pendingBonus?:number; bonusChoice?:BonusChoice; bonusStart?:number; mode?:RoundMode; costCents?:number; stakeCents:number; payoutCents:number; score:number; spins:Spin[]; capped:boolean; }
 export function scoreToCents(score:number,stakeCents:number) {
  if(!Number.isSafeInteger(score)||score<0||score>MAX_SCORE||!Number.isSafeInteger(stakeCents)||stakeCents<0||stakeCents>10000)throw Error("Invalid virtual amount");
  return Math.floor(score*stakeCents/100);
@@ -21,6 +22,25 @@ export function playRound(stakeCents:number,draw:Draw,mode:RoundMode="normal"):R
   hits=s.hits;free=free-1+s.freeSpins;
  }
  return {mode,costCents:roundCost(stakeCents,mode),stakeCents,payoutCents:scoreToCents(score,stakeCents),score,spins,capped:score>=MAX_SCORE};
+}
+export function beginRound(stakeCents:number,draw:Draw,mode:RoundMode):Round{
+ const costCents=roundCost(stakeCents,mode);
+ const first=mode==="normal"?playSpin(draw):null;
+ const score=first?.score??0;
+ const count=mode==="bonus"?10:first?.freeSpins??0;
+ return {mode,costCents,stakeCents,score,spins:first?[first]:[],payoutCents:count?0:scoreToCents(score,stakeCents),capped:!!first?.capped,...(count?{pendingBonus:count}:{})};
+}
+export function finishBonus(round:Round,draw:Draw,choice:BonusChoice):Round{
+ if(!round.pendingBonus||round.bonusChoice)throw Error("NO_PENDING_BONUS");
+ const start=round.pendingBonus+(choice==="extra"?5:0);
+ let free=start,score=round.score,hits=choice==="boost"?Array(CELLS).fill(2):freshHits();
+ const spins=[...round.spins];
+ while(free>0&&score<MAX_SCORE){
+  if(spins.length>=300)throw Error("GOAL_RUSH_ROUND_LIMIT");
+  const s=playSpin(draw,hits,MAX_SCORE-score);spins.push(s);score+=s.score;hits=s.hits;free=free-1+s.freeSpins;
+ }
+ const {pendingBonus,...rest}=round;
+ return {...rest,bonusChoice:choice,bonusStart:start,spins,score,payoutCents:scoreToCents(score,round.stakeCents),capped:score>=MAX_SCORE};
 }
 // Destination-index -> original row offset. Newly supplied symbols begin above
 // the board; survivors keep their relative order and move only down their column.
