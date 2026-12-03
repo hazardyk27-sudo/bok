@@ -140,3 +140,5 @@ html.fy-lobby-page .fy-lobby{height:auto;min-height:100dvh;overflow:clip visible
  .fy-mobile-nav a[href="/account"]{font-weight:700}
 }
 @media(max-width:350px){.fy-profile-copy strong{max-width:76px}.fy-profile{padding-inline:6px;gap:5px}.fy-profile-chevron{display:none}.fy-header{column-gap:7px}}
+
+.fy-goal-rush .fy-cover{background:radial-gradient(ellipse at 50% 15%,#287d59,#123a38 58%,#0a1d28)}.fy-goal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);width:100px;aspect-ratio:1}.fy-goal-grid span{display:grid;place-items:center;background:#1c5342;border:1px solid #81b99c;border-radius:5px;color:#e3f8a0;font-weight:900;font-size:15px}.fy-goal-grid span:nth-child(3n+1){background:#6e7640}.fy-goal-grid span:nth-child(5){background:#bd8b38;color:white}
