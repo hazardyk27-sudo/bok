@@ -62,3 +62,24 @@ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-console {f
  .bj-root[data-blackjack-part="19"] .bj-seat--split-many .bj-split-hand {gap:2px;padding:3px;}
  .bj-root[data-blackjack-part="19"] .bj-seat--split-many .bj-seat__cards .bj-card:not(:first-child) {margin-left:-9px;}
 }
+
+/* Give the header and app a single viewport budget. No measurement of
+   transient header coordinates, no stale height after a server render.
+   Restrict the page-level rules to this fitted Blackjack screen. */
+html[data-fy-game="blackjack"]:has(.bj-fit-content),
+html[data-fy-game="blackjack"]:has(.bj-fit-content) body {
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+}
+html[data-fy-game="blackjack"]:has(.bj-fit-content) body {
+  display:flex!important;flex-direction:column;align-items:stretch;gap:0!important;
+}
+html[data-fy-game="blackjack"]:has(.bj-fit-content) .fy-blackjack-header {flex:none;}
+html[data-fy-game="blackjack"]:has(.bj-fit-content) #app {
+  flex:1 1 0!important;min-height:0!important;height:auto!important;
+  max-height:100%!important;width:100%;margin:0!important;padding:0!important;
+  overflow:hidden!important;display:flex!important;flex-direction:column;
+}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-live-authority="server"] {
+  flex:1 1 0;height:100%!important;max-height:100%!important;min-height:0!important;
+}

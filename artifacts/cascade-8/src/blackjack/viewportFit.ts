@@ -5,9 +5,7 @@ export function fitBlackjackViewport(app: HTMLElement): void {
   const felt = root?.querySelector<HTMLElement>(".bj-felt");
   const content = felt?.querySelector<HTMLElement>(".bj-fit-content");
   if (!root || !felt || !content) return;
-  const viewport = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
-  const top = root.getBoundingClientRect().top + window.scrollY;
-  root.style.setProperty("--bj-viewport-height", Math.max(1, Math.floor(viewport - top)) + "px");
+
   content.style.zoom = "1";
   content.style.height = "auto";
   const style = getComputedStyle(felt);
@@ -26,7 +24,8 @@ export function fitBlackjackViewport(app: HTMLElement): void {
 export function observeBlackjackViewport(app: HTMLElement): () => void {
   let frame = 0;
   let header: Element | null = null;
-  const observer = new ResizeObserver(schedule);
+  const observer = new ResizeObserver(() => fitBlackjackViewport(app));
+  observer.observe(app);
   function schedule() {
     if (frame) return;
     frame = requestAnimationFrame(() => {
