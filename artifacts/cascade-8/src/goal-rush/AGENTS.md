@@ -18,3 +18,5 @@ Current milestones:
 - Four-symbol cluster rule; provisional 4-symbol payouts half of 5-symbol payouts rounded down, old 5+ values unchanged. Persistent choice on first bonus entry: +5 spins or base count with all cells 2x. Purchased bonus uses 10 base spins; no extra charge for choice. Full payout settled once after choice under wallet lock. New original synthesized sound palette; explicit net result and bonus/large-win dialogs. RTP uncalibrated; preview only.
 
 - Stadium art pass: locally generated high-resolution beveled medallion textures from existing club artwork, cached cell textures, revised motion curve/shorter delays, layered burst flash, cohesive cabinet and stadium SVG, accessible dialog motion. Presentation only; no math/wallet/API changes.
+
+- Cell layout pass: each medallion occupies an upper fixed compartment and multiplier occupies a bounded lower plaque, with size adjustment for 1024x; all drop/refill destinations use the same offset. Payment formula remains in TUMBLE WIN/report instead of covering the board. Presentation only.
