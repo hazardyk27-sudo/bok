@@ -81,6 +81,14 @@
         "artifacts/api-server/src/blackjack",
         "lib/db/src/schema/blackjack.ts"
       ]
+    },
+    "goal-rush": {
+      "branch": "feature/goal-rush",
+      "roots": [
+        "artifacts/cascade-8/src/goal-rush",
+        "artifacts/api-server/src/goal-rush",
+        "lib/db/src/schema/goal-rush.ts"
+      ]
     }
   }
 }
