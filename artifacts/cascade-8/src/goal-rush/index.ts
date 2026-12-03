@@ -5,28 +5,29 @@ import type { GoalRushScene } from "./BoardScene";
 import { CLUBS,PAYTABLE,freshHits,generateBoard,demoDraw } from "./engine";
 import type { Spin } from "./engine";
 import { BETS,scoreToCents,roundCost,BONUS_PRICE_MULTIPLIER } from "./round";
-import type { Round,RoundMode } from "./round";
+import type { Round,RoundMode,BonusChoice } from "./round";
 const crestUrls=import.meta.glob("./logos/*.png",{eager:true,query:"?url",import:"default"}) as Record<string,string>;
 const cash=(n:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n/100);
 const wait=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
 const pendingKey="goal-rush-preview-pending-v1";
-type Pending={stakeCents:number;idempotencyKey:string;mode?:RoundMode};
-type State={balanceCents:number;bonusPriceMultiplier?:number;bets:number[];last:{stakeCents:number;payoutCents:number}|null};
+type Pending={stakeCents:number;idempotencyKey:string;mode?:RoundMode;choice?:BonusChoice};
+type State={balanceCents:number;bonusPriceMultiplier?:number;bonusChoiceVersion?:number;pending?:Pending|null;bets:number[];last:{stakeCents:number;payoutCents:number}|null};
 type Receipt={round:Round;balanceCents:number;replayed:boolean};
 export function mountGoalRush(app:HTMLElement){
  app.innerHTML=`<main class="gr-page">
  <header class="gr-header"><div class="gr-nav"><a href="/" class="gr-link" aria-label="Ana menü">← <span>Ana menü</span></a><b class="gr-nav-brand">GOAL RUSH <em>1000</em></b><button class="gr-rules" type="button" aria-label="Oyun kuralları">?</button><button class="gr-settings" type="button" aria-label="Görsel ayarlar">⚙</button></div><section class="gr-hud" aria-label="Tur bilgisi"><div><span>BALANCE</span><strong data-gr-balance>—</strong></div><div><span>BET</span><strong data-gr-stake>$1.00</strong></div><div><span>TOTAL WIN</span><strong data-gr-win>$0.00</strong></div><div><span>BONUS WIN</span><strong data-gr-round>$0.00</strong></div></section></header>
- <section class="gr-stage"><div class="gr-stadium" aria-hidden="true"></div><div class="gr-arena"><aside class="gr-report"><div class="gr-overline">MATCH REPORT</div><h2>Eşleşmeler</h2><div class="gr-report-list" data-gr-log>Henüz eşleşme yok.</div><div class="gr-report-note">Her kümenin ödeme hesabı burada gösterilir.</div></aside>
+ <section class="gr-stage"><div class="gr-stadium" aria-hidden="true"></div><div class="gr-arena"><aside class="gr-report"><div class="gr-overline">MATCH REPORT</div><button class="gr-buy gr-buy-feature" type="button" disabled><span>BUY FREE SPINS</span><strong data-gr-feature-price>—</strong><small>SANAL PARA</small></button><h2>Eşleşmeler</h2><div class="gr-report-list" data-gr-log>Henüz eşleşme yok.</div><div class="gr-report-note">Her kümenin ödeme hesabı burada gösterilir.</div></aside>
  <div class="gr-field"><div class="gr-field-head"><span class="gr-free">FREE SPINS LEFT <b data-gr-free>0</b></span><span data-gr-phase>BAĞLANIYOR</span></div><div class="gr-cabinet"><div class="gr-board" role="img" aria-label="7 çarpı 7 futbol sembolleri"></div></div><div class="gr-tumble"><span>TUMBLE WIN</span><strong data-gr-tumble>$0.00</strong><span data-gr-calc>—</span></div><div class="gr-message" role="status" aria-live="polite">Ortak cüzdana bağlanıyor…</div></div><aside class="gr-identity"><div class="gr-overline">BOKGAME ORIGINALS</div><div class="gr-wordmark"><span>GOAL</span><span>RUSH</span><strong>1000</strong></div><div class="gr-id-rule"></div><p>CLUSTER EDITION</p><div class="gr-id-stat"><b>7×7</b><small>OYUN ALANI</small></div><div class="gr-id-stat"><b>1024×</b><small>HÜCRE ÜST SINIRI</small></div><small class="gr-virtual">SANAL PARA · TEST SÜRÜMÜ</small></aside></div>
- </section><footer class="gr-controls"><div class="gr-bet-control"><span>BET</span><div class="gr-bet-row"><button class="gr-minus" type="button" aria-label="Bahsi azalt">−</button><select class="gr-bet-select" aria-label="Bahis tutarı">${BETS.map(b=>`<option value="${b}">${cash(b)}</option>`).join("")}</select><button class="gr-plus" type="button" aria-label="Bahsi artır">+</button></div></div><button class="gr-spin" type="button" disabled>SPIN</button><div class="gr-tools"><button class="gr-sound" type="button" aria-pressed="true">SES</button><button class="gr-turbo" type="button" aria-pressed="false">TURBO</button><button class="gr-auto" type="button">OTOMATİK</button><button class="gr-buy" type="button" disabled>FREE SPIN</button><button class="gr-skip" type="button" disabled>Sonucu göster</button></div></footer>
- <dialog class="gr-auto-dialog gr-dialog"><h2>Otomatik turlar</h2><p>En fazla 5 tur. Toplam harcama üst sınırı başlangıç bahisinin 5 katıdır. Dilediğinde durdurabilirsin. Bonus satın almaz.</p><p data-gr-auto-cost></p><button class="gr-auto-start gr-close" type="button">5 tur başlat</button> <button class="gr-auto-cancel gr-close" type="button">Vazgeç</button></dialog><dialog class="gr-buy-dialog gr-dialog"><h2>10 ücretsiz tur satın al</h2><p>Test sürümü: orijinal oyunun RTP değeri doğrulanmamıştır. Sonuç rastgeledir ve harcamanın tamamı kaybedilebilir.</p><p data-gr-buy-cost></p><button class="gr-buy-confirm gr-close" type="button">Onayla</button> <button class="gr-buy-cancel gr-close" type="button">Vazgeç</button></dialog><dialog class="gr-settings-dialog gr-dialog"><h2>Görsel ayarlar</h2><p>Animasyon tercihleri yalnızca görünümü değiştirir; tur sonucunu etkilemez.</p><label class="gr-setting-row"><span>Hareketi azalt</span><input class="gr-reduce" type="checkbox"></label><button class="gr-settings-close gr-close" type="button">Kapat</button></dialog><dialog class="gr-dialog gr-rules-dialog"><div class="gr-overline">GOAL RUSH 1000</div><h2>Oyun kuralları ve ödemeler</h2><p>Yatay/dikey bağlı 5 veya daha çok aynı takım eşleşir. İlk patlamada hücre işaretlenir, ardından ×2, ×4 … ×1024 oluşur. Eşleşmenin üzerindeki mevcut çarpanlar toplanır. Semboller düşerken hücreler yerinde kalır.</p><p>3–7 kupa: 10 / 12 / 15 / 20 / 30 ücretsiz tur. Bonus boyunca hücre çarpanları korunur. Tur toplamı en fazla bahis tutarının 25.000 katı; tutarlar sanal cüzdan üzerinden hesaplanır. Olasılıklar henüz kalibre edilmemiştir. Otomatik oyun en fazla 5 turla sınırlıdır. Bonus satın alma yalnız desteklenen test sunucusunda, sanal bakiye ile mümkündür.</p><div class="gr-table-wrap"><table><thead><tr><th>Takım</th>${Array.from({length:11},(_,i)=>`<th>${i===10?"15+":i+5}</th>`).join("")}</tr></thead><tbody>${CLUBS.map(c=>`<tr><td><img class="gr-pay-crest" src="${crestUrls["./logos/"+c.id+".png"]}" alt="">${c.name}</td>${PAYTABLE[c.id].map(v=>`<td>${v/100}x</td>`).join("")}</tr>`).join("")}</tbody></table></div><button class="gr-close" type="button">Kapat</button></dialog>
+ </section><footer class="gr-controls"><div class="gr-bet-control"><span>BET</span><div class="gr-bet-row"><button class="gr-minus" type="button" aria-label="Bahsi azalt">−</button><select class="gr-bet-select" aria-label="Bahis tutarı">${BETS.map(b=>`<option value="${b}">${cash(b)}</option>`).join("")}</select><button class="gr-plus" type="button" aria-label="Bahsi artır">+</button></div></div><button class="gr-spin" type="button" disabled>SPIN</button><div class="gr-tools"><button class="gr-sound" type="button" aria-pressed="true">SES</button><button class="gr-turbo" type="button" aria-pressed="false">TURBO</button><button class="gr-auto" type="button">OTOMATİK</button><button class="gr-buy gr-buy-mobile" type="button" disabled>FREE SPINS <b data-gr-mobile-price>—</b></button><button class="gr-skip" type="button" disabled>Sonucu göster</button></div></footer>
+ <dialog class="gr-auto-dialog gr-dialog"><h2>Otomatik turlar</h2><p>En fazla 5 tur. Toplam harcama üst sınırı başlangıç bahisinin 5 katıdır. Dilediğinde durdurabilirsin. Bonus satın almaz.</p><p data-gr-auto-cost></p><button class="gr-auto-start gr-close" type="button">5 tur başlat</button> <button class="gr-auto-cancel gr-close" type="button">Vazgeç</button></dialog><dialog class="gr-buy-dialog gr-dialog"><div class="gr-event-kicker">GOAL RUSH 1000</div><h2>BUY<br>FREE SPINS</h2><strong class="gr-event-amount" data-gr-buy-cost></strong><p>10 temel dönüş · bonus seçimi dahil. Sanal para. RTP doğrulanmadı.</p><div class="gr-event-actions"><button class="gr-buy-cancel gr-close" type="button">Vazgeç</button><button class="gr-buy-confirm gr-close" type="button">Onayla</button></div></dialog><dialog class="gr-choice-dialog gr-event gr-dialog"><div class="gr-event-kicker">BONUS ROUND</div><h2>FREE SPINS</h2><p data-gr-choice-base></p><div class="gr-choice-grid"><button class="gr-choice-extra" type="button"><strong data-gr-extra-count>15</strong><span>FREE SPINS</span><small>+5 dönüş</small></button><button class="gr-choice-boost" type="button"><strong>2×</strong><span>TÜM TAHTA</span><small data-gr-boost-count>10 dönüş</small></button></div><p>Bir seçenek seç. Ek ücret alınmaz.</p></dialog><dialog class="gr-win-dialog gr-event gr-dialog"><div class="gr-event-kicker">GOAL RUSH 1000</div><h2 data-gr-win-title></h2><strong class="gr-event-amount" data-gr-event-win></strong><p data-gr-event-net></p><button class="gr-event-continue gr-close" type="button">Devam et</button></dialog><dialog class="gr-settings-dialog gr-dialog"><h2>Görsel ayarlar</h2><p>Animasyon tercihleri yalnızca görünümü değiştirir; tur sonucunu etkilemez.</p><label class="gr-setting-row"><span>Hareketi azalt</span><input class="gr-reduce" type="checkbox"></label><button class="gr-settings-close gr-close" type="button">Kapat</button></dialog><dialog class="gr-dialog gr-rules-dialog"><div class="gr-overline">GOAL RUSH 1000</div><h2>Oyun kuralları ve ödemeler</h2><p>Yatay/dikey bağlı 4 veya daha çok aynı takım eşleşir. İlk patlamada hücre işaretlenir, ardından ×2, ×4 … ×1024 oluşur. Eşleşmenin üzerindeki mevcut çarpanlar toplanır. Semboller düşerken hücreler yerinde kalır.</p><p>3–7 kupa: 10 / 12 / 15 / 20 / 30 ücretsiz tur. Bonus girişinde +5 dönüş veya temel dönüş sayısı ile tüm 49 hücre 2x seçilir. Bonus boyunca hücre çarpanları korunur. Tur toplamı en fazla bahis tutarının 25.000 katı; tutarlar sanal cüzdan üzerinden hesaplanır. Olasılıklar henüz kalibre edilmemiştir. Otomatik oyun en fazla 5 turla sınırlıdır. Bonus satın alma yalnız desteklenen test sunucusunda, sanal bakiye ile mümkündür.</p><div class="gr-table-wrap"><table><thead><tr><th>Takım</th>${Array.from({length:12},(_,i)=>`<th>${i===11?"15+":i+4}</th>`).join("")}</tr></thead><tbody>${CLUBS.map(c=>`<tr><td><img class="gr-pay-crest" src="${crestUrls["./logos/"+c.id+".png"]}" alt="">${c.name}</td>${PAYTABLE[c.id].map(v=>`<td>${v/100}x</td>`).join("")}</tr>`).join("")}</tbody></table></div><button class="gr-close" type="button">Kapat</button></dialog>
  </main>`;
  const el=<T extends HTMLElement=HTMLElement>(selector:string)=>app.querySelector<T>(selector)!;
  const boardEl=el(".gr-board"),spinBtn=el<HTMLButtonElement>(".gr-spin"),skipBtn=el<HTMLButtonElement>(".gr-skip"),select=el<HTMLSelectElement>(".gr-bet-select"),minus=el<HTMLButtonElement>(".gr-minus"),plus=el<HTMLButtonElement>(".gr-plus"),dialog=el<HTMLDialogElement>(".gr-rules-dialog"),settings=el<HTMLDialogElement>(".gr-settings-dialog"),reduceInput=el<HTMLInputElement>(".gr-reduce");
  const freeEl=el("[data-gr-free]"),bonusEl=el("[data-gr-round]"),phase=el("[data-gr-phase]"),win=el("[data-gr-win]"),log=el("[data-gr-log]"),message=el(".gr-message"),balanceEl=el("[data-gr-balance]"),stakeEl=el("[data-gr-stake]"),tumbleEl=el("[data-gr-tumble]"),calc=el("[data-gr-calc]");
  let scene:GoalRushScene;
  const audio=new GoalAudio();let turbo=false,autoLeft=0,bonusEnabled=false,autoTimer:number|undefined;
- const soundBtn=el<HTMLButtonElement>(".gr-sound"),turboBtn=el<HTMLButtonElement>(".gr-turbo"),autoBtn=el<HTMLButtonElement>(".gr-auto"),buyBtn=el<HTMLButtonElement>(".gr-buy"),autoDialog=el<HTMLDialogElement>(".gr-auto-dialog"),buyDialog=el<HTMLDialogElement>(".gr-buy-dialog");
+ const soundBtn=el<HTMLButtonElement>(".gr-sound"),turboBtn=el<HTMLButtonElement>(".gr-turbo"),autoBtn=el<HTMLButtonElement>(".gr-auto"),buyBtns=Array.from(app.querySelectorAll<HTMLButtonElement>(".gr-buy")),autoDialog=el<HTMLDialogElement>(".gr-auto-dialog"),buyDialog=el<HTMLDialogElement>(".gr-buy-dialog");
+ const choiceDialog=el<HTMLDialogElement>(".gr-choice-dialog"),winDialog=el<HTMLDialogElement>(".gr-win-dialog");
  function stopAuto(){autoLeft=0;window.clearTimeout(autoTimer);controls();}
  let busy=false,ready=false,skip=false,canSkip=false,balance=0,stake=100;
  let pending:Pending|null=null;
@@ -45,13 +46,13 @@ export function mountGoalRush(app:HTMLElement){
   spinBtn.disabled=busy||autoLeft>0||!ready||(!pending&&balance<stake);spinBtn.firstChild!.textContent=busy?"OYNANIYOR ":pending?"TEKRAR DENE ":"SPIN ";
   skipBtn.disabled=!busy||!canSkip;
   autoBtn.textContent=autoLeft>0?"DURDUR · "+autoLeft:"OTOMATİK";autoBtn.disabled=autoLeft===0&&(busy||!ready||!!pending||balance<stake);
-  buyBtn.disabled=locked||!bonusEnabled||balance<roundCost(stake,"bonus");buyBtn.title=bonusEnabled?"10 tur · "+cash(roundCost(stake,"bonus")):"Sunucu bonus satın almayı desteklemiyor";
+  for(const b of buyBtns){b.disabled=locked||!bonusEnabled||balance<roundCost(stake,"bonus");b.title="Bonus bedeli: "+cash(roundCost(stake,"bonus"));}el("[data-gr-feature-price]").textContent=cash(roundCost(stake,"bonus"));el("[data-gr-mobile-price]").textContent=cash(roundCost(stake,"bonus"));
  }
  function changeStake(step:number){if(busy||pending)return;const i=BETS.indexOf(stake as typeof BETS[number]);stake=BETS[Math.max(0,Math.min(BETS.length-1,i+step))]!;controls();}
  async function refreshState(showLast=false){
   const response=await fetch("/api/goal-rush/state",{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw Error("WALLET_UNAVAILABLE");
   const state=await response.json() as State;if(!Number.isSafeInteger(state.balanceCents))throw Error("WALLET_UNAVAILABLE");
-  bonusEnabled=state.bonusPriceMultiplier===BONUS_PRICE_MULTIPLIER;renderBalance(state.balanceCents);if(showLast&&state.last)win.textContent=cash(state.last.payoutCents);ready=true;controls();
+  bonusEnabled=state.bonusPriceMultiplier===BONUS_PRICE_MULTIPLIER&&state.bonusChoiceVersion===1;if(state.pending&&(!pending||pending.idempotencyKey!==state.pending.idempotencyKey)){persist(state.pending);stake=state.pending.stakeCents;}renderBalance(state.balanceCents);if(showLast&&state.last)win.textContent=cash(state.last.payoutCents);ready=true;controls();
  }
  let totalScore=0,bonusScore=0;
  async function showSpin(result:Spin,isBonus:boolean,round:Round){
@@ -90,6 +91,32 @@ export function mountGoalRush(app:HTMLElement){
  el(".gr-rules").addEventListener("click",()=>dialog.showModal());el(".gr-rules-dialog .gr-close").addEventListener("click",()=>dialog.close());el(".gr-settings").addEventListener("click",()=>settings.showModal());el(".gr-settings-close").addEventListener("click",()=>settings.close());
  skipBtn.addEventListener("click",()=>{if(canSkip){skip=true;scene.setInstant(true);skipBtn.disabled=true;}});
  void mountBoard(boardEl,{...Object.fromEntries(CLUBS.map(c=>[c.id,crestUrls["./logos/"+c.id+".png"]!])),cup:import.meta.env.BASE_URL+"special-symbols/scatter.webp"}).then(async renderer=>{scene=renderer;scene.setInstant(reduced);scene.snapshot(generateBoard(demoDraw),freshHits());await refreshState(true);}).then(()=>{phase.textContent="HAZIR";if(!pending&&balance<stake&&balance>=BETS[0]){stake=BETS[0];controls();}message.textContent=pending?"Önceki isteğin sonucunu almak için tekrar dene.":balance<BETS[0]?"Sanal bakiye minimum tutarın altında.":"Sanal bakiye bağlı. Oynamaya hazır.";}).catch(()=>{phase.textContent="BAĞLANTI YOK";message.textContent="Cüzdan bağlanamadı. Sayfayı yenile.";});
+ function pickBonus(count:number):Promise<BonusChoice>{
+  stopAuto();canSkip=false;controls();
+  el("[data-gr-choice-base]").textContent=count+" ücretsiz dönüş kazandın";
+  el("[data-gr-extra-count]").textContent=String(count+5);el("[data-gr-boost-count]").textContent=count+" dönüş";
+  audio.play("bonus");choiceDialog.showModal();
+  return new Promise(resolve=>{
+   const extra=el<HTMLButtonElement>(".gr-choice-extra"),boost=el<HTMLButtonElement>(".gr-choice-boost");
+   const prevent=(e:Event)=>e.preventDefault();
+   const done=(v:BonusChoice)=>{extra.onclick=null;boost.onclick=null;choiceDialog.removeEventListener("cancel",prevent);choiceDialog.close();resolve(v);};
+   choiceDialog.addEventListener("cancel",prevent);extra.onclick=()=>done("extra");boost.onclick=()=>done("boost");
+  });
+ }
+ async function showWin(title:string,amount:number,net:number){
+  el("[data-gr-win-title]").textContent=title;el("[data-gr-event-win]").textContent=cash(amount);el("[data-gr-event-net]").textContent="Net: "+cash(net);
+  if(net>0)audio.play("win");
+  winDialog.showModal();await new Promise<void>(resolve=>{const done=()=>{winDialog.removeEventListener("close",done);resolve();};winDialog.addEventListener("close",done);el<HTMLButtonElement>(".gr-event-continue").onclick=()=>winDialog.close();});
+ }
+ async function post(request:Pending):Promise<Receipt>{
+  const response=await fetch("/api/goal-rush/spins",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
+  if(!response.ok){const data=await response.json().catch(()=>({error:""}));if(response.status===402||response.status===400){persist(null);await refreshState();throw Error(response.status===402?"Yetersiz sanal bakiye.":"Geçersiz istek.");}
+   if(response.status===409){if(data.error==="BONUS_ALREADY_CHOSEN"){const plain={...request};delete plain.choice;persist(plain);return post(plain);}persist(null);await refreshState();throw Error("Tur durumu yenilendi. Tekrar dene.");}
+   throw Error("Bağlantı kesildi. Aynı turu tekrar dene.");}
+  const receipt=await response.json() as Receipt;
+  if(!receipt.round||!Array.isArray(receipt.round.spins)||!Number.isSafeInteger(receipt.balanceCents))throw Error("Tur doğrulanamadı.");
+  return receipt;
+ }
  async function run(mode:RoundMode="normal"){
   if(busy||!ready||(!pending&&balance<roundCost(stake,mode))){if(autoLeft)stopAuto();return;}
   void audio.unlock().then(()=>audio.play("click"));
@@ -97,19 +124,27 @@ export function mountGoalRush(app:HTMLElement){
   phase.textContent="SUNUCU";message.textContent="Tur sunucuda hesaplanıyor…";
   const request=pending??{stakeCents:stake,idempotencyKey:crypto.randomUUID(),mode};persist(request);
   try{
-   const response=await fetch("/api/goal-rush/spins",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
-   if(!response.ok){const data=await response.json().catch(()=>({error:""}));if(response.status===402||response.status===400){persist(null);await refreshState();throw Error(response.status===402?"Yetersiz sanal bakiye.":"Geçersiz bahis.");}if(response.status===409&&data.error==="IDEMPOTENCY_KEY_REUSED"){persist(null);await refreshState();throw Error("İstek çakıştı. Bakiye yenilendi.");}throw Error("Bağlantı kesildi. Aynı turu tekrar dene.");}
-   const receipt=await response.json() as Receipt;const round=receipt.round;
-   if(!round?.spins?.length||!Number.isSafeInteger(receipt.balanceCents))throw Error("Tur doğrulanamadı. Tekrar dene.");
-   persist(null);canSkip=true;controls();log.textContent="";win.textContent=cash(0);bonusEl.textContent=cash(0);
-   // Server already settled the entire round atomically. During animation show
-   // the debit and accumulated win separately; refresh balance at completion.
+   let receipt=await post(request),round=receipt.round;
+   let played=0;log.textContent="";win.textContent=cash(0);bonusEl.textContent=cash(0);
+   if(round.pendingBonus){
+    renderBalance(receipt.balanceCents);
+    if(round.spins[0]){await showSpin(round.spins[0],false,round);played=1;}
+    const choice=request.choice??await pickBonus(round.pendingBonus);
+    const chosen={...request,choice};persist(chosen);
+    receipt=await post(chosen);round=receipt.round;
+    if(round.pendingBonus)throw Error("Bonus seçimi kaydedilemedi.");
+   }
+   if(!round.spins.length)throw Error("Tur sonucu eksik.");
+   persist(null);canSkip=true;controls();
    renderBalance(receipt.replayed?receipt.balanceCents:Math.max(0,receipt.balanceCents-round.payoutCents));
-   const bought=round.mode==="bonus";let remaining=bought?10:0;if(bought){freeEl.textContent="10";phase.textContent="BONUS";message.textContent="10 ücretsiz tur";audio.play("bonus");await pause(500);}
-   for(let i=0;i<round.spins.length&&!skip;i++){
-    const s=round.spins[i]!;if(i>0||bought){remaining--;freeEl.textContent=String(Math.max(0,remaining));}
-    await showSpin(s,i>0||bought,round);remaining+=s.freeSpins;freeEl.textContent=String(s.capped?0:remaining);
-    if(s.freeSpins>0&&!s.capped&&!skip){audio.play("bonus");phase.textContent="BONUS";message.textContent=s.freeSpins+" ücretsiz tur eklendi";await pause(850);}
+   const bought=round.mode==="bonus",hasBonus=!!round.bonusStart;
+   let remaining=hasBonus?round.bonusStart!:0;
+   if(hasBonus){stopAuto();freeEl.textContent=String(remaining);phase.textContent="BONUS";message.textContent=remaining+" ücretsiz tur";await pause(300);}
+   for(let i=played;i<round.spins.length&&!skip;i++){
+    const x=round.spins[i]!,isBonus=i>0||bought;
+    if(isBonus){remaining--;freeEl.textContent=String(Math.max(0,remaining));}
+    await showSpin(x,isBonus,round);
+    if(isBonus){remaining+=x.freeSpins;freeEl.textContent=String(x.capped?0:remaining);if(x.freeSpins>0&&!x.capped&&!skip){phase.textContent="BONUS";message.textContent=x.freeSpins+" ek dönüş";await pause(350);}}
    }
    const last=round.spins[round.spins.length-1]!;
    if(skip||last.capped)scene.snapshot(last.board,last.hits);else scene.paint(last.hits);win.textContent=cash(round.payoutCents);
@@ -118,6 +153,7 @@ export function mountGoalRush(app:HTMLElement){
    phase.textContent="TUR TAMAMLANDI";message.textContent=round.payoutCents? `Ödeme: ${cash(round.payoutCents)} · Net: ${cash(round.payoutCents-(round.costCents??round.stakeCents))}`:`Ödeme yok · Bahis: ${cash(round.costCents??round.stakeCents)}`;
    if(!log.children.length)log.textContent=skip?"Tur tamamlandı.":"Eşleşme yok.";
    await refreshState().catch(()=>{});
+   const net=round.payoutCents-(round.costCents??round.stakeCents);if(net>0&&(round.capped||round.payoutCents>=round.stakeCents*20)){stopAuto();await showWin(round.capped?"MAX WIN":round.payoutCents>=round.stakeCents*100?"MEGA WIN":"BIG WIN",round.payoutCents,net);}else if(hasBonus){await showWin("BONUS TAMAMLANDI",round.payoutCents,net);}
   }catch(e){autoLeft=0;phase.textContent="HAZIR";message.textContent=e instanceof Error?e.message:"Tur tamamlanamadı.";}
   finally{busy=false;canSkip=false;if(autoLeft>0){autoLeft--;if(pending||balance<stake||document.hidden)autoLeft=0;controls();if(autoLeft>0)autoTimer=window.setTimeout(()=>{if(autoLeft>0&&!document.hidden)void run();},800);}else controls();}
  }
@@ -126,7 +162,7 @@ export function mountGoalRush(app:HTMLElement){
  soundBtn.addEventListener("click",()=>{audio.enabled=!audio.enabled;soundBtn.setAttribute("aria-pressed",String(audio.enabled));soundBtn.textContent=audio.enabled?"SES":"SESSİZ";void audio.unlock();});
  autoBtn.addEventListener("click",()=>{if(autoLeft>0){stopAuto();return;}el("[data-gr-auto-cost]").textContent="En fazla "+cash(stake*5)+" sanal para harcanır.";autoDialog.showModal();});
  el(".gr-auto-cancel").addEventListener("click",()=>autoDialog.close());el(".gr-auto-start").addEventListener("click",()=>{autoDialog.close();if(busy||pending||balance<stake)return;autoLeft=5;controls();void run();});
- buyBtn.addEventListener("click",()=>{el("[data-gr-buy-cost]").textContent="Maliyet: "+cash(roundCost(stake,"bonus"))+" · Bahis: "+cash(stake);buyDialog.showModal();});
+ for(const b of buyBtns)b.addEventListener("click",()=>{el("[data-gr-buy-cost]").textContent=cash(roundCost(stake,"bonus"));buyDialog.showModal();});
  el(".gr-buy-cancel").addEventListener("click",()=>buyDialog.close());el(".gr-buy-confirm").addEventListener("click",()=>{buyDialog.close();if(bonusEnabled&&!busy&&!pending&&!autoLeft&&balance>=roundCost(stake,"bonus"))void run("bonus");});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopAuto();});window.addEventListener("pagehide",stopAuto,{once:true});
 }

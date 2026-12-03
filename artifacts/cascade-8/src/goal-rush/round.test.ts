@@ -1,5 +1,5 @@
 import { describe,it,expect } from "vitest";
-import { BETS,fallOffsets,playRound,scoreToCents,roundCost } from "./round";
+import { BETS,fallOffsets,playRound,scoreToCents,roundCost,beginRound,finishBonus } from "./round";
 import { CLUBS,MAX_SCORE } from "./engine";
 describe("Goal Rush round accounting",()=>{
  it("uses integer cents, caps and rejects invalid stakes",()=>{
@@ -16,3 +16,5 @@ describe("Goal Rush round accounting",()=>{
 });
 
 it("purchased bonus starts with ten spins and charges the declared price",()=>{let row=6,col=0;const draw=()=>{const id=CLUBS[(row+col)%7]!.id;row--;if(row<0){row=6;col=(col+1)%7;}return id;};const r=playRound(20,draw,"bonus");expect(r.mode).toBe("bonus");expect(r.costCents).toBe(2000);expect(r.spins.length).toBe(10);expect(r.payoutCents).toBe(0);expect(roundCost(100,"normal")).toBe(100);expect(roundCost(100,"bonus")).toBe(10000);});
+
+it("offers base plus five or all cells two times, without a second charge",()=>{let row=6,col=0;const draw=()=>{const id=CLUBS[(row+col)%7]!.id;row--;if(row<0){row=6;col=(col+1)%7;}return id;};const start=beginRound(20,draw,"bonus");expect(start.pendingBonus).toBe(10);expect(start.costCents).toBe(2000);const extra=finishBonus(start,draw,"extra"),boost=finishBonus(start,draw,"boost");expect(extra.spins.length).toBe(15);expect(boost.spins.length).toBe(10);expect(boost.spins[0]!.initialHits.every(n=>n===2)).toBe(true);expect(extra.costCents).toBe(2000);expect(boost.pendingBonus).toBeUndefined();expect(()=>finishBonus(boost,draw,"extra")).toThrow();});
