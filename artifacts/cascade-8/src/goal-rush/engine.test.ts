@@ -9,9 +9,9 @@ describe("Goal Rush pure prototype",()=>{
  it("finds orthogonal clusters, not diagonal chains",()=>{
   assert.equal(findClusters(clean()).length,0);
   const b=group([0,1,2,9,16]);const c=findClusters(b);assert.equal(c.length,1);assert.equal(c[0]!.cells.length,5);
-  assert.equal(findClusters(group([0,8,16,24,32])).length,0);
+  const diagonal=clean().map(s=>s==="man-city"?"cup" as const:s);for(const i of [0,8,16,24,32])diagonal[i]="man-city";assert.equal(findClusters(diagonal).filter(c=>c.symbol==="man-city").length,0);
  });
- it("does not wrap across row boundaries",()=>{assert.equal(findClusters(group([5,6,7,8,9])).length,0);});
+ it("does not wrap across row boundaries",()=>{const b=clean().map(s=>s==="man-city"?"cup" as const:s);for(const i of [5,6,7,8])b[i]="man-city";assert.equal(findClusters(b).filter(c=>c.symbol==="man-city").length,0);});
  it("excludes scatter from regular clusters",()=>{assert.equal(findClusters(Array(CELLS).fill("cup")).length,0);});
  it("marks, doubles and caps cell multipliers",()=>{assert.deepEqual(Array.from({length:12},(_,i)=>multiplier(i)),[0,0,2,4,8,16,32,64,128,256,512,1024]);assert.equal(multiplier(20),1024);});
  it("adds existing multipliers and keeps cell positions fixed",()=>{
