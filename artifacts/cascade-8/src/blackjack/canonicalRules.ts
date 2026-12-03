@@ -70,16 +70,16 @@ export function formatBlackjackRanksTotal(ranks: readonly BlackjackRank[]): stri
 }
 
 export const BLACKJACK_RULES_DISCLOSURE = [
-  "6 decks · hole card dealt but no dealer peek",
-  "Ace is 11 unless that would bust the hand, then it becomes 1",
-  "Dealer hits soft 17 (H17), stands on hard 17+ and soft 18+",
-  "Dealer reveals/checks Blackjack only after all playable player hands finish",
-  "Natural Blackjack (first 2 cards A + 10-value) pays 3:2",
-  "Normal win pays 1:1 · push returns stake",
-  "Double on any first 2 cards · one card only · double after split allowed",
-  "Split equal-value cards · maximum 4 hands per seat",
-  "Split Aces receive one card each · no hit or re-split Aces",
-  "21 after split/hit/double is not a natural Blackjack and pays 1:1",
-  "Insurance only versus dealer Ace · up to 1/2 stake · pays 2:1 at dealer reveal",
-  "No surrender",
+  "6 deste; kapalı kart dağıtılır, krupiyer önceden bakmaz.",
+  "As, el yanmadığı sürece 11; aksi halde 1 sayılır.",
+  "Krupiyer yumuşak 17’de kart çeker; sert 17 ve üzeri ile yumuşak 18 ve üzerinde durur.",
+  "Krupiyer tüm oyuncu elleri bitince kapalı kartını açar.",
+  "İlk iki kart as ve 10 değerindeyse Blackjack 3:2 öder.",
+  "Normal kazanç 1:1; beraberlikte bahis iade edilir.",
+  "İlk iki kartta iki kat; tek kart çekilir. Bölmeden sonra iki kat mümkündür.",
+  "Aynı değerli kartlar bölünebilir; koltuk başına en fazla 4 el.",
+  "Bölünen aslara birer kart verilir; tekrar bölünemez.",
+  "Bölme veya kart çekme sonrası 21, normal kazançtır.",
+  "Sigorta yalnızca krupiyerde as varsa, bahsin yarısı; 2:1 öder.",
+  "Teslim olma seçeneği yoktur.",
 ] as const;

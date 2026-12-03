@@ -3,6 +3,7 @@ import {
   addSeatChip,
   clearSeatBet,
   createInitialSeatState,
+  createEmptySeatState,
   doubleSeatBet,
   getOccupiedSeats,
   getTotalSeatBet,
@@ -13,6 +14,9 @@ import {
 } from "./seatState";
 
 describe("blackjack seat state", () => {
+  it("offers exactly three seats on a new live table", () => {
+    expect(createEmptySeatState().seats.map((seat) => seat.id)).toEqual([1, 2, 3]);
+  });
   it("starts with three occupied demo seats and seat 3 selected", () => {
     const state = createInitialSeatState();
 

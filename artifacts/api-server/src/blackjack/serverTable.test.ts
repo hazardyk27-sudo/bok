@@ -117,11 +117,11 @@ describe("BlackjackServerTableStore", () => {
 
     const dealt = store.applyAction(
       "session-a",
-      action(0, "deal", [{ seatId: 5, wager: 1000 }]),
+      action(0, "deal", [{ seatId: 3, wager: 1000 }]),
     );
 
     expect(dealt.round?.phase).toBe("playerTurns");
-    expect(dealt.round?.activeSeatId).toBe(5);
+    expect(dealt.round?.activeSeatId).toBe(3);
     expect(dealt.round?.hands[0]?.cards.map((candidate) => candidate.rank)).toEqual(["7", "5"]);
     expect(dealt.round?.dealer.cards[0]?.rank).toBe("K");
     expect(dealt.round?.dealer.cards[1]).toBeNull();
@@ -253,9 +253,10 @@ describe("BlackjackServerTableStore", () => {
       ]),
     )).toThrow("BLACKJACK_DUPLICATE_SEAT");
 
+    expect(() => store.applyAction("session-legacy", action(0, "deal", [{ seatId: 4, wager: 10 }]))).toThrow("BLACKJACK_INVALID_SEAT");
     expect(() => store.applyAction(
       "session-c",
-      action(0, "deal", [{ seatId: 5, wager: 1_000_000_000_000 }]),
+      action(0, "deal", [{ seatId: 3, wager: 1_000_000_000_000 }]),
     )).not.toThrow();
   });
 });

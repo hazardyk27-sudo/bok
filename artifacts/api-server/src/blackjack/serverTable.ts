@@ -32,7 +32,7 @@ import {
   type BlackjackShoe,
 } from "../../../cascade-8/src/blackjack/shoe";
 
-const SEAT_IDS: BlackjackSeatId[] = [1, 2, 3, 4, 5];
+const SEAT_IDS: BlackjackSeatId[] = [1, 2, 3];
 
 export type BlackjackServerTableSession = {
   revision: number;
@@ -59,7 +59,7 @@ function isSeatId(value: number): value is BlackjackSeatId {
 export function normalizeBlackjackDealSeats(
   seats: readonly BlackjackDealSeat[] | undefined,
 ): BlackjackDealSeat[] {
-  if (!Array.isArray(seats) || seats.length < 1 || seats.length > 5) {
+  if (!Array.isArray(seats) || seats.length < 1 || seats.length > SEAT_IDS.length) {
     throw new Error("BLACKJACK_DEAL_SEATS_REQUIRED");
   }
 

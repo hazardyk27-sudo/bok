@@ -18,6 +18,8 @@ export type BlackjackSeatState = {
   selectedSeatId: BlackjackSeatId | null;
 };
 
+export const BLACKJACK_LIVE_SEAT_IDS = [1, 2, 3] as const;
+// Historical demo fixtures retain the old layout; persisted rounds may still contain seats 4/5.
 const SEAT_IDS: BlackjackSeatId[] = [1, 2, 3, 4, 5];
 
 function chipsForDemoSeat(id: BlackjackSeatId): BlackjackChipValue[] {
@@ -48,7 +50,7 @@ function replaceSeat(
 
 export function createEmptySeatState(): BlackjackSeatState {
   return {
-    seats: SEAT_IDS.map((id) => ({
+    seats: BLACKJACK_LIVE_SEAT_IDS.map((id) => ({
       id,
       status: "empty" as const,
       bet: 0,

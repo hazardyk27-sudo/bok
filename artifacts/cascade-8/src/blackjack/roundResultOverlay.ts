@@ -5,7 +5,7 @@ const RESULT_FALLBACK_BASE_MS = 1700;
 const RESULT_FALLBACK_EXTRA_DEALER_CARD_MS = 800;
 
 function money(amount: number): string {
-  return `$${amount.toLocaleString(undefined, {
+  return `$${amount.toLocaleString("tr-TR", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -87,9 +87,10 @@ export function installBlackjackRoundResultOverlay(app: HTMLDivElement): () => v
 
   const sync = async () => {
     const root = app.querySelector<HTMLElement>(".bj-root[data-live-authority=\"server\"]");
-    if (!root) return;
+    if (!root || root.dataset.presenting === "true") return;
 
     const nextRoundButton = root.querySelector<HTMLElement>("[data-server-action=\"next\"]");
+    if (nextRoundButton?.matches(":disabled")) return;
     if (!nextRoundButton) {
       clearSummary(root);
       return;
@@ -105,8 +106,7 @@ export function installBlackjackRoundResultOverlay(app: HTMLDivElement): () => v
       const snapshot = await fetchBlackjackServerState();
       if (snapshot.revision !== revision || snapshot.round?.phase !== "complete") return;
 
-      const dealerCardCount = snapshot.round.dealer.cards.filter((card) => card !== null).length;
-      await waitForBlackjackVisualSettlement(app, dealerCardCount);
+      // The live action lock already guarantees every card is visible.
 
       const currentRoot = app.querySelector<HTMLElement>(".bj-root[data-live-authority=\"server\"]");
       if (!currentRoot || currentRevision(currentRoot) !== revision) return;
@@ -117,9 +117,9 @@ export function installBlackjackRoundResultOverlay(app: HTMLDivElement): () => v
 
       const summary = summarizeBlackjackRound(snapshot.round);
       const outcome = summary.net > 0 ? "win" : summary.net < 0 ? "loss" : "push";
-      const label = summary.net > 0 ? "TOTAL WIN" : summary.net < 0 ? "TOTAL LOSS" : "BREAK EVEN";
-      const seatLabel = `${summary.seatCount} SEAT${summary.seatCount === 1 ? "" : "S"}`;
-      const handLabel = `${summary.handCount} HAND${summary.handCount === 1 ? "" : "S"}`;
+      const label = summary.net > 0 ? "NET KAZANÇ" : summary.net < 0 ? "NET KAYIP" : "BERABERE";
+      const seatLabel = `${summary.seatCount} KOLTUK`;
+      const handLabel = `${summary.handCount} EL`;
 
       clearSummary(currentRoot);
       const overlay = document.createElement("div");
@@ -131,7 +131,7 @@ export function installBlackjackRoundResultOverlay(app: HTMLDivElement): () => v
         <span class="bj-round-result-summary__label">${label}</span>
         <strong class="bj-round-result-summary__amount">${signedMoney(summary.net)}</strong>
         <span class="bj-round-result-summary__meta">${seatLabel} · ${handLabel}</span>
-        <span class="bj-round-result-summary__money">TOTAL STAKE ${money(summary.totalStake)} · TOTAL RETURN ${money(summary.totalReturn)}</span>
+        <span class="bj-round-result-summary__money">TOPLAM BAHİS ${money(summary.totalStake)} · TOPLAM İADE ${money(summary.totalReturn)}</span>
       `;
       felt.classList.add("is-round-complete-summary");
       felt.appendChild(overlay);

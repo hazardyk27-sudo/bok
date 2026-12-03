@@ -1,0 +1,162 @@
+/* Live three-seat table: phase-specific controls and a stable, responsive layout. */
+.bj-root[data-live-authority="server"] { min-width:0; min-height:580px; height:100%; }
+.bj-root[data-live-authority="server"] .bj-stage { min-width:0; min-height:580px; height:100%; }
+.bj-root[data-live-authority="server"] .bj-hud { top:10px; height:auto; min-width:0; }
+.bj-root[data-live-authority="server"] .bj-hud--bankroll { left:12px; width:min(44%,440px); grid-template-columns:repeat(3,minmax(0,1fr)); padding:12px; gap:10px; }
+.bj-root[data-live-authority="server"] .bj-hud__pair,
+.bj-root[data-live-authority="server"] .bj-hud__min { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:0; margin:0; border:0; gap:4px; min-width:0; }
+.bj-root[data-live-authority="server"] .bj-hud__pair strong,
+.bj-root[data-live-authority="server"] .bj-hud__min strong { font-size:clamp(14px,1.7vw,25px); overflow-wrap:anywhere; }
+.bj-root[data-live-authority="server"] .bj-hud--status { right:12px; width:min(30%,340px); padding:10px 12px; min-width:0; }
+.bj-root[data-live-authority="server"] .bj-dealer-zone { height:32%; }
+.bj-root[data-live-authority="server"] .bj-dealer-figure { width:clamp(230px,24vw,350px); }
+.bj-root[data-live-authority="server"] .bj-table-shell { top:25%; bottom:126px; left:2%; right:2%; }
+.bj-root[data-live-authority="server"] .bj-felt { inset:18px 18px 26px; overflow:visible; }
+.bj-root[data-live-authority="server"] .bj-dealer-hand { top:4%; width:90%; }
+.bj-root[data-live-authority="server"] .bj-dealer-hand__cards { flex-wrap:wrap; gap:4px; }
+.bj-root[data-live-authority="server"] .bj-dealer-hand__total { opacity:1; width:auto; min-width:36px; padding:0 8px; white-space:nowrap; }
+.bj-root[data-live-authority="server"] .bj-table-copy { display:none; }
+.bj-root[data-live-authority="server"] .bj-table-arc { opacity:.24; }
+.bj-root[data-live-authority="server"] .bj-seats { inset:37% 5% 7%; display:grid; grid-template-columns:repeat(var(--bj-seat-count,3),minmax(0,1fr)); gap:clamp(6px,2vw,30px); align-items:center; }
+.bj-root[data-live-authority="server"] .bj-seat { position:relative; left:auto; top:auto; transform:none; width:100%; max-width:290px; height:100%; max-height:200px; min-height:115px; justify-self:center; }
+.bj-root[data-live-authority="server"] .bj-seat__bet-circle { width:min(90%,210px); top:46%; }
+.bj-root[data-live-authority="server"] .bj-seat--active::before { width:94%; height:76%; top:47%; border-radius:18px; border-color:rgba(220,190,110,.25); box-shadow:none; }
+.bj-root[data-live-authority="server"] .bj-seat.is-active-hand::before { border-color:#39e39c; box-shadow:0 0 16px #39e39c44; }
+.bj-root[data-live-authority="server"] .bj-seat__badge { display:flex; bottom:4px; min-width:0; max-width:100%; width:max-content; padding:6px 8px; }
+.bj-root[data-live-authority="server"] .bj-seat__badge small { white-space:normal; overflow-wrap:anywhere; }
+.bj-root[data-live-authority="server"] .bj-seat__leave { left:auto; right:0; bottom:4px; transform:none; min-width:0; min-height:32px; padding:6px 9px; }
+.bj-root[data-live-authority="server"] .bj-seat:has(.bj-seat__leave) .bj-seat__badge { left:0; transform:none; max-width:70%; }
+.bj-root[data-live-authority="server"] .bj-seat__take-seat { min-height:38px; padding:5px 13px; font-size:12px; }
+.bj-root[data-live-authority="server"] .bj-seat__cards { max-width:96%; width:max-content; top:20%; }
+.bj-root[data-live-authority="server"] .bj-seat__cards .bj-card { flex-shrink:1; min-width:0; }
+.bj-root[data-live-authority="server"] .bj-seat__bet { top:69%; min-width:0; }
+.bj-root[data-live-authority="server"] .bj-seat__chip-stack { top:54%; }
+.bj-root[data-live-authority="server"] .bj-seat[data-seat-status="inRound"] .bj-seat__chip-stack { display:none; }
+.bj-root[data-live-authority="server"] .bj-mobile-seat-tabs { display:none; }
+.bj-root[data-live-authority="server"] .bj-console { bottom:10px; left:12px; right:12px; height:auto; min-height:96px; display:grid; grid-template-columns:minmax(210px,1fr) minmax(260px,1.5fr) minmax(145px,.65fr); grid-template-rows:auto; align-items:center; padding:10px; gap:10px; }
+.bj-root[data-live-authority="server"] .bj-console__chips { display:flex; justify-content:center; padding:0; border:0; gap:8px; }
+.bj-root[data-live-authority="server"] .bj-console-chip { flex:0 1 54px; min-width:34px; }
+.bj-root[data-live-authority="server"] .bj-console__bet-actions,
+.bj-root[data-live-authority="server"] .bj-console__round-actions { padding:0; border:0; gap:6px; }
+.bj-root[data-live-authority="server"] .bj-action,
+.bj-root[data-live-authority="server"] .bj-round-action,
+.bj-root[data-live-authority="server"] .bj-deal-round { min-height:48px; height:auto; font-size:13px; white-space:normal; }
+.bj-root[data-live-authority="server"] .bj-action strong { font-size:12px; }
+.bj-root[data-live-authority="server"] .bj-action small { display:none; }
+.bj-root[data-live-authority="server"] .bj-console__primary { display:flex; justify-content:center; width:100%; }
+.bj-root[data-live-authority="server"] .bj-deal-round { width:100%; min-width:0; margin:0; }
+.bj-root[data-live-authority="server"] .bj-live-authority { display:none; }
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-console__round-actions { display:none; }
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-console { grid-template-columns:1fr; }
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-console__chips,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-console__bet-actions,
+.bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-console__primary { display:none; }
+.bj-root[data-live-authority="server"][data-phase="complete"] .bj-console__round-actions { display:none; }
+.bj-root[data-live-authority="server"][data-phase="complete"] .bj-console__primary { display:flex; }
+.bj-root[data-live-authority="server"][data-phase="playerTurns"] .bj-console__round-actions,
+.bj-root[data-live-authority="server"][data-phase="insurance"] .bj-console__round-actions { display:flex; max-width:760px; width:100%; justify-self:center; }
+.bj-root[data-live-authority="server"] .bj-card[data-pending-face] { background:repeating-linear-gradient(45deg,#153b2c 0 5px,#25513b 5px 7px); color:transparent; }
+.bj-root[data-live-authority="server"] .bj-card[data-pending-face] > * { visibility:hidden; }
+.bj-root[data-live-authority="server"][data-presenting="true"] .bj-seat__round-badge small,
+.bj-root[data-live-authority="server"][data-presenting="true"] .bj-split-hand__status,
+.bj-root[data-live-authority="server"][data-presenting="true"] .bj-hand-insurance,
+.bj-root[data-live-authority="server"][data-presenting="true"] .bj-round-result-summary { visibility:hidden; }
+.bj-root[data-live-authority="server"][data-presenting="true"] .bj-seat__badge { border-color:#c4a36a; box-shadow:none; }
+@media(max-width:900px) {
+ .bj-root[data-live-authority="server"], .bj-root[data-live-authority="server"] .bj-stage { min-height:580px; }
+ .bj-root[data-live-authority="server"] .bj-hud--bankroll { left:7px; right:7px; width:auto; padding:8px; }
+ .bj-root[data-live-authority="server"] .bj-hud__pair > span, .bj-root[data-live-authority="server"] .bj-hud__min > span { font-size:9px; }
+ .bj-root[data-live-authority="server"] .bj-hud--status { left:7px; right:7px; top:67px; width:auto; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; padding:7px 9px; }
+ .bj-root[data-live-authority="server"] .bj-hud--status > span { display:none; }
+ .bj-root[data-live-authority="server"] .bj-hud--status strong { font-size:14px; }
+ .bj-root[data-live-authority="server"] .bj-hud--status small { grid-column:1; grid-row:2; max-width:none; font-size:10px; }
+ .bj-root[data-live-authority="server"] .bj-table-rules { grid-column:2; grid-row:1 / 3; }
+ .bj-root[data-live-authority="server"] .bj-dealer-zone { height:36%; }
+ .bj-root[data-live-authority="server"] .bj-dealer-figure { width:clamp(130px,43vw,205px); bottom:0; }
+ .bj-root[data-live-authority="server"] .bj-table-shell { top:32%; bottom:172px; left:4px; right:4px; }
+ .bj-root[data-live-authority="server"] .bj-felt { inset:8px 8px 15px; border-radius:24px; }
+ .bj-root[data-live-authority="server"] .bj-seats { inset:38% 2% 5%; gap:4px; }
+ .bj-root[data-live-authority="server"] .bj-seat { max-height:155px; min-height:106px; }
+ .bj-root[data-live-authority="server"] .bj-seat__bet-circle { width:92%; }
+ .bj-root[data-live-authority="server"] .bj-seat__empty-copy { display:block; font-size:9px; }
+ .bj-root[data-live-authority="server"] .bj-seat__empty-icon { display:none; }
+ .bj-root[data-live-authority="server"] .bj-seat__waiting-icon { display:none; }
+ .bj-root[data-live-authority="server"] .bj-seat__waiting-copy { font-size:8px; }
+ .bj-root[data-live-authority="server"] .bj-seat__take-seat { font-size:11px; min-height:32px; padding:4px 9px; }
+ .bj-root[data-live-authority="server"] .bj-seat__person { display:none; }
+ .bj-root[data-live-authority="server"] .bj-seat__badge strong { font-size:10px; }
+ .bj-root[data-live-authority="server"] .bj-seat__badge small { font-size:8px; }
+ .bj-root[data-live-authority="server"] .bj-seat__badge { padding:4px; bottom:1px; }
+ .bj-root[data-live-authority="server"] .bj-seat__leave { font-size:8px; min-height:28px; padding:4px; bottom:0; }
+ .bj-root[data-live-authority="server"] .bj-seat__cards .bj-card { width:clamp(23px,8vw,36px); }
+ .bj-root[data-live-authority="server"] .bj-dealer-hand .bj-card { width:clamp(25px,8vw,42px); }
+ .bj-root[data-live-authority="server"] .bj-console { bottom:6px; left:6px; right:6px; grid-template-columns:1fr; grid-template-rows:auto; gap:5px; padding:6px; min-height:0; }
+ .bj-root[data-live-authority="server"] .bj-console__chips { min-height:40px; padding:0; }
+ .bj-root[data-live-authority="server"] .bj-console-chip { flex-basis:40px; max-width:44px; min-width:34px; }
+ .bj-root[data-live-authority="server"] .bj-console__bet-actions { min-height:42px; padding:0; }
+ .bj-root[data-live-authority="server"] .bj-action { min-height:42px; }
+ .bj-root[data-live-authority="server"] .bj-action strong { font-size:10px; }
+ .bj-root[data-live-authority="server"] .bj-round-action { font-size:12px; }
+ .bj-root[data-live-authority="server"] .bj-action__icon { font-size:14px; }
+ .bj-root[data-live-authority="server"] .bj-deal-round { min-height:42px; }
+}
+
+/* Keep the three wallet metrics on one row; avoid stale portrait overrides. */
+.bj-root[data-live-authority="server"] .bj-hud__min { grid-column:auto; }
+.bj-root[data-live-authority="server"] .bj-hud--status { max-width:none; }
+.bj-root[data-live-authority="server"] .bj-dealer-figure {
+  background-image:url("./assets/dealer-game.webp");
+  background-size:cover; background-position:center 28%;
+  border-radius:36% 36% 12% 12%;
+  mask-image:linear-gradient(to bottom,#000 0 80%,transparent 100%);
+  width:clamp(160px,19vw,260px); bottom:18%;
+}
+.bj-root[data-live-authority="server"] .bj-console::before,
+.bj-root[data-live-authority="server"] .bj-console::after { content:none; }
+.bj-root[data-live-authority="server"][data-phase="complete"] .bj-console:has(.bj-console-chip:disabled) .bj-console__round-actions { display:none; }
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-console:has(.bj-console-chip:disabled) .bj-console__round-actions { display:none; }
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-console:has(.bj-console-chip:disabled) .bj-console__chips,
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-console:has(.bj-console-chip:disabled) .bj-console__bet-actions { display:flex; }
+.bj-root[data-live-authority="server"] .bj-seat__total { white-space:nowrap; }
+.bj-root[data-live-authority="server"] .bj-seat__total.is-soft-total { font-size:11px; }
+.bj-root[data-live-authority="server"] .bj-round-result-summary { top:31%; padding:9px 14px; width:min(350px,75%); }
+.bj-root[data-live-authority="server"] .bj-round-result-summary__amount { font-size:clamp(21px,3vw,37px); }
+.bj-root[data-live-authority="server"] .bj-round-result-summary__meta,
+.bj-root[data-live-authority="server"] .bj-round-result-summary__money { margin-top:3px; }
+.bj-root[data-live-authority="server"] .bj-felt.is-round-complete-summary .bj-seat__round-badge small,
+.bj-root[data-live-authority="server"] .bj-felt.is-round-complete-summary .bj-split-hand__status,
+.bj-root[data-live-authority="server"] .bj-felt.is-round-complete-summary .bj-hand-insurance { display:block; }
+@media(max-width:900px) and (orientation:portrait) {
+ .bj-root[data-live-authority="server"] .bj-hud--status { top:65px; }
+ .bj-root[data-live-authority="server"] .bj-dealer-figure { width:clamp(100px,37vw,160px); bottom:14%; }
+ .bj-root[data-live-authority="server"] .bj-console__round-actions::before { content:none; }
+ .bj-root[data-live-authority="server"] .bj-seat__bet { top:64%; font-size:10px; }
+ .bj-root[data-live-authority="server"] .bj-seat__total.is-soft-total { font-size:8px; }
+ .bj-root[data-live-authority="server"] .bj-round-result-summary { top:33%; padding:5px 8px; }
+ .bj-root[data-live-authority="server"] .bj-round-result-summary__money { font-size:7px; }
+ .bj-root[data-live-authority="server"][data-phase="complete"] .bj-table-shell,
+ .bj-root[data-live-authority="server"][data-phase="playerTurns"] .bj-table-shell,
+ .bj-root[data-live-authority="server"][data-phase="insurance"] .bj-table-shell { bottom:83px; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+ .bj-root[data-live-authority="server"], .bj-root[data-live-authority="server"] .bj-stage { min-height:0; height:100%; }
+ .bj-root[data-live-authority="server"] .bj-hud--bankroll { width:43%; left:7px; right:auto; top:5px; padding:5px; }
+ .bj-root[data-live-authority="server"] .bj-hud--status { width:32%; left:auto; right:7px; top:5px; padding:5px; }
+ .bj-root[data-live-authority="server"] .bj-hud__pair > span,.bj-root[data-live-authority="server"] .bj-hud__min > span { font-size:8px; }
+ .bj-root[data-live-authority="server"] .bj-hud--status strong { font-size:12px; }
+ .bj-root[data-live-authority="server"] .bj-dealer-zone { height:27%; }
+ .bj-root[data-live-authority="server"] .bj-dealer-figure { width:115px; bottom:8%; }
+ .bj-root[data-live-authority="server"] .bj-table-shell { top:23%; bottom:65px; left:7px; right:7px; }
+ .bj-root[data-live-authority="server"] .bj-felt { inset:7px 8px 10px; }
+ .bj-root[data-live-authority="server"] .bj-seats { inset:39% 9% 4%; }
+ .bj-root[data-live-authority="server"] .bj-seat { min-height:72px; max-height:110px; }
+ .bj-root[data-live-authority="server"] .bj-seat__total { height:19px; font-size:11px; }
+ .bj-root[data-live-authority="server"] .bj-seat__cards .bj-card,.bj-root[data-live-authority="server"] .bj-dealer-hand .bj-card { width:25px; }
+ .bj-root[data-live-authority="server"] .bj-seat__bet { top:64%; font-size:9px; padding:2px 4px; }
+ .bj-root[data-live-authority="server"] .bj-seat__badge { bottom:0; padding:3px; }
+ .bj-root[data-live-authority="server"] .bj-console { grid-template-columns:minmax(165px,1fr) minmax(240px,1.6fr) minmax(100px,.65fr); min-height:0; bottom:4px; padding:4px; }
+ .bj-root[data-live-authority="server"] .bj-action,.bj-root[data-live-authority="server"] .bj-round-action,.bj-root[data-live-authority="server"] .bj-deal-round { min-height:40px; font-size:11px; }
+ .bj-root[data-live-authority="server"] .bj-console-chip { max-width:37px; min-width:27px; }
+ .bj-root[data-live-authority="server"] .bj-console__chips { gap:3px; }
+ .bj-root[data-live-authority="server"] .bj-table-rules__panel { top:50px; max-height:75vh; }
+}

@@ -7,7 +7,7 @@ import type { BlackjackRank } from "./blackjackCore";
 
 function visibleRanks(scope: Element): BlackjackRank[] {
   const ranks: BlackjackRank[] = [];
-  for (const card of scope.querySelectorAll<HTMLElement>(".bj-card:not(.bj-card--back)")) {
+  for (const card of scope.querySelectorAll<HTMLElement>(".bj-card:not(.bj-card--back):not([data-pending-face])")) {
     const rank = card.querySelector<HTMLElement>(".bj-card__rank")?.textContent?.trim() ?? "";
     if (isBlackjackRank(rank)) ranks.push(rank);
   }
@@ -16,15 +16,15 @@ function visibleRanks(scope: Element): BlackjackRank[] {
 
 function applySoftTotal(total: HTMLElement, cardScope: Element): void {
   const ranks = visibleRanks(cardScope);
-  if (ranks.length === 0) return;
-  const display = formatBlackjackRanksTotal(ranks);
+  if (ranks.length === 0) { if (total.textContent !== "—") total.textContent = "—"; return; }
+  const display = formatBlackjackRanksTotal(ranks).replace("SOFT", "YUMUŞAK");
   if (total.textContent !== display) total.textContent = display;
   const isSoft = display.endsWith("· SOFT");
   total.classList.toggle("is-soft-total", isSoft);
   if (isSoft) {
     total.setAttribute(
       "aria-label",
-      `${display.replace(" · SOFT", "")}, soft hand; Ace currently counts as 11 and may fall to 1 if needed`,
+      `${display.replace(" · YUMUŞAK", "")}, yumuşak el; as 11 veya gerekirse 1 sayılır`,
     );
   } else {
     total.removeAttribute("aria-label");
@@ -47,8 +47,7 @@ function syncVisibleTotals(app: HTMLDivElement): void {
   const dealer = app.querySelector<HTMLElement>(".bj-dealer-hand");
   const dealerTotal = dealer?.querySelector<HTMLElement>(".bj-dealer-hand__total") ?? null;
   const dealerCards = dealer?.querySelector<HTMLElement>(".bj-dealer-hand__cards") ?? null;
-  const dealerHidden = dealerCards?.querySelector(".bj-card--back");
-  if (dealerTotal && dealerCards && !dealerHidden) applySoftTotal(dealerTotal, dealerCards);
+  if (dealerTotal && dealerCards) applySoftTotal(dealerTotal, dealerCards);
 }
 
 function ensureRulesDisclosure(app: HTMLDivElement): void {
@@ -58,9 +57,9 @@ function ensureRulesDisclosure(app: HTMLDivElement): void {
   const details = document.createElement("details");
   details.className = "bj-table-rules";
   details.innerHTML = `
-    <summary>TABLE RULES</summary>
+    <summary>MASA KURALLARI</summary>
     <div class="bj-table-rules__panel">
-      <strong>6-DECK AMERICAN BLACKJACK · H17</strong>
+      <strong>6 DESTE · AMERİKAN BLACKJACK · H17</strong>
       <ul>${BLACKJACK_RULES_DISCLOSURE.map((rule) => `<li>${rule}</li>`).join("")}</ul>
     </div>
   `;
@@ -83,7 +82,7 @@ export function installBlackjackTableRulesUi(app: HTMLDivElement): () => void {
   };
 
   const observer = new MutationObserver(queueSync);
-  observer.observe(app, { subtree: true, childList: true, characterData: true });
+  observer.observe(app, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-pending-face"] });
   queueSync();
   return () => observer.disconnect();
 }
