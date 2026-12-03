@@ -29,11 +29,14 @@ const ORIGINAL_PAYTABLE: Record<Club, readonly number[]> = {
   marseille: [20,25,30,40,50,100,150,250,500,1000,2000],
 };
 export const LEGACY_PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
+export const V4_PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
 export const PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
 for(const club of CLUBS){
  const values=ORIGINAL_PAYTABLE[club.id];
  LEGACY_PAYTABLE[club.id]=[Math.floor(values[0]!/2),...values];
- PAYTABLE[club.id]=[Math.round(values[0]!*0.75),...values];
+ V4_PAYTABLE[club.id]=[Math.round(values[0]!*0.75),...values];
+ const five=Math.min(Math.round(values[0]!*1.20),values[1]!-1);
+ PAYTABLE[club.id]=[Math.round(five*.75),five,...values.slice(1)];
 }
 export interface Cluster { symbol: Club; cells: number[]; }
 export interface Win extends Cluster { base: number; multiplier: number; score: number; }
@@ -123,7 +126,8 @@ export function playSpin(draw: Draw, initialHits=freshHits(), remaining=MAX_SCOR
 export const V1_MATH_VERSION="GR_WEIGHTED_PREVIEW_V1";
 export const V2_MATH_VERSION="GR_PAIR_PREVIEW_V2";
 export const V3_MATH_VERSION="GR_PAIR_PREVIEW_V3";
-export const MATH_VERSION="GR_PAIR_PREVIEW_V4_FOUR75";
+export const V4_MATH_VERSION="GR_PAIR_PREVIEW_V4_FOUR75";
+export const MATH_VERSION="GR_PAIR_PREVIEW_V5_FIVE_UP";
 export type DrawProfile="normal"|"extra"|"boost";
 export const SYMBOL_WEIGHTS:Readonly<Record<DrawProfile,readonly number[]>>=Object.freeze({
  normal:Object.freeze([10,11,12,13,15,18,21]),

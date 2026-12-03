@@ -3,7 +3,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 import { SESSION_COOKIE, isValidSessionId, SESSION_COOKIE_MAX_AGE_MS } from "../platform/session";
 import { INITIAL_SHARED_BALANCE_CENTS } from "../platform/wallet";
-import { CLUBS,makeDraw,makePairDraw,MATH_VERSION,V1_MATH_VERSION,V2_MATH_VERSION,V3_MATH_VERSION,PAYTABLE,SYMBOL_WEIGHTS,CUP_TICKETS,PAIR_COPY,THIRD_REPEAT_WEIGHT_FACTOR } from "../../../cascade-8/src/goal-rush/engine";
+import { CLUBS,makeDraw,makePairDraw,MATH_VERSION,V1_MATH_VERSION,V2_MATH_VERSION,V3_MATH_VERSION,V4_MATH_VERSION,PAYTABLE,SYMBOL_WEIGHTS,CUP_TICKETS,PAIR_COPY,THIRD_REPEAT_WEIGHT_FACTOR } from "../../../cascade-8/src/goal-rush/engine";
 import { BETS,beginRound,finishBonus,roundCost,BONUS_PRICE_MULTIPLIER } from "../../../cascade-8/src/goal-rush/round";
 import type { Round } from "../../../cascade-8/src/goal-rush/round";
 const router=Router();
@@ -50,7 +50,7 @@ router.post("/goal-rush/spins",async(req,res,next)=>{
   if(money(dupe.rows[0].stake_cents)!==stake||(dupe.rows[0].result?.mode??"normal")!==mode){await client.query("ROLLBACK");res.status(409).json({error:"IDEMPOTENCY_KEY_REUSED"});return;}
   const previous=dupe.rows[0].result as Round;
   if(choice&&previous.pendingBonus){
-   const round=finishBonus(previous,(previous.mathVersion===MATH_VERSION||previous.mathVersion===V3_MATH_VERSION||previous.mathVersion===V2_MATH_VERSION)?makePairDraw(choice,randomInt,previous.mathVersion):previous.mathVersion===V1_MATH_VERSION?makeDraw(choice,randomInt):legacyDraw,choice);
+   const round=finishBonus(previous,(previous.mathVersion===MATH_VERSION||previous.mathVersion===V4_MATH_VERSION||previous.mathVersion===V3_MATH_VERSION||previous.mathVersion===V2_MATH_VERSION)?makePairDraw(choice,randomInt,previous.mathVersion):previous.mathVersion===V1_MATH_VERSION?makeDraw(choice,randomInt):legacyDraw,choice);
    const after=money(before+round.payoutCents);
    await client.query("UPDATE shared_wallets SET balance_cents=$2,updated_at=now() WHERE session_id=$1",[id,after]);
    await client.query("UPDATE goal_rush_rounds SET payout_cents=$2,result=$3::jsonb WHERE id=$1",[dupe.rows[0].id,round.payoutCents,JSON.stringify(round)]);
