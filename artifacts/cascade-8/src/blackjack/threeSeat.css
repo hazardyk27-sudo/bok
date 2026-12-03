@@ -160,3 +160,24 @@
  .bj-root[data-live-authority="server"] .bj-console__chips { gap:3px; }
  .bj-root[data-live-authority="server"] .bj-table-rules__panel { top:50px; max-height:75vh; }
 }
+
+/* The shared site header is outside the game root. Override legacy five-seat
+   chrome sizing only for the live three-seat Blackjack table. */
+html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] {
+  height:max(580px,calc(100dvh - 64px))!important;
+}
+@media(max-width:900px) and (orientation:portrait) {
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] {height:max(580px,calc(100dvh - 58px))!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-hud--bankroll,
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-hud--status {width:auto!important;left:7px!important;right:7px!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-hud__pair strong {font-size:clamp(13px,4vw,18px)!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-table-shell {bottom:155px!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"]:not([data-phase="betting"]) .bj-table-shell {bottom:76px!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-seat__leave {top:auto!important;bottom:0!important;min-width:0;}
+}
+@media(orientation:landscape) and (max-height:500px) {
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] {height:max(320px,calc(100dvh - 64px))!important;min-height:0;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-hud--bankroll {width:43%!important;left:7px!important;right:auto!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-hud--status {width:32%!important;right:7px!important;left:auto!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-hud__pair strong {font-size:13px!important;}
+}
