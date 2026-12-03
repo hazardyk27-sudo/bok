@@ -154,6 +154,6 @@ export class GoalRushScene extends Phaser.Scene {
 export async function mountBoard(host:HTMLElement,urls:Record<string,string>){
  let scene!:GoalRushScene;
  const ready=new Promise<void>(resolve=>{scene=new GoalRushScene(host,urls,resolve);});
- const game=new Phaser.Game({type:Phaser.AUTO,width:W,height:W,parent:host,backgroundColor:"#111f35",scene,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true,pixelArt:false},audio:{noAudio:true},banner:false});
+ const game=new Phaser.Game({type:Phaser.CANVAS,width:W,height:W,parent:host,backgroundColor:"#111f35",scene,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true,pixelArt:false},audio:{noAudio:true},banner:false});
  await ready;window.addEventListener("pagehide",()=>game.destroy(true),{once:true});return scene;
 }
