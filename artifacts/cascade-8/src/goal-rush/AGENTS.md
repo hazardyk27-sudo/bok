@@ -22,3 +22,5 @@ Current milestones:
 - Cell layout pass: each medallion occupies an upper fixed compartment and multiplier occupies a bounded lower plaque, with size adjustment for 1024x; all drop/refill destinations use the same offset. Payment formula remains in TUMBLE WIN/report instead of covering the board. Presentation only.
 
 - Centering correction: full-size centered medallions with trimmed transparent source margins, thin metallic rims, no circular clipping; centered multiplier text without bottom plaque. Visual-only revision; preserve concurrent Blackjack preview assets.
+
+- Render cell multiplier text between tile and opaque medallion layers (not over logos). Restore bounded cluster payout formula label during highlight, burst and empty-cell pause; clear on refill. No math changes.

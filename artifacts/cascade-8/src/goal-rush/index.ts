@@ -72,7 +72,7 @@ export function mountGoalRush(app:HTMLElement){
     const img=document.createElement("img");img.src=crestUrls["./logos/"+club.id+".png"]!;img.alt=club.name;
     const detail=document.createElement("span");detail.textContent=`${w.cells.length} × ${club.short} · ${cash(scoreToCents(w.base,round.stakeCents))} × ${w.multiplier}`;
     const amount=document.createElement("strong");amount.textContent=cash(value);item.append(img,detail,amount);log.prepend(item);while(log.children.length>8)log.lastElementChild?.remove();
-    scene.label(w.cells,w.multiplier>1?cash(scoreToCents(w.base,round.stakeCents))+" × "+w.multiplier:cash(value));
+    scene.label(w.cells,cash(scoreToCents(w.base,round.stakeCents))+" × "+w.multiplier);
    }
    const before=scoreToCents(totalScore,round.stakeCents);const after=scoreToCents(totalScore+step.score,round.stakeCents);
    tumbleEl.textContent=cash(after-before);calc.textContent=step.wins.map(w=>`${cash(scoreToCents(w.base,round.stakeCents))} × ${w.multiplier}`).join(" + ");

@@ -4,7 +4,7 @@ import type { Board, SymbolId } from "./engine";
 const W=700, P=14, CELL=(W-P*2)/SIZE;
 const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL});
 // Large, centered medallions. Multiplier text is at the actual cell center,
-// without a full-width plate. It is painted above the stationary tile.
+// without a full-width plate. It is painted behind moving crests.
 const CREST_SIZE=CELL*.96;
 const crestY=(i:number)=>center(i).y;
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
@@ -29,7 +29,7 @@ export class GoalRushScene extends Phaser.Scene {
   this.bg=this.add.graphics().setDepth(0);
   this.createArt();
   for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.tileFaces.push(this.add.image(x,y,"gr-tile-idle").setDisplaySize(CELL-4,CELL-4).setDepth(1));}
-  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.marks.push(this.add.text(x,y,"",{fontFamily:"Arial",fontSize:"26px",fontStyle:"bold",color:"#fff5da",stroke:"#0a111b",strokeThickness:5}).setOrigin(.5,.5).setDepth(4));}
+  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.marks.push(this.add.text(x,y,"",{fontFamily:"Arial",fontSize:"42px",fontStyle:"bold",color:"#fff5da",stroke:"#0a111b",strokeThickness:5}).setOrigin(.5,.5).setDepth(1.5));}
   this.host.dataset.renderer="phaser";this.resolveReady();
  }
  setInstant(v:boolean){this.instant=v;if(v)this.finish();}
@@ -115,7 +115,7 @@ export class GoalRushScene extends Phaser.Scene {
    const {x,y}=center(i),factor=multiplier(hits[i]!);
    const face=win.has(i)?"win":factor>=128?"high":factor>=8?"mid":factor?"low":hits[i]?"marked":"idle";
    this.tileFaces[i]!.setTexture("gr-tile-"+face).setDisplaySize(CELL-4,CELL-4);
-   const mark=this.marks[i]!;mark.setText(factor?factor+"x":"").setFontSize(factor>=1024?20:factor>=128?23:26).setPosition(x,y).setOrigin(.5,.5);
+   const mark=this.marks[i]!;mark.setText(factor?factor+"x":"").setFontSize(factor>=1024?25:factor>=128?31:factor>=16?37:42).setPosition(x,y).setOrigin(.5,.5);
    mark.setAlpha(factor?1:0);
   }
  }
@@ -134,9 +134,11 @@ export class GoalRushScene extends Phaser.Scene {
   this.host.dataset.phase="settled";
  }
  label(indices:readonly number[],amount:string){
-  // The payment formula remains visible in the TUMBLE WIN bar and report.
-  // Do not cover the symbols or cell multipliers with a floating label.
-  void indices;void amount;
+  if(!indices.length)return;
+  const pts=indices.map(center);const x=pts.reduce((n,v)=>n+v.x,0)/pts.length,y=pts.reduce((n,v)=>n+v.y,0)/pts.length;
+  const label=this.add.text(x,y,amount,{fontFamily:"Arial",fontSize:"30px",fontStyle:"bold",color:"#fff5d6",backgroundColor:"#142033",padding:{x:9,y:5},stroke:"#0b1525",strokeThickness:2}).setOrigin(.5).setDepth(8);
+  const halfW=label.width/2+4,halfH=label.height/2+4;label.setPosition(Phaser.Math.Clamp(x,halfW,W-halfW),Phaser.Math.Clamp(y,halfH,W-halfH));
+  this.labels.push(label);
  }
  async burst(winning:ReadonlySet<number>){
   this.host.dataset.phase="burst";
@@ -154,10 +156,11 @@ export class GoalRushScene extends Phaser.Scene {
    s.image.destroy();this.sprites[i]=undefined;
    await Promise.all(effects);
   }));
-  this.clearLabels();this.count();
+  // Keep the formula visible through the burst and the brief empty-cell pause.
+  this.count();
  }
  async refill(board:Board,hits:readonly number[],removed:ReadonlySet<number>){
-  this.host.dataset.phase="refill";this.paint(hits);
+  this.clearLabels();this.host.dataset.phase="refill";this.paint(hits);
   const next:(Crest|undefined)[]=Array(CELLS),moves:Promise<void>[]=[];
   // Validate the entire survivor mapping before creating/moving any nodes.
   const plans=Array.from({length:SIZE},(_,col)=>{
