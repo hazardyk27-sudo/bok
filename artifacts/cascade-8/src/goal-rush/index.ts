@@ -42,7 +42,7 @@ export function mountGoalRush(app:HTMLElement){
   select.value=String(stake);stakeEl.textContent=cash(stake);
   const locked=busy||!ready||!!pending||autoLeft>0;
   select.disabled=locked;minus.disabled=locked||stake===BETS[0];plus.disabled=locked||stake===BETS[BETS.length-1];
-  spinBtn.disabled=busy||!ready||(!pending&&balance<stake);spinBtn.firstChild!.textContent=busy?"OYNANIYOR ":pending?"TEKRAR DENE ":"SPIN ";
+  spinBtn.disabled=busy||autoLeft>0||!ready||(!pending&&balance<stake);spinBtn.firstChild!.textContent=busy?"OYNANIYOR ":pending?"TEKRAR DENE ":"SPIN ";
   skipBtn.disabled=!busy||!canSkip;
   autoBtn.textContent=autoLeft>0?"DURDUR · "+autoLeft:"OTOMATİK";autoBtn.disabled=autoLeft===0&&(busy||!ready||!!pending||balance<stake);
   buyBtn.disabled=locked||!bonusEnabled||balance<roundCost(stake,"bonus");buyBtn.title=bonusEnabled?"10 tur · "+cash(roundCost(stake,"bonus")):"Sunucu bonus satın almayı desteklemiyor";
@@ -91,8 +91,8 @@ export function mountGoalRush(app:HTMLElement){
  skipBtn.addEventListener("click",()=>{if(canSkip){skip=true;scene.setInstant(true);skipBtn.disabled=true;}});
  void mountBoard(boardEl,{...Object.fromEntries(CLUBS.map(c=>[c.id,crestUrls["./logos/"+c.id+".png"]!])),cup:import.meta.env.BASE_URL+"special-symbols/scatter.webp"}).then(async renderer=>{scene=renderer;scene.setInstant(reduced);scene.snapshot(generateBoard(demoDraw),freshHits());await refreshState(true);}).then(()=>{phase.textContent="HAZIR";if(!pending&&balance<stake&&balance>=BETS[0]){stake=BETS[0];controls();}message.textContent=pending?"Önceki isteğin sonucunu almak için tekrar dene.":balance<BETS[0]?"Sanal bakiye minimum tutarın altında.":"Sanal bakiye bağlı. Oynamaya hazır.";}).catch(()=>{phase.textContent="BAĞLANTI YOK";message.textContent="Cüzdan bağlanamadı. Sayfayı yenile.";});
  async function run(mode:RoundMode="normal"){
-  if(busy||!ready||(!pending&&balance<roundCost(stake,mode)))return;
-  void audio.unlock();audio.play("click");
+  if(busy||!ready||(!pending&&balance<roundCost(stake,mode))){if(autoLeft)stopAuto();return;}
+  void audio.unlock().then(()=>audio.play("click"));
   busy=true;skip=false;scene.setInstant(reduced);canSkip=false;totalScore=0;bonusScore=0;controls();
   phase.textContent="SUNUCU";message.textContent="Tur sunucuda hesaplanıyor…";
   const request=pending??{stakeCents:stake,idempotencyKey:crypto.randomUUID(),mode};persist(request);
@@ -105,7 +105,7 @@ export function mountGoalRush(app:HTMLElement){
    // Server already settled the entire round atomically. During animation show
    // the debit and accumulated win separately; refresh balance at completion.
    renderBalance(receipt.replayed?receipt.balanceCents:Math.max(0,receipt.balanceCents-round.payoutCents));
-   const bought=round.mode==="bonus";let remaining=bought?10:0;
+   const bought=round.mode==="bonus";let remaining=bought?10:0;if(bought){freeEl.textContent="10";phase.textContent="BONUS";message.textContent="10 ücretsiz tur";audio.play("bonus");await pause(500);}
    for(let i=0;i<round.spins.length&&!skip;i++){
     const s=round.spins[i]!;if(i>0||bought){remaining--;freeEl.textContent=String(Math.max(0,remaining));}
     await showSpin(s,i>0||bought,round);remaining+=s.freeSpins;freeEl.textContent=String(s.capped?0:remaining);

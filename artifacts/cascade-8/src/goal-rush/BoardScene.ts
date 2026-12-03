@@ -6,7 +6,7 @@ const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
 type End=()=>void;
 // Goal Rush: accelerating fall followed by a small controlled landing rebound.
-export function landing(t:number){const x=Math.min(1,Math.max(0,t));return x<.84?1-Math.pow(1-x/.84,2.4):1+Math.sin((x-.84)/.16*Math.PI)*.004;}
+export function landing(t:number){const x=Math.min(1,Math.max(0,t));const u=x/.88;return x<.88?u*u*(3-2*u):1+Math.sin((x-.88)/.12*Math.PI)*.004;}
 export class GoalRushScene extends Phaser.Scene {
  private sprites:(Crest|undefined)[]=Array(CELLS);
  private bg!:Phaser.GameObjects.Graphics;

@@ -1,5 +1,5 @@
 import { describe,it,expect } from "vitest";
-import { BETS,fallOffsets,playRound,scoreToCents } from "./round";
+import { BETS,fallOffsets,playRound,scoreToCents,roundCost } from "./round";
 import { CLUBS,MAX_SCORE } from "./engine";
 describe("Goal Rush round accounting",()=>{
  it("uses integer cents, caps and rejects invalid stakes",()=>{
@@ -14,3 +14,5 @@ describe("Goal Rush round accounting",()=>{
   for(let i=0;i<100;i++){const r=playRound(100,draw);expect(r.score).toBeLessThanOrEqual(MAX_SCORE);expect(r.score).toBe(r.spins.reduce((n,s)=>n+s.score,0));expect(r.payoutCents).toBe(r.score);}
  });
 });
+
+it("purchased bonus starts with ten spins and charges the declared price",()=>{let row=6,col=0;const draw=()=>{const id=CLUBS[(row+col)%7]!.id;row--;if(row<0){row=6;col=(col+1)%7;}return id;};const r=playRound(20,draw,"bonus");expect(r.mode).toBe("bonus");expect(r.costCents).toBe(2000);expect(r.spins.length).toBe(10);expect(r.payoutCents).toBe(0);expect(roundCost(100,"normal")).toBe(100);expect(roundCost(100,"bonus")).toBe(10000);});
