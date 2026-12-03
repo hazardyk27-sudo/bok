@@ -6,7 +6,7 @@ const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
 type End=()=>void;
 // Goal Rush: accelerating fall followed by a small controlled landing rebound.
-export function landing(t:number){return t<.82?Math.pow(t/.82,1.85):1+Math.sin((t-.82)/.18*Math.PI)*.009;}
+export function landing(t:number){const x=Math.min(1,Math.max(0,t));return x<.84?1-Math.pow(1-x/.84,2.4):1+Math.sin((x-.84)/.16*Math.PI)*.004;}
 export class GoalRushScene extends Phaser.Scene {
  private sprites:(Crest|undefined)[]=Array(CELLS);
  private bg!:Phaser.GameObjects.Graphics;
@@ -17,6 +17,8 @@ export class GoalRushScene extends Phaser.Scene {
  private particles:Phaser.GameObjects.Arc[]=[];
  private active=new Set<End>();
  private instant=false;
+ private speed=1;
+ setTurbo(v:boolean){this.speed=v?1.8:1;}
  constructor(private host:HTMLElement,private urls:Record<string,string>,private resolveReady:()=>void){super("goal-rush-board");}
  preload(){for(const [id,url] of Object.entries(this.urls))this.load.image(id,url);}
  create(){
@@ -29,6 +31,7 @@ export class GoalRushScene extends Phaser.Scene {
  finish(){for(const f of [...this.active])f();}
  private motion(target:Phaser.GameObjects.Image|Phaser.GameObjects.Arc|Phaser.GameObjects.Text,props:Record<string,number>,duration:number,delay=0,ease="Quad.In"):Promise<void>{
   if(this.instant){Object.assign(target,props);return Promise.resolve();}
+ duration=Math.max(55,Math.round(duration/this.speed));delay=Math.round(delay/this.speed);
   return new Promise(resolve=>{
    let ended=false;let tween:Phaser.Tweens.Tween;let watchdog:number;
    const end=()=>{if(ended)return;ended=true;this.active.delete(end);window.clearTimeout(watchdog);tween?.stop();Object.assign(target,props);resolve();};
@@ -40,6 +43,7 @@ export class GoalRushScene extends Phaser.Scene {
  private columnMove(group:{crest:Crest;target:number}[],duration:number,delay:number,ease:string,fade=false):Promise<void>{
   if(!group.length)return Promise.resolve();
   const starts=group.map(g=>g.crest.image.y);
+  duration=Math.max(75,Math.round(duration/this.speed));delay=Math.round(delay/this.speed);
   if(this.instant){group.forEach(g=>g.crest.image.setY(g.target).setAlpha(1));return Promise.resolve();}
   const driver={progress:0};let completed=false;
   return new Promise(resolve=>{
@@ -150,6 +154,6 @@ export class GoalRushScene extends Phaser.Scene {
 export async function mountBoard(host:HTMLElement,urls:Record<string,string>){
  let scene!:GoalRushScene;
  const ready=new Promise<void>(resolve=>{scene=new GoalRushScene(host,urls,resolve);});
- const game=new Phaser.Game({type:Phaser.CANVAS,width:W,height:W,parent:host,backgroundColor:"#111f35",scene,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true,pixelArt:false},audio:{noAudio:true},banner:false});
+ const game=new Phaser.Game({type:Phaser.AUTO,width:W,height:W,parent:host,backgroundColor:"#111f35",scene,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true,pixelArt:false},audio:{noAudio:true},banner:false});
  await ready;window.addEventListener("pagehide",()=>game.destroy(true),{once:true});return scene;
 }

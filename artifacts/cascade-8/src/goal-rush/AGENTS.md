@@ -12,3 +12,5 @@ Current milestones:
 - Goal Rush distinct motion: opaque off-board entrance, accelerating fall and bounded rebound; synchronized survivor/incoming columns prevent crossings; amber rings and club-color fragments with compact pulse/shrink; preserve final sprites. No math or wallet changes.
 
 - Premium presentation pass: reference Sugar Rush 1000 official overview screenshots (pages 5, 8, 9, 11, 16) reviewed; original stadium artwork, framed board, desktop actual match ledger, mobile compact layout, visual motion setting and crest paytable. No odds, bonus purchase, autoplay, wallet or backend changes. Reference animation video not played.
+
+- Sound cues synthesized locally; mute; 1.8x animation-only turbo; bounded opt-in 5-round auto with stop on hidden tab/error/insufficient credits; purchase confirmation, server price 100x virtual stake, 10 bonus spins with existing settlement/idempotency. Preview only, no calibrated RTP claim. Purchase disabled if server capability missing. No production deployment.
