@@ -6,4 +6,5 @@ Current milestones:
 - Team list approved: Manchester City, Manchester United, Inter, Milan, Dortmund, Fenerbahçe, Marsilya; cup scatter.
 - Reference: Pragmatic Play Sugar Rush 1000 game overview, https://chr-cdn.pragmaticplay.fun/2024/01/Sugar-Rush-1000.pdf pages 11–13. Reference paytable mapped provisionally to clubs. Probability distribution unavailable; demo sampler and multiplier timing/one scatter per column are prototype choices, not certified original rules.
 - Not connected to wallet, DB or public runtime. Current logo assets must be verified and usage rights resolved. No production RTP assertion.
-- Next: dedicated front-end mount and responsive animations, validated server-side math model, server-authoritative virtual-wallet settlement/idempotency, platform integration and preview QA.
+- Dedicated /goal-rush development route and responsive demo mount added on the bootstrap branch; no session convergence or wallet requests. Placeholder club initials, no official crests yet.
+- Next: verified crests and visual refinement, validated server-side math model, server-authoritative virtual-wallet settlement/idempotency, hub/platform integration and preview QA.

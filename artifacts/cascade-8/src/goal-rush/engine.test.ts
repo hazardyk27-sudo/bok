@@ -1,4 +1,4 @@
-import { describe,it } from "node:test";
+import { describe,it } from "vitest";
 import assert from "node:assert/strict";
 import { CELLS,CLUBS,MAX_SCORE,findClusters,freshHits,multiplier,bonusSpins,refill,settleStep,playSpin,generateBoard } from "./engine.ts";
 import type { SymbolId } from "./engine.ts";
