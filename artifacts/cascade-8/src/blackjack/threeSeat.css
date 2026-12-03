@@ -194,3 +194,43 @@ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] {
  .bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__chip-stack {top:28%;}
  .bj-root[data-live-authority="server"] .bj-seat__badge {z-index:12;}
 }
+
+/* Wagers: center the actual chips inside the betting spot; keep the total
+   on a separate line so it can never cover the denomination. */
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__chip-stack {
+  --bj-wager-size:56px;
+  --bj-wager-overlap:22px;
+  top:17%; width:94%; height:var(--bj-wager-size);
+  display:flex; justify-content:center; align-items:center;
+  isolation:isolate; z-index:8;
+}
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-wager-chip {
+  position:relative; left:auto; top:auto;
+  flex:0 0 var(--bj-wager-size); width:var(--bj-wager-size);
+  border-width:5px; font-size:13px; font-weight:900;
+  box-shadow:0 4px 8px #0009,inset 0 0 0 3px #ffffff30;
+}
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-wager-chip + .bj-wager-chip {
+  margin-left:calc(-1 * var(--bj-wager-overlap));
+}
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__bet {
+  top:calc(17% + 62px); font-size:14px; padding:4px 10px;
+  white-space:nowrap; background:#071312;
+}
+.bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat--seated:has(.bj-seat__chip-stack) .bj-seat__bet-circle > * {
+  visibility:hidden;
+}
+@media(max-width:900px) and (orientation:portrait) {
+  .bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__chip-stack {
+    --bj-wager-size:34px; --bj-wager-overlap:15px; top:9%;
+  }
+  .bj-root[data-live-authority="server"][data-phase="betting"] .bj-wager-chip {border-width:3px;font-size:9px;}
+  .bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__bet {top:calc(9% + 38px);font-size:11px;padding:2px 6px;}
+}
+@media(orientation:landscape) and (max-height:500px) {
+  .bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__chip-stack {
+    --bj-wager-size:30px; --bj-wager-overlap:12px; top:2px;
+  }
+  .bj-root[data-live-authority="server"][data-phase="betting"] .bj-wager-chip {border-width:3px;font-size:8px;}
+  .bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__bet {top:35px;font-size:10px;padding:1px 5px;}
+}
