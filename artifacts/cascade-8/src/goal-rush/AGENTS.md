@@ -16,3 +16,5 @@ Current milestones:
 - Sound cues synthesized locally; mute; 1.8x animation-only turbo; bounded opt-in 5-round auto with stop on hidden tab/error/insufficient credits; purchase confirmation, server price 100x virtual stake, 10 bonus spins with existing settlement/idempotency. Preview only, no calibrated RTP claim. Purchase disabled if server capability missing. No production deployment.
 
 - Four-symbol cluster rule; provisional 4-symbol payouts half of 5-symbol payouts rounded down, old 5+ values unchanged. Persistent choice on first bonus entry: +5 spins or base count with all cells 2x. Purchased bonus uses 10 base spins; no extra charge for choice. Full payout settled once after choice under wallet lock. New original synthesized sound palette; explicit net result and bonus/large-win dialogs. RTP uncalibrated; preview only.
+
+- Stadium art pass: locally generated high-resolution beveled medallion textures from existing club artwork, cached cell textures, revised motion curve/shorter delays, layered burst flash, cohesive cabinet and stadium SVG, accessible dialog motion. Presentation only; no math/wallet/API changes.

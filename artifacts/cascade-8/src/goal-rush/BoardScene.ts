@@ -6,12 +6,13 @@ const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
 type End=()=>void;
 // Goal Rush: accelerating fall followed by a small controlled landing rebound.
-export function landing(t:number){const x=Math.min(1,Math.max(0,t));const u=x/.88;return x<.88?u*u*(3-2*u):1+Math.sin((x-.88)/.12*Math.PI)*.004;}
+export function landing(t:number){const x=Math.min(1,Math.max(0,t));const u=x/.86;return x<.86?u*u*(2.4-1.4*u):1+Math.sin((x-.86)/.14*Math.PI)*.006;}
 export class GoalRushScene extends Phaser.Scene {
  private sprites:(Crest|undefined)[]=Array(CELLS);
  private bg!:Phaser.GameObjects.Graphics;
  private marks:Phaser.GameObjects.Text[]=[];
  private plate!:Phaser.GameObjects.Graphics;
+ private tileFaces:Phaser.GameObjects.Image[]=[];
  private labels:Phaser.GameObjects.Text[]=[];
  private rings:Phaser.GameObjects.Arc[]=[];
  private particles:Phaser.GameObjects.Arc[]=[];
@@ -23,8 +24,10 @@ export class GoalRushScene extends Phaser.Scene {
  preload(){for(const [id,url] of Object.entries(this.urls))this.load.image(id,url);}
  create(){
   this.bg=this.add.graphics().setDepth(0);
+  this.createArt();
+  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.tileFaces.push(this.add.image(x,y,"gr-tile-idle").setDisplaySize(CELL-4,CELL-4).setDepth(1));}
   this.plate=this.add.graphics().setDepth(3);
-  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.marks.push(this.add.text(x,y+CELL*.35,"",{fontFamily:"Arial",fontSize:"24px",fontStyle:"bold",color:"#fff0bb",stroke:"#10151f",strokeThickness:3}).setOrigin(.5).setDepth(4));}
+  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.marks.push(this.add.text(x,y+CELL*.34,"",{fontFamily:"Arial",fontSize:"24px",fontStyle:"bold",color:"#fff0bb",stroke:"#10151f",strokeThickness:3}).setOrigin(.5).setDepth(4));}
   this.host.dataset.renderer="phaser";this.resolveReady();
  }
  setInstant(v:boolean){this.instant=v;if(v)this.finish();}
@@ -65,8 +68,36 @@ export class GoalRushScene extends Phaser.Scene {
   return fx;
  }
  private releaseFx(pool:Phaser.GameObjects.Arc[],fx:Phaser.GameObjects.Arc){fx.setActive(false).setVisible(false).setAlpha(0);pool.push(fx);}
+ private createArt(){
+  // Pre-render high-resolution bevels once, not on animation frames.
+  const make=(key:string,size:number,draw:(ctx:CanvasRenderingContext2D)=>void)=>{
+   const tex=this.textures.createCanvas(key,size,size);if(!tex)throw Error("Cannot create "+key);draw(tex.context);tex.refresh();
+  };
+  const circle=(c:CanvasRenderingContext2D,x:number,y:number,r:number,fill:string|CanvasGradient)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();};
+  const round=(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,fill:string|CanvasGradient)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();};
+  for(const id of [...CLUBS.map(c=>c.id),"cup"]){
+   make("gr-medal-"+id,192,c=>{
+    const x=96,y=90;const tone=CLUBS.find(v=>v.id===id)?.color??"#e7bc63";
+    c.shadowColor="#010711";c.shadowBlur=10;c.shadowOffsetY=7;circle(c,x,y+4,78,"#111923");c.shadowBlur=0;c.shadowOffsetY=0;
+    const rim=c.createLinearGradient(20,8,164,174);rim.addColorStop(0,"#e4e7e7");rim.addColorStop(.18,"#9aa9b7");rim.addColorStop(.38,"#344553");rim.addColorStop(.62,"#c2cdd6");rim.addColorStop(.82,"#586876");rim.addColorStop(1,"#152434");
+    circle(c,x,y,79,rim);circle(c,x,y+1,72,"#17212d");
+    const base=c.createRadialGradient(66,43,3,96,94,76);base.addColorStop(0,tone);base.addColorStop(.57,"#263c50");base.addColorStop(1,"#0d1828");circle(c,x,y,67,base);circle(c,x,y,58,"#0a1422");
+    const src=this.textures.get(id).getSourceImage() as CanvasImageSource & {width:number;height:number};
+    const ratio=Math.min(110/src.width,110/src.height);const w=src.width*ratio,h=src.height*ratio;
+    c.save();c.beginPath();c.arc(x,y,57,0,Math.PI*2);c.clip();c.shadowColor="#000";c.shadowBlur=4;c.drawImage(src,x-w/2,y-h/2,w,h);c.restore();
+    c.strokeStyle="#ffffff70";c.lineWidth=2;c.beginPath();c.arc(x,y,76,Math.PI*1.08,Math.PI*1.84);c.stroke();
+    c.strokeStyle="#ffffff22";c.lineWidth=1;c.beginPath();c.arc(x,y,65,0,Math.PI*2);c.stroke();
+   });
+  }
+  const palettes:Record<string,[string,string,string]>={idle:["#2b4258","#17293d","#101a28"],marked:["#42667a","#263e53","#152638"],low:["#a88a44","#665022","#362b18"],mid:["#bd7c39","#754025","#352017"],high:["#aa5177","#613451","#2c1e39"],win:["#e1bd72","#87632e","#44351b"]};
+  for(const [name,[top,mid,bottom]] of Object.entries(palettes))make("gr-tile-"+name,160,c=>{
+   round(c,2,5,156,153,12,"#060d18");const g=c.createLinearGradient(0,0,0,155);g.addColorStop(0,top);g.addColorStop(.12,mid);g.addColorStop(1,bottom);
+   round(c,2,1,156,151,12,g);c.strokeStyle="#ffffff22";c.lineWidth=2;c.beginPath();c.roundRect(4,3,152,147,10);c.stroke();
+   const shine=c.createLinearGradient(0,6,0,80);shine.addColorStop(0,"#ffffff16");shine.addColorStop(1,"#ffffff00");round(c,8,7,144,65,9,shine);
+  });
+ }
  private createCrest(id:SymbolId,i:number,y?:number):Crest{
-  const pt=center(i);const im=this.add.image(pt.x,y??pt.y,id).setDisplaySize(CELL*.88,CELL*.88).setDepth(2);
+  const pt=center(i);const im=this.add.image(pt.x,y??pt.y,"gr-medal-"+id).setDisplaySize(CELL*.98,CELL*.98).setDepth(2);
   return {id,image:im};
  }
  private count(){this.host.dataset.symbolCount=String(this.sprites.filter(Boolean).length);}
@@ -76,12 +107,9 @@ export class GoalRushScene extends Phaser.Scene {
   this.bg.fillStyle(0x0d192b,1).fillRect(0,0,W,W);
   for(let i=0;i<CELLS;i++){
    const {x,y}=center(i),factor=multiplier(hits[i]!);
-   const fill=win.has(i)?0x67512f:factor>=128?0x6d315b:factor>=32?0x74452d:factor>=8?0x745326:factor?0x5a492c:hits[i]?0x33455b:i%2?0x1c314a:0x192d46;
-   const border=win.has(i)?0xffdb8c:factor?0xe5bf70:hits[i]?0x7284a9:0x314967;
-   this.bg.fillStyle(fill,1).fillRoundedRect(x-CELL/2+3,y-CELL/2+3,CELL-6,CELL-6,5);
-   this.bg.lineStyle(win.has(i)?3:1,border,1).strokeRoundedRect(x-CELL/2+3,y-CELL/2+3,CELL-6,CELL-6,5);
-   this.bg.lineStyle(1,0xffffff,.07).lineBetween(x-CELL/2+8,y-CELL/2+5,x+CELL/2-8,y-CELL/2+5);
-   if(factor){const py=y+CELL*.35;this.plate.fillStyle(0x181a22,.94).fillRoundedRect(x-CELL*.34,py-13,CELL*.68,26,5);this.plate.lineStyle(1.5,0xe1be79,1).strokeRoundedRect(x-CELL*.34,py-13,CELL*.68,26,5);}
+   const face=win.has(i)?"win":factor>=128?"high":factor>=8?"mid":factor?"low":hits[i]?"marked":"idle";
+   this.tileFaces[i]!.setTexture("gr-tile-"+face).setDisplaySize(CELL-4,CELL-4);
+   if(factor){const py=y+CELL*.35;this.plate.fillStyle(0x171d24,.97).fillRoundedRect(x-CELL*.34,py-13,CELL*.68,26,5);this.plate.lineStyle(1.5,0xe1be79,1).strokeRoundedRect(x-CELL*.34,py-13,CELL*.68,26,5);}
    this.marks[i]!.setText(factor?factor+"x":"");
   }
  }
@@ -96,22 +124,23 @@ export class GoalRushScene extends Phaser.Scene {
   this.paint(hits);this.host.dataset.phase="drop";
   this.sprites=board.map((id,i)=>this.createCrest(id,i,center(i).y-W-CELL));
   this.count();
-  await Promise.all(Array.from({length:SIZE},(_,c)=>this.columnMove(this.sprites.flatMap((v,i)=>v&&i%SIZE===c?[{crest:v,target:center(i).y}]:[]),590+c*12,c*27,"land")));
+  await Promise.all(Array.from({length:SIZE},(_,c)=>this.columnMove(this.sprites.flatMap((v,i)=>v&&i%SIZE===c?[{crest:v,target:center(i).y}]:[]),540+c*9,c*20,"land")));
   this.host.dataset.phase="settled";
  }
  label(indices:readonly number[],amount:string){
   const pts=indices.map(center);const x=pts.reduce((n,v)=>n+v.x,0)/pts.length,y=pts.reduce((n,v)=>n+v.y,0)/pts.length;
-  const label=this.add.text(x,y,amount,{fontFamily:"Arial",fontSize:"29px",fontStyle:"bold",color:"#fff5d6",backgroundColor:"#142033",padding:{x:9,y:5},stroke:"#0b1525",strokeThickness:2}).setOrigin(.5).setDepth(8);
+  const label=this.add.text(x,y,amount,{fontFamily:"Arial",fontSize:"31px",fontStyle:"bold",color:"#fff5d6",backgroundColor:"#142033",padding:{x:9,y:5},stroke:"#0b1525",strokeThickness:2}).setOrigin(.5).setDepth(8);
   this.labels.push(label);
  }
  async burst(winning:ReadonlySet<number>){
   this.host.dataset.phase="burst";
-  const particleCount=Math.min(7,Math.max(2,Math.floor(48/Math.max(1,winning.size))));
+  const particleCount=Math.min(9,Math.max(2,Math.floor(64/Math.max(1,winning.size))));
   await Promise.all([...winning].map(async i=>{
    const s=this.sprites[i];if(!s)return;
    const {x,y}=center(i);const color=Number.parseInt((CLUBS.find(c=>c.id===s.id)?.color??"#f2b84b").slice(1),16);
-   const ring=this.acquireFx(this.rings,x,y,CELL*.33,0xffdb8c,true);
-   const effects=[this.motion(ring,{scaleX:1.75,scaleY:1.75,alpha:0},320,0,"Cubic.Out").then(()=>this.releaseFx(this.rings,ring))];
+   const ring=this.acquireFx(this.rings,x,y,CELL*.31,0xffdb8c,true);
+   const flash=this.acquireFx(this.particles,x,y,CELL*.25,0xffedd1,false);flash.setAlpha(.5).setDepth(6);
+   const effects=[this.motion(flash,{alpha:0,scaleX:1.8,scaleY:1.8},145,0,"Quad.Out").then(()=>this.releaseFx(this.particles,flash)),this.motion(ring,{scaleX:1.75,scaleY:1.75,alpha:0},320,0,"Cubic.Out").then(()=>this.releaseFx(this.rings,ring))];
    for(let j=0;j<particleCount;j++){const angle=j/particleCount*Math.PI*2;const distance=CELL*(.42+(j%3)*.12);const dot=this.acquireFx(this.particles,x,y,j%3===0?4:2.5,color,false);effects.push(this.motion(dot,{x:x+Math.cos(angle)*distance,y:y+Math.sin(angle)*distance,alpha:0,scaleX:.12,scaleY:.35},360,0,"Cubic.Out").then(()=>this.releaseFx(this.particles,dot)));}
    const sx=s.image.scaleX,sy=s.image.scaleY;
    await this.motion(s.image,{scaleX:sx*1.12,scaleY:sy*1.12},65,0,"Cubic.Out");
@@ -145,7 +174,7 @@ export class GoalRushScene extends Phaser.Scene {
    const incoming:{crest:Crest;target:number}[]=[];
    for(let row=0;row<holes;row++){const dst=row*SIZE+col;const y=center(dst).y;const crest=this.createCrest(board[dst]!,dst,y-holes*CELL);next[dst]=crest;incoming.push({crest,target:y});}
    // A single driver keeps all symbols in the column ordered with constant spacing.
-   moves.push(this.columnMove([...moving,...incoming],300+holes*44,col*14,"land"));
+   moves.push(this.columnMove([...moving,...incoming],270+holes*38,col*10,"land"));
   }
   this.sprites=next;this.count();await Promise.all(moves);this.host.dataset.phase="settled";
  }

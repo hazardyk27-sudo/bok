@@ -54,3 +54,29 @@ html:has(.gr-page),body:has(.gr-page){margin:0;background:#0c1427;color:#eef4ff;
 @media(max-width:1000px){.gr-tools .gr-buy-mobile{display:grid;gap:2px;align-content:center;color:#f4db9f;border-color:#ad915e}.gr-tools .gr-buy-mobile b{font-size:12px}.gr-tools .gr-skip{grid-column:auto}}
 @media(max-width:760px) and (orientation:portrait){.gr-choice-grid button{padding:12px 4px}.gr-tools .gr-buy-mobile b{font-size:10px}}
 @media(max-height:500px) and (orientation:landscape){.gr-tools .gr-buy-mobile{display:grid}.gr-tools .gr-skip{grid-column:1/-1}.gr-event,.gr-buy-dialog{padding:12px}.gr-event h2,.gr-buy-dialog h2{font-size:30px;margin:7px 0}.gr-event-amount{font-size:24px;padding:5px}.gr-choice-grid strong{font-size:30px}.gr-choice-grid button{padding:7px}}
+
+/* Stadium edition: one coherent broadcast-style game cabinet. */
+.gr-page{background:linear-gradient(160deg,#111a28,#070e1a 75%)}
+.gr-stage{background:#0b1728;border:1px solid #2a3b50;box-shadow:inset 0 0 35px #0008}
+.gr-stadium{background:linear-gradient(90deg,#07101c6e,transparent 35%,transparent 65%,#07101c6e),url("./stadium.svg") center/cover no-repeat}
+.gr-arena{grid-template-columns:minmax(145px,1fr) minmax(0,min(100cqh - 99px,760px)) minmax(145px,1fr);gap:clamp(10px,2vw,26px)}
+.gr-field{max-width:min(100%,calc(100cqh - 99px));gap:4px}
+.gr-cabinet{padding:5px;border:1px solid #8295a9;border-radius:15px;background:linear-gradient(130deg,#9baebc,#354b62 18%,#132337 53%,#50647a 89%,#9baebc);box-shadow:0 14px 30px #0009,0 0 0 2px #08111c}
+.gr-board{background:#091322;border-radius:9px}
+.gr-field-head,.gr-tumble{background:linear-gradient(180deg,#283d51,#101e30);border-color:#54677b}
+.gr-report{background:linear-gradient(160deg,#1e3046e8,#0c1728f5);border-color:#44576b;box-shadow:0 12px 26px #0007}
+.gr-buy-feature{background:linear-gradient(160deg,#334d61,#182839 60%);border:1px solid #d0b17a;border-bottom-width:3px}
+.gr-wordmark{letter-spacing:-.07em;text-shadow:0 2px #8296a9,0 5px #172537,0 8px 20px #000b}.gr-wordmark strong{color:#f1d49a}
+.gr-header,.gr-controls{border-color:#465972;background:linear-gradient(180deg,#233349,#101a2a 64%);box-shadow:0 4px 15px #0007,inset 0 1px #ffffff15}
+.gr-spin{background:linear-gradient(180deg,#4a8dc0,#255781 62%,#183c62);border-color:#88b9de}
+.gr-buy-dialog,.gr-event{position:fixed;max-width:min(680px,92vw);width:min(680px,92vw);background:linear-gradient(180deg,#101d30e8,#0a1627f7),url("./stadium.svg") center/cover;border-radius:12px;box-shadow:0 20px 90px #000c,0 0 0 5px #1e3349,inset 0 1px #fff3}
+.gr-event[open],.gr-buy-dialog[open]{animation:gr-event-enter 240ms cubic-bezier(.2,.75,.2,1) both}
+@keyframes gr-event-enter{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.gr-event h2,.gr-buy-dialog h2{font-size:clamp(34px,6vw,60px);text-shadow:0 2px #9d7f46,0 5px #07111c;letter-spacing:-.05em}
+.gr-choice-grid button{background:linear-gradient(150deg,#38516a,#182a40);border:1px solid #b89b64;border-bottom:4px solid #79633e}
+.gr-choice-grid strong{color:#f4dfb2}.gr-choice-grid span{letter-spacing:.06em}
+.gr-event-amount{box-shadow:inset 0 1px 8px #0009}
+@media(max-width:1000px){.gr-arena{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px) and (orientation:portrait){.gr-field{width:min(100%,calc(100cqh - 97px));max-width:100%}.gr-cabinet{padding:3px;border-radius:10px}.gr-board{border-radius:6px}}
+@media(max-height:500px) and (orientation:landscape){.gr-field{width:min(100%,calc(100cqh - 76px));max-width:100%}.gr-cabinet{padding:3px}.gr-event h2,.gr-buy-dialog h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.gr-event[open],.gr-buy-dialog[open]{animation:none}}
