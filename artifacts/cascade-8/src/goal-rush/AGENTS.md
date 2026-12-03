@@ -20,3 +20,5 @@ Current milestones:
 - Stadium art pass: locally generated high-resolution beveled medallion textures from existing club artwork, cached cell textures, revised motion curve/shorter delays, layered burst flash, cohesive cabinet and stadium SVG, accessible dialog motion. Presentation only; no math/wallet/API changes.
 
 - Cell layout pass: each medallion occupies an upper fixed compartment and multiplier occupies a bounded lower plaque, with size adjustment for 1024x; all drop/refill destinations use the same offset. Payment formula remains in TUMBLE WIN/report instead of covering the board. Presentation only.
+
+- Centering correction: full-size centered medallions with trimmed transparent source margins, thin metallic rims, no circular clipping; centered multiplier text without bottom plaque. Visual-only revision; preserve concurrent Blackjack preview assets.

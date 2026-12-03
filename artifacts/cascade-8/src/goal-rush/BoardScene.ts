@@ -3,10 +3,10 @@ import { CELLS, SIZE, CLUBS, multiplier } from "./engine";
 import type { Board, SymbolId } from "./engine";
 const W=700, P=14, CELL=(W-P*2)/SIZE;
 const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL});
-// Fixed internal compartments: crest above, multiplier below. No position
-// changes when a multiplier appears, and no plaque crosses a tile boundary.
-const CREST_SIZE=CELL*.67, CREST_Y=-CELL*.13, MARK_Y=CELL*.31, MARK_H=CELL*.23, MARK_W=CELL*.83;
-const crestY=(i:number)=>center(i).y+CREST_Y;
+// Large, centered medallions. Multiplier text is at the actual cell center,
+// without a full-width plate. It is painted above the stationary tile.
+const CREST_SIZE=CELL*.96;
+const crestY=(i:number)=>center(i).y;
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
 type End=()=>void;
 // Goal Rush: accelerating fall followed by a small controlled landing rebound.
@@ -15,7 +15,6 @@ export class GoalRushScene extends Phaser.Scene {
  private sprites:(Crest|undefined)[]=Array(CELLS);
  private bg!:Phaser.GameObjects.Graphics;
  private marks:Phaser.GameObjects.Text[]=[];
- private plate!:Phaser.GameObjects.Graphics;
  private tileFaces:Phaser.GameObjects.Image[]=[];
  private labels:Phaser.GameObjects.Text[]=[];
  private rings:Phaser.GameObjects.Arc[]=[];
@@ -30,8 +29,7 @@ export class GoalRushScene extends Phaser.Scene {
   this.bg=this.add.graphics().setDepth(0);
   this.createArt();
   for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.tileFaces.push(this.add.image(x,y,"gr-tile-idle").setDisplaySize(CELL-4,CELL-4).setDepth(1));}
-  this.plate=this.add.graphics().setDepth(3);
-  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.marks.push(this.add.text(x,y+MARK_Y,"",{fontFamily:"Arial",fontSize:"21px",fontStyle:"bold",color:"#fff0bb",stroke:"#10151f",strokeThickness:3}).setOrigin(.5).setDepth(4));}
+  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.marks.push(this.add.text(x,y,"",{fontFamily:"Arial",fontSize:"26px",fontStyle:"bold",color:"#fff5da",stroke:"#0a111b",strokeThickness:5}).setOrigin(.5,.5).setDepth(4));}
   this.host.dataset.renderer="phaser";this.resolveReady();
  }
  setInstant(v:boolean){this.instant=v;if(v)this.finish();}
@@ -81,16 +79,20 @@ export class GoalRushScene extends Phaser.Scene {
   const round=(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,fill:string|CanvasGradient)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();};
   for(const id of [...CLUBS.map(c=>c.id),"cup"]){
    make("gr-medal-"+id,192,c=>{
-    const x=96,y=90;const tone=CLUBS.find(v=>v.id===id)?.color??"#e7bc63";
-    c.shadowColor="#010711";c.shadowBlur=10;c.shadowOffsetY=7;circle(c,x,y+4,78,"#111923");c.shadowBlur=0;c.shadowOffsetY=0;
+    const x=96,y=96;const tone=CLUBS.find(v=>v.id===id)?.color??"#e7bc63";
+    c.shadowColor="#010711";c.shadowBlur=3;c.shadowOffsetY=3;circle(c,x,y+2,92,"#111923");c.shadowBlur=0;c.shadowOffsetY=0;
     const rim=c.createLinearGradient(20,8,164,174);rim.addColorStop(0,"#e4e7e7");rim.addColorStop(.18,"#9aa9b7");rim.addColorStop(.38,"#344553");rim.addColorStop(.62,"#c2cdd6");rim.addColorStop(.82,"#586876");rim.addColorStop(1,"#152434");
-    circle(c,x,y,79,rim);circle(c,x,y+1,72,"#17212d");
-    const base=c.createRadialGradient(66,43,3,96,94,76);base.addColorStop(0,tone);base.addColorStop(.57,"#263c50");base.addColorStop(1,"#0d1828");circle(c,x,y,67,base);circle(c,x,y,58,"#0a1422");
+    circle(c,x,y,92,rim);circle(c,x,y,86,"#263442");
+    const base=c.createRadialGradient(66,43,3,96,94,76);base.addColorStop(0,tone);base.addColorStop(.57,"#263c50");base.addColorStop(1,"#0d1828");circle(c,x,y,84,base);circle(c,x,y,80,"#101a26");
     const src=this.textures.get(id).getSourceImage() as CanvasImageSource & {width:number;height:number};
-    const ratio=Math.min(110/src.width,110/src.height);const w=src.width*ratio,h=src.height*ratio;
-    c.save();c.beginPath();c.arc(x,y,57,0,Math.PI*2);c.clip();c.shadowColor="#000";c.shadowBlur=4;c.drawImage(src,x-w/2,y-h/2,w,h);c.restore();
-    c.strokeStyle="#ffffff70";c.lineWidth=2;c.beginPath();c.arc(x,y,76,Math.PI*1.08,Math.PI*1.84);c.stroke();
-    c.strokeStyle="#ffffff22";c.lineWidth=1;c.beginPath();c.arc(x,y,65,0,Math.PI*2);c.stroke();
+    // Trim transparent margins in the source, preserve its aspect ratio, and never clip the crest.
+    const scratch=document.createElement("canvas");scratch.width=src.width;scratch.height=src.height;const sc=scratch.getContext("2d")!;sc.drawImage(src,0,0);const rgba=sc.getImageData(0,0,src.width,src.height).data;
+    let left=src.width,top=src.height,right=-1,bottom=-1;for(let yy=0;yy<src.height;yy++)for(let xx=0;xx<src.width;xx++)if(rgba[(yy*src.width+xx)*4+3]!>16){left=Math.min(left,xx);top=Math.min(top,yy);right=Math.max(right,xx);bottom=Math.max(bottom,yy);}
+    if(right<left){left=0;top=0;right=src.width-1;bottom=src.height-1;}
+    const sw=right-left+1,sh=bottom-top+1;const ratio=Math.min(158/sw,158/sh);const w=sw*ratio,h=sh*ratio;
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,y-h/2,w,h);
+    c.strokeStyle="#ffffff70";c.lineWidth=2;c.beginPath();c.arc(x,y,90,Math.PI*1.08,Math.PI*1.84);c.stroke();
+    c.strokeStyle="#ffffff22";c.lineWidth=1;c.beginPath();c.arc(x,y,86,0,Math.PI*2);c.stroke();
    });
   }
   const palettes:Record<string,[string,string,string]>={idle:["#2b4258","#17293d","#101a28"],marked:["#42667a","#263e53","#152638"],low:["#a88a44","#665022","#362b18"],mid:["#bd7c39","#754025","#352017"],high:["#aa5177","#613451","#2c1e39"],win:["#e1bd72","#87632e","#44351b"]};
@@ -107,14 +109,14 @@ export class GoalRushScene extends Phaser.Scene {
  private count(){this.host.dataset.symbolCount=String(this.sprites.filter(Boolean).length);}
  private clearLabels(){this.labels.forEach(x=>x.destroy());this.labels=[];}
  paint(hits:readonly number[],win:ReadonlySet<number>=new Set()){
-  this.bg.clear();this.plate.clear();
+  this.bg.clear();
   this.bg.fillStyle(0x0d192b,1).fillRect(0,0,W,W);
   for(let i=0;i<CELLS;i++){
    const {x,y}=center(i),factor=multiplier(hits[i]!);
    const face=win.has(i)?"win":factor>=128?"high":factor>=8?"mid":factor?"low":hits[i]?"marked":"idle";
    this.tileFaces[i]!.setTexture("gr-tile-"+face).setDisplaySize(CELL-4,CELL-4);
-   if(factor){const py=y+MARK_Y;this.plate.fillStyle(0x171d24,.97).fillRoundedRect(x-MARK_W/2,py-MARK_H/2,MARK_W,MARK_H,4);this.plate.lineStyle(1.2,0xe1be79,1).strokeRoundedRect(x-MARK_W/2,py-MARK_H/2,MARK_W,MARK_H,4);}
-   const mark=this.marks[i]!;mark.setText(factor?factor+"x":"");mark.setFontSize(factor>=1024?17:factor>=128?19:21);
+   const mark=this.marks[i]!;mark.setText(factor?factor+"x":"").setFontSize(factor>=1024?20:factor>=128?23:26).setPosition(x,y).setOrigin(.5,.5);
+   mark.setAlpha(factor?1:0);
   }
  }
  snapshot(board:Board,hits:readonly number[]){
