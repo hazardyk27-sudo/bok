@@ -267,8 +267,8 @@ export function animateBlackjackCardPlan(
     if (step.kind === "holeReveal") {
       const animation = card.animate(
         [
-          { scale: "0.08 1", filter: "brightness(0.72)" },
-          { scale: "1 1", filter: "brightness(1.08)" },
+          { scale: "1 1", filter: "brightness(1)" },
+          { scale: "0.08 1", filter: "brightness(0.85)", offset: 0.48 },
           { scale: "1 1", filter: "brightness(1)" },
         ],
         {
@@ -297,11 +297,13 @@ export function animateBlackjackCardPlan(
         {
           translate: `${deltaX}px ${deltaY}px`,
           scale: "0.68",
+          rotate: "-8deg",
           opacity: 0,
           filter: "brightness(0.62) blur(0.4px)",
         },
         {
           translate: "0 0",
+          rotate: "0deg",
           scale: "1",
           opacity: 1,
           filter: "brightness(1) blur(0)",

@@ -10,6 +10,7 @@ import "./live.css";
 import "./threeSeat.css";
 import "./tableLayout.css";
 import "./experience.css";
+import "./studio.css";
 import { readPreferences, savePreferences, emptyWagers, repeatWagers, completedRound, createTableAudio, installExperienceMenu, type SessionRound } from "./experience";
 import { summarizeBlackjackRound } from "./roundSummary";
 import {
@@ -99,7 +100,7 @@ function renderCard(card: BlackjackCard) {
     <div class="bj-card${red ? " bj-card--red" : ""}" data-card-id="${card.id}" aria-label="${card.rank}${suit}">
       <span class="bj-card__rank">${card.rank}</span>
       <span class="bj-card__suit">${suit}</span>
-      <span class="bj-card__pip">${suit}</span>
+      <span class="bj-card__pip">${suit}</span><span class="bj-card__corner" aria-hidden="true">${card.rank}<br>${suit}</span>
     </div>
   `;
 }
@@ -284,7 +285,7 @@ function chipButton(value: BlackjackChipValue, selected: BlackjackChipValue, loc
 
 function renderDealerHand(round: BlackjackPublicRound | null) {
   if (!round) {
-    return `<div class="bj-dealer-hand"><div class="bj-dealer-hand__label">KRUPİYER</div><span class="bj-dealer-hand__waiting">Kartlar bekleniyor</span></div>`;
+    return `<div class="bj-dealer-hand"><div class="bj-dealer-hand__heading"><div class="bj-dealer-hand__label">KRUPİYER</div></div><div class="bj-dealer-hand__cards"><span class="bj-dealer-hand__waiting">Kartlar bekleniyor</span></div></div>`;
   }
 
   const revealed = round.phase === "complete";
@@ -460,8 +461,11 @@ function renderLiveTable(
 
   const summary = round?.phase === "complete" ? summarizeBlackjackRound(round) : null;
   const hasSplit = Boolean(round?.hands.some((hand) => hand.splitDepth > 0));
+  const playingSeats = round ? [...new Set(round.hands.map(h => h.seatId))] : [];
+  const solo = playingSeats.length === 1;
+
   app.innerHTML = `
-    <main class="bj-root" data-phase="${round?.phase ?? "betting"}" data-blackjack-part="18" data-has-split="${hasSplit}" data-live-authority="server">
+    <main class="bj-root" data-phase="${round?.phase ?? "betting"}" data-blackjack-part="19" data-solo="${solo}" data-has-split="${hasSplit}" data-live-authority="server">
       <div class="bj-casino-backdrop" aria-hidden="true">
         <span class="bj-bokeh bj-bokeh--1"></span><span class="bj-bokeh bj-bokeh--2"></span>
         <span class="bj-bokeh bj-bokeh--3"></span><span class="bj-bokeh bj-bokeh--4"></span>
@@ -485,14 +489,13 @@ function renderLiveTable(
             <span class="bj-rack-chip bj-rack-chip--black"></span><span class="bj-rack-chip bj-rack-chip--green"></span>
             <span class="bj-rack-chip bj-rack-chip--red"></span><span class="bj-rack-chip bj-rack-chip--purple"></span><span class="bj-rack-chip bj-rack-chip--gold"></span>
           </div>
-          <div class="bj-shoe" aria-hidden="true"><div class="bj-shoe__deck"></div></div>
           <div class="bj-discard" aria-hidden="true"><div class="bj-discard__cards"></div><span>ATILAN</span></div>
         </div>
 
         <div class="bj-table-shell">
           <div class="bj-rail bj-rail--outer"></div><div class="bj-rail bj-rail--inner"></div>
           <div class="bj-felt">
-            ${renderDealerHand(round)}
+            <div class="bj-studio-dealer">${renderDealerHand(round)}<div class="bj-studio-deck" aria-hidden="true"><div class="bj-shoe"><div class="bj-shoe__deck"></div></div><span>DESTE</span></div></div>
             <div class="bj-table-copy" aria-hidden="true"><div>BLACKJACK 3:2 ÖDER</div><span>KRUPİYER YUMUŞAK 17’DE KART ÇEKER</span><div>SİGORTA 2:1 ÖDER</div></div>
             <div class="bj-table-arc bj-table-arc--outer" aria-hidden="true"></div><div class="bj-table-arc bj-table-arc--inner" aria-hidden="true"></div>
             <div class="bj-seats" style="--bj-seat-count:${visibleSeats.length}">
@@ -557,6 +560,7 @@ function presentCardPlan(app: HTMLDivElement, plan: BlackjackCardAnimationPlan, 
     const card = elements.get(step.cardId);
     if (!card) return [];
     card.dataset.pendingFace = "true";
+    if (step.kind !== "holeReveal") card.dataset.inFlight = "true";
     const label = card.getAttribute("aria-label");
     card.setAttribute("aria-label", "Kapalı kart");
     return [{ step, card, label }];
@@ -566,9 +570,11 @@ function presentCardPlan(app: HTMLDivElement, plan: BlackjackCardAnimationPlan, 
   return new Promise((resolve) => {
     for (const { step, card, label } of steps) {
       // Reduced-motion disables travel, not the order in which information is revealed.
-      const delay = (step.delayMs + (step.kind === "holeReveal" ? 440 : 520)) * speed;
+      const delay = (step.delayMs + (step.kind === "holeReveal" ? 220 : 520)) * speed;
+      if (step.kind !== "holeReveal") window.setTimeout(() => { delete card.dataset.inFlight; }, step.delayMs * speed);
       window.setTimeout(() => {
         delete card.dataset.pendingFace;
+        delete card.dataset.inFlight;
         if (label) card.setAttribute("aria-label", label);
         updateDealer();
         sound(step.kind === "holeReveal" ? "flip" : "card");
@@ -699,6 +705,19 @@ export function mountBlackjackLive(app: HTMLDivElement) {
     render();
 
     try {
+      if (action === "next" && previous?.round?.phase === "complete" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const cards = [...app.querySelectorAll<HTMLElement>(".bj-felt .bj-card")];
+        const deck = app.querySelector<HTMLElement>(".bj-studio-deck .bj-shoe__deck")?.getBoundingClientRect();
+        if (deck && cards.length) {
+          const duration = 300 * speed();
+          await Promise.all(cards.map((card,i) => {
+            const box = card.getBoundingClientRect();
+            const dx = deck.x+deck.width/2-box.x-box.width/2, dy = deck.y+deck.height/2-box.y-box.height/2;
+            return card.animate([{translate:"0 0",opacity:1},{translate:`${dx}px ${dy}px`,scale:".4",opacity:0}],{duration,delay:Math.min(i,10)*25*speed(),fill:"forwards",easing:"ease-in-out"}).finished.catch(()=>{});
+          }));
+          audio.play("card");
+        }
+      }
       const seats = action === "deal"
         ? state.seats
             .filter((seat) => seat.status === "betReady" && seat.bet >= snapshot!.tableMin)

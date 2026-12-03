@@ -1,0 +1,205 @@
+/* Studio table: stable silhouette, tactile surfaces, and card-first hierarchy.
+   Scoped exclusively to the server-authoritative Blackjack view. */
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] {
+  --studio-gold:#c5a878;--studio-ink:#10191a;--studio-card:clamp(52px,4.9vw,80px);
+  height:auto!important;min-height:calc(100dvh - 64px)!important;
+  background:radial-gradient(ellipse at 50% 0,#203235 0,#111c20 50%,#0b1319 100%)!important;
+  overflow:visible;
+}
+.bj-root[data-blackjack-part="19"] .bj-casino-backdrop {display:none;}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-stage {
+  display:flex;flex-direction:column;gap:10px;min-height:inherit;height:auto;
+  padding:10px 16px;overflow:visible;max-width:1700px;margin:0 auto;
+}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dashboard {
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none;
+}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dashboard .bj-hud {
+  position:relative;inset:auto!important;width:100%!important;max-width:none!important;min-width:0;
+  min-height:72px;padding:10px 14px;margin:0;
+  background:linear-gradient(150deg,#1c2b30,#101c24)!important;border:1px solid #62727255!important;
+}
+.bj-root[data-blackjack-part="19"] .bj-hud__pair strong {font-variant-numeric:tabular-nums;}
+.bj-root[data-blackjack-part="19"] .bj-dealer-zone {display:none;}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-table-shell {
+  position:relative;inset:auto!important;display:flex;flex:1;min-height:0;
+  padding:13px;filter:none;border-radius:36px 36px 22% 22% / 36px 36px 11% 11%;
+  background:linear-gradient(155deg,#64482e,#38271e 50%,#271b16);border:1px solid #9c815f;
+  box-shadow:0 12px 26px #0007,inset 0 0 0 4px #181715;
+}
+.bj-root[data-blackjack-part="19"] .bj-rail {display:none;}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-felt {
+  position:relative;inset:auto;display:flex;flex:1;min-width:0;min-height:430px;
+  flex-direction:column;gap:12px;padding:18px 22px 20px;overflow:visible;
+  border:2px solid #a18b6070;border-radius:25px 25px 20% 20% / 25px 25px 10% 10%;
+  background:radial-gradient(ellipse at 50% 20%,#245d4a 0,#144b3b 46%,#0b312a 100%);
+  box-shadow:inset 0 0 60px #061d1755;
+}
+.bj-root[data-blackjack-part="19"] .bj-studio-dealer {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
+  min-height:154px;padding:0 0 12px;border-bottom:1px solid #d2bd8840;
+}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dealer-hand {
+  position:relative;inset:auto;transform:none;width:100%;padding:0;border:0;
+}
+.bj-root[data-blackjack-part="19"] .bj-dealer-hand__heading {margin-bottom:9px;}
+.bj-root[data-blackjack-part="19"] .bj-dealer-hand__label {font-size:13px;letter-spacing:.18em;color:#e0c99d;}
+.bj-root[data-blackjack-part="19"] .bj-dealer-hand__total {font-size:15px;background:#132925;border:1px solid #bba87f80;}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dealer-hand__cards {
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:102px;
+  padding:0 55px;
+}
+.bj-root[data-blackjack-part="19"] .bj-dealer-hand__waiting {background:none;border:0;color:#d8dfd6;font-size:12px;letter-spacing:.04em;}
+.bj-root[data-blackjack-part="19"] .bj-studio-deck {position:absolute;right:10px;top:8px;display:grid;justify-items:center;gap:6px;color:#c4b08c;font-size:9px;letter-spacing:.12em;}
+.bj-root[data-blackjack-part="19"] .bj-studio-deck .bj-shoe {
+  position:relative;inset:auto;transform:none;width:58px;height:44px;border:1px solid #ac9473;border-radius:5px;background:#191b19;box-shadow:0 4px 7px #0005;
+}
+.bj-root[data-blackjack-part="19"] .bj-studio-deck .bj-shoe__deck {
+  position:absolute;top:5px;left:9px;width:36px;height:26px;border-radius:3px;background:repeating-linear-gradient(45deg,#723b3b 0 4px,#b36e60 4px 5px);border:2px solid #efe3c7;box-shadow:2px 2px 0 #5e4b3b,4px 4px 0 #a69074;
+}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-seats {
+  position:relative;inset:auto;display:grid;flex:1;grid-template-columns:repeat(var(--bj-seat-count,3),minmax(0,1fr));gap:14px;
+  align-items:center;width:100%;min-height:220px;
+}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-seat {
+  position:relative;inset:auto;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;padding:10px 6px;max-width:none;width:100%;min-width:0;height:auto;min-height:210px;max-height:none;
+  background:transparent;border:0;border-radius:18px;box-shadow:none;
+}
+.bj-root[data-blackjack-part="19"] .bj-seat::before {display:none!important;}
+.bj-root[data-blackjack-part="19"] .bj-seat__person {display:none;}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat {
+  gap:0;max-width:310px;min-height:186px;
+}
+.bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat__bet-circle {border-width:1px!important;background:#102d2380!important;box-shadow:none!important;}
+.bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat.is-selected .bj-seat__bet-circle {border:2px solid #e0c18c!important;background:#1f554280!important;}
+.bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat__badge {background:#152b24;border:1px solid #bba87d80;box-shadow:none;}
+.bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat.is-selected .bj-seat__badge {border-color:#e3c48e;}
+.bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat__chip-stack {top:21%;--bj-wager-size:58px;--bj-wager-overlap:35px;}
+.bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat__bet {top:calc(21% + 64px);background:#102a22;color:#f4dfbb;}
+.bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-wager-chip {box-shadow:0 3px 0 #17201b,0 5px 0 #14251e,0 7px 6px #0008,inset 0 0 0 2px #fff3;}
+.bj-root[data-blackjack-part="19"]:not([data-phase="betting"]) .bj-seat.is-active-hand:not(.bj-seat--split) {
+  border:1px solid #d0b88990;background:radial-gradient(ellipse,#457c5526,transparent 80%);box-shadow:none;
+}
+.bj-root[data-blackjack-part="19"]:not([data-phase="betting"]) .bj-seat--empty,.bj-root[data-blackjack-part="19"]:not([data-phase="betting"]) .bj-seat--sitting-out {opacity:.65;}
+.bj-root[data-blackjack-part="19"]:not([data-phase="betting"]) .bj-seat__badge {padding:3px;background:none;box-shadow:none;}
+.bj-root[data-blackjack-part="19"]:not([data-phase="betting"]) .bj-seat__badge strong {font-size:13px;color:#efe6d7;}
+.bj-root[data-blackjack-part="19"]:not([data-phase="betting"]) .bj-seat__total {background:#142c26;color:#fff;border:1px solid #bba87f80;font-size:16px;}
+.bj-root[data-blackjack-part="19"]:not([data-phase="betting"]) .bj-seat__bet,.bj-root[data-blackjack-part="19"]:not([data-phase="betting"]) .bj-split-hand__bet {background:none;color:#e7cf9c;border:0;box-shadow:none;font-size:13px;}
+.bj-root[data-blackjack-part="19"] .bj-split-hand {background:#142f2650;border:1px solid #bba87f55;box-shadow:none!important;}
+.bj-root[data-blackjack-part="19"] .bj-split-hand.is-active-subhand {border:2px solid #e0c18c;background:#315f3e33;}
+/* Card faces have opposing corner indices and a large central suit. */
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-card {
+  width:var(--studio-card);aspect-ratio:0.70;height:auto;flex:0 0 auto;position:relative;
+  border:1px solid #d5cec1;border-radius:6px;color:#182021;background:linear-gradient(150deg,#fffdf6,#eee8da);
+  box-shadow:0 2px 0 #c3b9a7,1px 5px 9px #0005;overflow:hidden;container-type:inline-size;
+}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-card--red {color:#a62832;}
+.bj-root[data-blackjack-part="19"] .bj-card__rank {left:7%;top:4%;font-size:27cqi;line-height:1;font-weight:800;}
+.bj-root[data-blackjack-part="19"] .bj-card__suit {left:8%;top:23%;font-size:19cqi;line-height:1;}
+.bj-root[data-blackjack-part="19"] .bj-card__pip {left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);font-size:58cqi;line-height:1;}
+.bj-root[data-blackjack-part="19"] .bj-card__corner {position:absolute;bottom:4%;right:7%;transform:rotate(180deg);font:800 19cqi/0.9 Georgia,serif;text-align:center;}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-card--back,
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-card[data-pending-face] {
+  background:repeating-linear-gradient(45deg,#733641 0 3px,#9b5055 3px 4px)!important;border:3px solid #f1e1c6;
+}
+.bj-root[data-blackjack-part="19"] .bj-card[data-pending-face]>* {visibility:hidden!important;}
+.bj-root[data-blackjack-part="19"] .bj-card[data-in-flight] {visibility:hidden;}
+.bj-root[data-blackjack-part="19"] .bj-seat__cards {gap:0!important;flex-wrap:wrap;}
+.bj-root[data-blackjack-part="19"] .bj-seat__cards .bj-card:not(:first-child) {margin-left:-9px;}
+.bj-root[data-blackjack-part="19"] .bj-seat__cards .bj-card.is-card-animating {z-index:80;}
+.bj-root[data-blackjack-part="19"] .bj-dealer-hand .bj-card {--studio-card:clamp(49px,4.4vw,70px);}
+.bj-root[data-blackjack-part="19"] .bj-seat--split .bj-card {--studio-card:clamp(34px,3.25vw,54px);}
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seats {grid-template-columns:minmax(55px,1fr) minmax(0,3fr) minmax(55px,1fr);}
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat[data-hand-id],
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat--split {grid-column:2;grid-row:1;}
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat:not([data-hand-id]):not(.bj-seat--split) {grid-row:1;}
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat[data-hand-id] .bj-card {--studio-card:clamp(75px,6.5vw,105px);}
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat--split .bj-card {--studio-card:clamp(45px,4.8vw,74px);}
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat--split-many .bj-card {--studio-card:clamp(38px,3.8vw,60px);}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-console {
+  position:relative;inset:auto!important;width:100%;min-height:84px;height:auto;flex:none;margin:0;padding:10px;
+  border:1px solid #62727255!important;background:linear-gradient(150deg,#1c2b30,#101c24)!important;
+}
+.bj-root[data-blackjack-part="19"] .bj-round-action {min-height:56px;font-size:15px;}
+.bj-root[data-blackjack-part="19"] .bj-round-action small {font-size:10px;}
+.bj-root[data-blackjack-part="19"] .bj-round-action:disabled {opacity:.48;}
+@media(max-width:900px) and (orientation:portrait) {
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] {min-height:calc(100dvh - 55px)!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-stage {padding:6px;gap:6px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dashboard {grid-template-columns:1fr;gap:4px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dashboard .bj-hud {min-height:0;padding:6px 9px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-table-shell {padding:7px;border-radius:20px 20px 14% 14% / 20px 20px 6% 6%;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-felt {padding:9px 6px 12px;gap:8px;min-height:315px;border-radius:14px 14px 13% 13% / 14px 14px 6% 6%;}
+ .bj-root[data-blackjack-part="19"] .bj-studio-dealer {min-height:106px;padding-bottom:7px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dealer-hand__cards {min-height:66px;padding:0 30px;gap:3px;}
+ .bj-root[data-blackjack-part="19"] .bj-studio-deck {right:1px;top:0;}
+ .bj-root[data-blackjack-part="19"] .bj-studio-deck .bj-shoe {width:32px;height:24px;}
+ .bj-root[data-blackjack-part="19"] .bj-studio-deck .bj-shoe__deck {width:20px;height:14px;left:4px;top:3px;}
+ .bj-root[data-blackjack-part="19"] .bj-studio-deck span {font-size:7px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-seats {gap:4px;min-height:180px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-seat {min-height:122px;padding:5px 2px;gap:4px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat {min-height:136px;}
+ .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat__chip-stack {top:13%;--bj-wager-size:38px;--bj-wager-overlap:21px;}
+ .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat__bet {top:calc(13% + 42px);}
+ .bj-root[data-blackjack-part="19"] {--studio-card:clamp(32px,9vw,46px);}
+ .bj-root[data-blackjack-part="19"] .bj-dealer-hand .bj-card {--studio-card:clamp(35px,11vw,48px);}
+ .bj-root[data-blackjack-part="19"] .bj-seat--split .bj-card {--studio-card:clamp(30px,9vw,42px);}
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat[data-hand-id] .bj-card {--studio-card:clamp(54px,16vw,78px);}
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat--split .bj-card {--studio-card:clamp(38px,12vw,52px);}
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat--split-many .bj-card {--studio-card:clamp(30px,9vw,39px);}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seats {grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;}
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat[data-hand-id],
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat--split {grid-column:1/-1;grid-row:1;}
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat:not([data-hand-id]):not(.bj-seat--split) {grid-row:2;min-height:38px;}
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat:not([data-hand-id]):not(.bj-seat--split) .bj-seat__empty-icon {display:none;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-has-split="true"]:not([data-solo="true"]) .bj-seats {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .bj-root[data-blackjack-part="19"] .bj-seat__cards .bj-card:not(:first-child) {margin-left:-4px;}
+ .bj-root[data-blackjack-part="19"] .bj-seat__total {font-size:12px!important;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-console {padding:6px;min-height:56px;}
+ .bj-root[data-blackjack-part="19"] .bj-round-action {min-height:48px;font-size:12px;}
+ .bj-root[data-blackjack-part="19"] .bj-round-action small {font-size:8px;}
+}
+@media(orientation:landscape) and (max-height:500px) {
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-stage {padding:4px 7px;gap:5px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dashboard .bj-hud {min-height:42px;padding:4px 7px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-table-shell {padding:6px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-felt {min-height:175px;padding:6px;gap:4px;}
+ .bj-root[data-blackjack-part="19"] .bj-studio-dealer {min-height:65px;padding-bottom:4px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-dealer-hand__cards {min-height:42px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-seats {min-height:85px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-seat {min-height:85px;gap:3px;padding:4px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat {min-height:90px;}
+ .bj-root[data-blackjack-part="19"] .bj-card {--studio-card:29px!important;}
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat[data-hand-id] .bj-card {--studio-card:40px!important;}
+ .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat__chip-stack {top:3px;--bj-wager-size:30px;--bj-wager-overlap:13px;}
+ .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat__bet {top:36px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"] .bj-console {min-height:44px;padding:4px;}
+ .bj-root[data-blackjack-part="19"] .bj-round-action {min-height:40px;font-size:11px;}
+}
+/* Make this layout authoritative over the legacy responsive offset rules. */
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-live-authority="server"] .bj-table-shell {
+  top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;
+}
+html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-live-authority="server"] .bj-card {
+  width:var(--studio-card)!important;max-width:none!important;
+}
+.bj-root[data-blackjack-part="19"] .bj-seat__cards {padding:3px 4px 5px;}
+.bj-root[data-blackjack-part="19"] .bj-seat__cards .bj-card:not(:first-child) {margin-left:-6px;}
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat[data-hand-id] .bj-card {--studio-card:clamp(76px,7vw,110px);}
+.bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat[data-hand-id] .bj-seat__badge {text-align:center;}
+.bj-root[data-blackjack-part="19"] .bj-console-chip.is-selected {outline:2px solid #e4c78b;outline-offset:2px;box-shadow:none!important;}
+@media(max-width:900px) and (orientation:portrait) {
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-felt {min-height:0;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seats {min-height:140px;}
+ .bj-root[data-blackjack-part="19"][data-solo="true"] .bj-seat[data-hand-id] .bj-card {--studio-card:clamp(54px,16vw,78px);}
+ .bj-root[data-blackjack-part="19"] .bj-seat__cards .bj-card:not(:first-child) {margin-left:-3px;}
+}
+@media(max-width:900px) and (orientation:portrait) and (max-height:700px) {
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-stage {gap:4px;padding-block:4px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-dashboard .bj-hud {padding:4px 7px;}
+ .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-studio-dealer {min-height:72px;padding-bottom:3px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-dealer-hand__cards {min-height:38px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seat {min-height:118px;}
+ html[data-fy-game="blackjack"] .bj-root[data-blackjack-part="19"][data-phase="betting"] .bj-seats {min-height:126px;}
+}
