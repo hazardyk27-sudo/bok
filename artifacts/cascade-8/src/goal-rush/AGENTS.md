@@ -40,3 +40,5 @@ Current milestones:
 - V5_FIVE_UP: increase 5-symbol tier by 20%, rounded and capped 0.01x below 6-symbol tier; recompute 4-symbol tier at 75% of revised 5-tier. Higher tiers and all draw rules unchanged. V4 pending bonuses retain V4 paytable. Preview only, RTP not yet recalibrated.
 
 - Match Report: keep the eight largest revealed cluster payments of the current round, sorted descending by actual credited cents (including multiplier, rounding and cap); stable order for equal amounts. Reset on new round. No math changes.
+
+- Visual burst: real medal textures split into six pre-rendered angular fragments, short impact flash/ring and radial debris. Normal burst nominal 460ms -> 414ms (10% shorter); turbo nominal duration, drop/refill, payout labels and math unchanged. Instant/skip bypass effects.

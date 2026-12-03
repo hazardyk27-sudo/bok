@@ -95,6 +95,16 @@ export class GoalRushScene extends Phaser.Scene {
     c.strokeStyle="#ffffff22";c.lineWidth=1;c.beginPath();c.arc(x,y,86,0,Math.PI*2);c.stroke();
    });
   }
+  // Pre-cut the real crest texture into six angular pieces. Each fragment
+  // keeps its original registration so the pieces separate from the actual logo.
+  for(const id of [...CLUBS.map(c=>c.id),"cup"]){
+   const source=this.textures.get("gr-medal-"+id).getSourceImage() as CanvasImageSource;
+   for(let j=0;j<6;j++)make("gr-shard-"+id+"-"+j,192,c=>{
+    const start=j*Math.PI/3-.16,end=(j+1)*Math.PI/3-.16;
+    c.beginPath();c.moveTo(96,96);c.lineTo(96+150*Math.cos(start),96+150*Math.sin(start));
+    c.arc(96,96,150,start,end);c.closePath();c.clip();c.drawImage(source,0,0);
+   });
+  }
   const palettes:Record<string,[string,string,string]>={idle:["#2b4258","#17293d","#101a28"],marked:["#42667a","#263e53","#152638"],low:["#a88a44","#665022","#362b18"],mid:["#bd7c39","#754025","#352017"],high:["#aa5177","#613451","#2c1e39"],win:["#e1bd72","#87632e","#44351b"]};
   for(const [name,[top,mid,bottom]] of Object.entries(palettes))make("gr-tile-"+name,160,c=>{
    round(c,2,5,156,153,12,"#060d18");const g=c.createLinearGradient(0,0,0,155);g.addColorStop(0,top);g.addColorStop(.12,mid);g.addColorStop(1,bottom);
@@ -152,21 +162,42 @@ export class GoalRushScene extends Phaser.Scene {
  }
  async burst(winning:ReadonlySet<number>){
   this.host.dataset.phase="burst";
-  const particleCount=Math.min(9,Math.max(2,Math.floor(64/Math.max(1,winning.size))));
+  // Ten percent shorter in normal mode; retain the existing turbo pace.
+  const time=(ms:number)=>this.speed===1?Math.round(ms*.9):ms;
+  this.host.dataset.burstDuration=String(Math.round(time(460)/this.speed));
+  if(this.instant){
+   for(const i of winning){this.sprites[i]?.image.destroy();this.sprites[i]=undefined;}
+   this.count();return;
+  }
+  const particleCount=Math.min(7,Math.max(2,Math.floor(48/Math.max(1,winning.size))));
   await Promise.all([...winning].map(async i=>{
    const s=this.sprites[i];if(!s)return;
    const {x,y}=center(i);const color=Number.parseInt((CLUBS.find(c=>c.id===s.id)?.color??"#f2b84b").slice(1),16);
-   const ring=this.acquireFx(this.rings,x,y,CELL*.31,0xffdb8c,true);
-   const flash=this.acquireFx(this.particles,x,y,CELL*.25,0xffedd1,false);flash.setAlpha(.5).setDepth(6);
-   const effects=[this.motion(flash,{alpha:0,scaleX:1.8,scaleY:1.8},200,0,"Quad.Out").then(()=>this.releaseFx(this.particles,flash)),this.motion(ring,{scaleX:1.75,scaleY:1.75,alpha:0},440,0,"Cubic.Out").then(()=>this.releaseFx(this.rings,ring))];
-   for(let j=0;j<particleCount;j++){const angle=j/particleCount*Math.PI*2;const distance=CELL*(.42+(j%3)*.12);const dot=this.acquireFx(this.particles,x,y,j%3===0?4:2.5,color,false);effects.push(this.motion(dot,{x:x+Math.cos(angle)*distance,y:y+Math.sin(angle)*distance,alpha:0,scaleX:.12,scaleY:.35},460,0,"Cubic.Out").then(()=>this.releaseFx(this.particles,dot)));}
    const sx=s.image.scaleX,sy=s.image.scaleY;
-   await this.motion(s.image,{scaleX:sx*1.12,scaleY:sy*1.12},100,0,"Cubic.Out");
-   await this.motion(s.image,{alpha:0,scaleX:sx*.30,scaleY:sy*.30},260,0,"Cubic.In");
+   // Brief anticipation, then an abrupt outward break rather than shrinking intact.
+   await this.motion(s.image,{scaleX:sx*1.12,scaleY:sy*1.12},time(100),0,"Cubic.Out");
+   if(this.instant){s.image.destroy();this.sprites[i]=undefined;return;}
+   const ring=this.acquireFx(this.rings,x,y,CELL*.28,0xffd58b,true);ring.setStrokeStyle(3.5,0xffd58b,.95);
+   const flash=this.acquireFx(this.particles,x,y,CELL*.32,0xfff0cc,false);flash.setAlpha(.88).setDepth(6);
+   const effects:Promise<void>[]=[
+    this.motion(flash,{alpha:0,scaleX:1.65,scaleY:1.65},time(125),0,"Quad.Out").then(()=>this.releaseFx(this.particles,flash)),
+    this.motion(ring,{scaleX:2.05,scaleY:2.05,alpha:0},time(330),0,"Cubic.Out").then(()=>this.releaseFx(this.rings,ring))
+   ];
+   for(let j=0;j<6;j++){
+    const angle=(j+.5)*Math.PI/3-.16;
+    const shard=this.add.image(x,y,"gr-shard-"+s.id+"-"+j).setDisplaySize(CREST_SIZE*1.12,CREST_SIZE*1.12).setDepth(4);
+    const distance=CELL*(.40+(j%3)*.095);
+    const tx=x+Math.cos(angle)*distance,ty=y+Math.sin(angle)*distance;
+    effects.push(this.motion(shard,{x:tx,y:ty,rotation:(j%2?1:-1)*(.28+j*.045),alpha:0,scaleX:shard.scaleX*.68,scaleY:shard.scaleY*.68},time(310+j%3*20),0,"Cubic.Out").then(()=>{shard.destroy();}));
+   }
+   for(let j=0;j<particleCount;j++){
+    const angle=j/particleCount*Math.PI*2+.22,distance=CELL*(.55+(j%3)*.16);
+    const dot=this.acquireFx(this.particles,x,y,j%3===0?4.5:2.5,j%3===0?0xffe3a3:color,false);
+    effects.push(this.motion(dot,{x:x+Math.cos(angle)*distance,y:y+Math.sin(angle)*distance,alpha:0,scaleX:.2,scaleY:.2},time(360),0,"Cubic.Out").then(()=>this.releaseFx(this.particles,dot)));
+   }
    s.image.destroy();this.sprites[i]=undefined;
    await Promise.all(effects);
   }));
-  // Keep the formula visible through the burst and the brief empty-cell pause.
   this.count();
  }
  async refill(board:Board,hits:readonly number[],removed:ReadonlySet<number>){
