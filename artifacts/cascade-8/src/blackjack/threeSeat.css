@@ -181,3 +181,16 @@ html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] {
  html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-hud--status {width:32%!important;right:7px!important;left:auto!important;}
  html[data-fy-game="blackjack"] .bj-root[data-live-authority="server"] .bj-hud__pair strong {font-size:13px!important;}
 }
+/* Decorative stakes must not intercept the seat selection control. */
+.bj-root[data-live-authority="server"] .bj-seat__bet,
+.bj-root[data-live-authority="server"] .bj-seat__chip-stack {pointer-events:none;}
+@media(max-width:900px) and (orientation:portrait) {
+ .bj-root[data-live-authority="server"] .bj-seat__bet {top:55%;padding:2px 5px;}
+ .bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__chip-stack {top:35%;}
+ .bj-root[data-live-authority="server"] .bj-seat__badge {z-index:12;}
+}
+@media(orientation:landscape) and (max-height:500px) {
+ .bj-root[data-live-authority="server"] .bj-seat__bet {top:51%;padding:2px 4px;}
+ .bj-root[data-live-authority="server"][data-phase="betting"] .bj-seat__chip-stack {top:28%;}
+ .bj-root[data-live-authority="server"] .bj-seat__badge {z-index:12;}
+}
