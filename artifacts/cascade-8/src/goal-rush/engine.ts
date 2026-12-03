@@ -134,7 +134,7 @@ export function makeDraw(profile:DrawProfile,randomTicket:(max:number)=>number):
 }
 // Pick one pair-enabled column independently at each spin start, keep it for
 // every refill in that spin. No adaptive odds, payout targets or forced wins.
-export const PAIR_COPY:Readonly<Record<DrawProfile,number>>=Object.freeze({normal:85,extra:40,boost:40});
+export const PAIR_COPY:Readonly<Record<DrawProfile,number>>=Object.freeze({normal:85,extra:50,boost:50});
 export const THIRD_REPEAT_WEIGHT_FACTOR=.25;
 export function makePairDraw(profile:DrawProfile,randomTicket:(max:number)=>number):Draw{
  let pairColumn=-1;
