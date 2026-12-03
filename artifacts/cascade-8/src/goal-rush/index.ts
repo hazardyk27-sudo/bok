@@ -57,7 +57,7 @@ export function mountGoalRush(app:HTMLElement){
  let totalScore=0,bonusScore=0;
  async function showSpin(result:Spin,isBonus:boolean,round:Round){
   phase.textContent=isBonus?"FREE SPIN":"DÜŞÜŞ";tumbleEl.textContent=cash(0);calc.textContent="—";
-  audio.play("fall");await scene.drop(result.initial,result.initialHits);audio.play("land");await pause(160);
+  audio.play("fall");await scene.drop(result.initial,result.initialHits);audio.play("land");await pause(300);
   for(const step of result.steps){
    if(skip)break;
    const winning=new Set(step.wins.flatMap(w=>w.cells));scene.paint(step.hits,winning);
@@ -77,13 +77,13 @@ export function mountGoalRush(app:HTMLElement){
    const before=scoreToCents(totalScore,round.stakeCents);const after=scoreToCents(totalScore+step.score,round.stakeCents);
    tumbleEl.textContent=cash(after-before);calc.textContent=step.wins.map(w=>`${cash(scoreToCents(w.base,round.stakeCents))} × ${w.multiplier}`).join(" + ");
    message.textContent=step.wins.map(w=>CLUBS.find(c=>c.id===w.symbol)!.short+" × "+w.cells.length).join(" · ");
-   await scene.highlight(winning);await pause(100);audio.play("burst");await scene.burst(winning);
+   await scene.highlight(winning);await pause(320);audio.play("burst");await scene.burst(winning);
    totalScore+=step.score;if(isBonus)bonusScore+=step.score;
    win.textContent=cash(after);bonusEl.textContent=cash(scoreToCents(bonusScore,round.stakeCents));
-   if(!step.capped){phase.textContent="TUMBLE";await pause(75);audio.play("fall");await scene.refill(step.nextBoard,step.nextHits,winning);audio.play("land");if(step.nextHits.some((v,i)=>v>step.hits[i]!&&v>=2))audio.play("mark");await pause(150);}
+   if(!step.capped){phase.textContent="TUMBLE";await pause(300);audio.play("fall");await scene.refill(step.nextBoard,step.nextHits,winning);audio.play("land");if(step.nextHits.some((v,i)=>v>step.hits[i]!&&v>=2))audio.play("mark");await pause(330);}
    else{scene.snapshot(step.nextBoard,step.nextHits);break;}
   }
-  if(!skip){scene.paint(result.hits);await pause(140);}
+  if(!skip){scene.paint(result.hits);await pause(320);}
  }
  controls();
  select.addEventListener("change",()=>{if(!busy&&!pending){stake=Number(select.value);controls();}});
