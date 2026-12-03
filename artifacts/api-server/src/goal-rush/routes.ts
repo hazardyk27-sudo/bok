@@ -3,7 +3,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 import { SESSION_COOKIE, isValidSessionId, SESSION_COOKIE_MAX_AGE_MS } from "../platform/session";
 import { INITIAL_SHARED_BALANCE_CENTS } from "../platform/wallet";
-import { CLUBS } from "../../../cascade-8/src/goal-rush/engine";
+import { MATH_VERSION, CUP_PER_THOUSAND, weightedSymbol } from "../../../cascade-8/src/goal-rush/engine";
 import { BETS,playRound } from "../../../cascade-8/src/goal-rush/round";
 import type { Round } from "../../../cascade-8/src/goal-rush/round";
 const router=Router();
@@ -25,7 +25,7 @@ router.get("/goal-rush/state",async(req,res,next)=>{
  await pool.query("INSERT INTO shared_wallets(session_id,balance_cents) VALUES($1,$2) ON CONFLICT(session_id) DO NOTHING",[id,INITIAL_SHARED_BALANCE_CENTS]);
  const w=await pool.query("SELECT balance_cents FROM shared_wallets WHERE session_id=$1",[id]);
  const last=await pool.query("SELECT stake_cents,payout_cents FROM goal_rush_rounds WHERE session_id=$1 ORDER BY created_at DESC LIMIT 1",[id]);
- res.json({balanceCents:money(w.rows[0]?.balance_cents),bets:BETS,last:last.rows[0]?{stakeCents:money(last.rows[0].stake_cents),payoutCents:money(last.rows[0].payout_cents)}:null,math:"UNCALIBRATED_PREVIEW"});
+ res.json({balanceCents:money(w.rows[0]?.balance_cents),bets:BETS,last:last.rows[0]?{stakeCents:money(last.rows[0].stake_cents),payoutCents:money(last.rows[0].payout_cents)}:null,math:MATH_VERSION});
  }catch(e){next(e);}
 });
 router.post("/goal-rush/spins",async(req,res,next)=>{
@@ -45,9 +45,8 @@ router.post("/goal-rush/spins",async(req,res,next)=>{
   await client.query("COMMIT");res.json({round:dupe.rows[0].result as Round,balanceCents:before,replayed:true});return;
  }
  if(before<stake){await client.query("ROLLBACK");res.status(402).json({error:"INSUFFICIENT_GOAL_RUSH_CREDITS"});return;}
- // Same provisional independent-symbol sampler as the demo, but server-side
- // cryptographic random draws. Not calibrated to the original game's RTP.
- const round=playRound(stake,(_column,scatter)=>!scatter&&randomInt(1000)<12?"cup":CLUBS[randomInt(CLUBS.length)]!.id);
+ // Fixed preview distribution, sampled server-side using crypto randomness.
+ const round=playRound(stake,(_column,scatter)=>!scatter&&randomInt(1000)<CUP_PER_THOUSAND?"cup":weightedSymbol(randomInt(100)));
  const after=money(before-stake+round.payoutCents);
  await client.query("UPDATE shared_wallets SET balance_cents=$2,updated_at=now() WHERE session_id=$1",[id,after]);
  await client.query("INSERT INTO goal_rush_rounds(id,session_id,idempotency_key,stake_cents,payout_cents,result) VALUES($1,$2,$3,$4,$5,$6::jsonb)",[randomUUID(),id,key,stake,round.payoutCents,JSON.stringify(round)]);

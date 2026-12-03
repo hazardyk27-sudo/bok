@@ -1,6 +1,6 @@
 import { describe,it,expect } from "vitest";
 import { BETS,fallOffsets,playRound,scoreToCents } from "./round";
-import { CLUBS,MAX_SCORE } from "./engine";
+import { CLUBS,MAX_SCORE,CLUB_WEIGHTS,weightedSymbol } from "./engine";
 describe("Goal Rush round accounting",()=>{
  it("uses integer cents, caps and rejects invalid stakes",()=>{
   expect(scoreToCents(75,20)).toBe(15);expect(scoreToCents(MAX_SCORE,10000)).toBe(250000000);
@@ -14,3 +14,5 @@ describe("Goal Rush round accounting",()=>{
   for(let i=0;i<100;i++){const r=playRound(100,draw);expect(r.score).toBeLessThanOrEqual(MAX_SCORE);expect(r.score).toBe(r.spins.reduce((n,s)=>n+s.score,0));expect(r.payoutCents).toBe(r.score);}
  });
 });
+
+it("fixed ticket mapping exactly matches the declared probabilities",()=>{const counts=CLUBS.map(c=>Array.from({length:100},(_,i)=>weightedSymbol(i)).filter(x=>x===c.id).length);expect(counts).toEqual([...CLUB_WEIGHTS]);expect(()=>weightedSymbol(100)).toThrow();});

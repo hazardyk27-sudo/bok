@@ -112,8 +112,17 @@ export function playSpin(draw: Draw, initialHits=freshHits(), remaining=MAX_SCOR
   }
   return {initial,initialHits:[...initialHits],steps,board,hits,score,capped,freeSpins:capped?0:bonusSpins(board.filter(s=>s==="cup").length)};
 }
-// Explicitly a demo sampler, NOT a calibrated slot probability model.
+// Fixed, transparent virtual-credit preview distribution. It never uses
+// a wallet balance, player history, loss streak, or desired per-round outcome.
+export const MATH_VERSION = "gr-virtual-v2";
+export const CLUB_WEIGHTS = [22,14,13,13,13,13,12] as const;
+export const CUP_PER_THOUSAND = 12;
+export function weightedSymbol(ticket:number):Club {
+  if(!Number.isInteger(ticket)||ticket<0||ticket>=100)throw Error("Invalid symbol ticket");
+  for(let i=0;i<CLUB_WEIGHTS.length;i++){ticket-=CLUB_WEIGHTS[i]!;if(ticket<0)return CLUBS[i]!.id;}
+  throw Error("Invalid weights");
+}
 export function demoDraw(_column:number, scatterPresent:boolean):SymbolId {
-  if(!scatterPresent&&Math.random()<0.012)return "cup";
-  return CLUBS[Math.floor(Math.random()*CLUBS.length)]!.id;
+  if(!scatterPresent&&Math.random()*1000<CUP_PER_THOUSAND)return "cup";
+  return weightedSymbol(Math.floor(Math.random()*100));
 }
