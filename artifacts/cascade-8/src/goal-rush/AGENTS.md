@@ -8,3 +8,5 @@ Current milestones:
 - Visual-only revision based on the actually deployed preview (1b300168). Navy native Slot reference, Phaser canvas renderer with persistent survivor objects and separate fixed cell graphics, compact HUD/deck. No math, API, wallet or schema changes. Pending math branch remains separate.
 
 - Native Slot animation reference: GameScene.ts animateDrop/animateCascade/highlightCells/burstCells and GameConfig.ts ANIMATION. Ported per-column driver, Back.easeOut entry, Cubic.easeInOut survivor movement, 820/380/560ms base timings, 340ms highlight, 330ms expansion burst, pooled club-colored rings/particles, watchdog completion. Presentation only.
+
+- Goal Rush distinct motion: opaque off-board entrance, accelerating fall and bounded rebound; synchronized survivor/incoming columns prevent crossings; amber rings and club-color fragments with compact pulse/shrink; preserve final sprites. No math or wallet changes.

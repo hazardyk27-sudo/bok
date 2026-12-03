@@ -5,6 +5,8 @@ const W=700, P=14, CELL=(W-P*2)/SIZE;
 const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL});
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
 type End=()=>void;
+// Goal Rush: accelerating fall followed by a small controlled landing rebound.
+export function landing(t:number){return t<.82?Math.pow(t/.82,1.85):1+Math.sin((t-.82)/.18*Math.PI)*.009;}
 export class GoalRushScene extends Phaser.Scene {
  private sprites:(Crest|undefined)[]=Array(CELLS);
  private bg!:Phaser.GameObjects.Graphics;
@@ -42,14 +44,14 @@ export class GoalRushScene extends Phaser.Scene {
    let tween:Phaser.Tweens.Tween;let watchdog:number;
    const end=()=>{if(completed)return;completed=true;this.active.delete(end);window.clearTimeout(watchdog);tween?.stop();group.forEach(g=>g.crest.image.setY(g.target).setAlpha(1));resolve();};
    this.active.add(end);
-   if(fade)group.forEach(g=>g.crest.image.setAlpha(.2));
-   tween=this.tweens.add({targets:driver,progress:1,duration,delay,ease,onUpdate:()=>{group.forEach((g,i)=>{g.crest.image.y=starts[i]!+(g.target-starts[i]!)*driver.progress;if(fade)g.crest.image.alpha=Math.min(1,.2+driver.progress*.8);});},onComplete:end});
+   group.forEach(g=>g.crest.image.setAlpha(1));
+   tween=this.tweens.add({targets:driver,progress:1,duration,delay,ease:"Linear",onUpdate:()=>{const q=ease==="land"?landing(driver.progress):ease==="exit"?driver.progress*driver.progress:driver.progress;group.forEach((g,i)=>{g.crest.image.y=starts[i]!+(g.target-starts[i]!)*q;});},onComplete:end});
    watchdog=window.setTimeout(end,duration+delay+120);
   });
  }
  async highlight(indices:ReadonlySet<number>){
   if(this.instant)return;
-  await Promise.all([...indices].map(async i=>{const im=this.sprites[i]?.image;if(!im)return;const x=im.scaleX,y=im.scaleY;await this.motion(im,{scaleX:x*1.14,scaleY:y*1.14},170,0,"Sine.InOut");await this.motion(im,{scaleX:x,scaleY:y},170,0,"Sine.InOut");}));
+  await Promise.all([...indices].map(async i=>{const im=this.sprites[i]?.image;if(!im)return;const x=im.scaleX,y=im.scaleY;await this.motion(im,{scaleX:x*1.09,scaleY:y*1.09},140,0,"Sine.InOut");await this.motion(im,{scaleX:x,scaleY:y},100,0,"Sine.InOut");}));
  }
  private acquireFx(pool:Phaser.GameObjects.Arc[],x:number,y:number,r:number,color:number,ring:boolean){
   const fx=pool.pop()??this.add.circle(0,0,r,color);
@@ -67,8 +69,8 @@ export class GoalRushScene extends Phaser.Scene {
   this.bg.clear();
   for(let i=0;i<CELLS;i++){
    const {x,y}=center(i),factor=multiplier(hits[i]!);
-   const fill=win.has(i)?0x334f72:factor>=128?0x7b295b:factor>=32?0x834721:factor>=8?0x70511f:factor?0x66502d:hits[i]?0x344264:i%2?0x192d49:0x172942;
-   const border=win.has(i)?0xb1dcff:factor?0xe5bf70:hits[i]?0x7284a9:0x314967;
+   const fill=win.has(i)?0x51432d:factor>=128?0x7b295b:factor>=32?0x834721:factor>=8?0x70511f:factor?0x66502d:hits[i]?0x344264:i%2?0x192d49:0x172942;
+   const border=win.has(i)?0xffdb8c:factor?0xe5bf70:hits[i]?0x7284a9:0x314967;
    this.bg.fillStyle(fill,1).fillRoundedRect(x-CELL/2+3,y-CELL/2+3,CELL-6,CELL-6,5);
    this.bg.lineStyle(win.has(i)?3:1,border,1).strokeRoundedRect(x-CELL/2+3,y-CELL/2+3,CELL-6,CELL-6,5);
    this.marks[i]!.setText(factor?factor+"x":"");
@@ -80,12 +82,12 @@ export class GoalRushScene extends Phaser.Scene {
  }
  async drop(board:Board,hits:readonly number[]){
   this.clearLabels();this.host.dataset.phase="exit";
-  await Promise.all(Array.from({length:SIZE},(_,c)=>this.columnMove(this.sprites.flatMap((v,i)=>v&&i%SIZE===c?[{crest:v,target:v.image.y+W+CELL}]:[]),210,c*14,"Cubic.In")));
+  await Promise.all(Array.from({length:SIZE},(_,c)=>this.columnMove(this.sprites.flatMap((v,i)=>v&&i%SIZE===c?[{crest:v,target:v.image.y+W+CELL}]:[]),240,c*15,"exit")));
   for(const v of this.sprites)v?.image.destroy();
   this.paint(hits);this.host.dataset.phase="drop";
-  this.sprites=board.map((id,i)=>this.createCrest(id,i,center(i).y-(260+(i%SIZE)*18)*CELL/80));
+  this.sprites=board.map((id,i)=>this.createCrest(id,i,center(i).y-W-CELL));
   this.count();
-  await Promise.all(Array.from({length:SIZE},(_,c)=>this.columnMove(this.sprites.flatMap((v,i)=>v&&i%SIZE===c?[{crest:v,target:center(i).y}]:[]),820+c*24,c*20,"Back.easeOut",true)));
+  await Promise.all(Array.from({length:SIZE},(_,c)=>this.columnMove(this.sprites.flatMap((v,i)=>v&&i%SIZE===c?[{crest:v,target:center(i).y}]:[]),590+c*12,c*27,"land")));
   this.host.dataset.phase="settled";
  }
  label(indices:readonly number[],amount:string){
@@ -95,15 +97,16 @@ export class GoalRushScene extends Phaser.Scene {
  }
  async burst(winning:ReadonlySet<number>){
   this.host.dataset.phase="burst";
-  const particleCount=Math.min(4,Math.max(1,Math.floor(36/Math.max(1,winning.size))));
+  const particleCount=Math.min(7,Math.max(2,Math.floor(48/Math.max(1,winning.size))));
   await Promise.all([...winning].map(async i=>{
    const s=this.sprites[i];if(!s)return;
    const {x,y}=center(i);const color=Number.parseInt((CLUBS.find(c=>c.id===s.id)?.color??"#f2b84b").slice(1),16);
-   const ring=this.acquireFx(this.rings,x,y,CELL*.26,color,true);
-   const effects=[this.motion(ring,{scaleX:2.15,scaleY:2.15,alpha:0},410,0,"Cubic.Out").then(()=>this.releaseFx(this.rings,ring))];
-   for(let j=0;j<particleCount;j++){const angle=j/particleCount*Math.PI*2;const distance=(38+j*15)*CELL/80;const dot=this.acquireFx(this.particles,x,y,j%3===0?4:2.5,color,false);effects.push(this.motion(dot,{x:x+Math.cos(angle)*distance,y:y+Math.sin(angle)*distance,alpha:0,scaleX:.15,scaleY:.15},450,0,"Cubic.Out").then(()=>this.releaseFx(this.particles,dot)));}
+   const ring=this.acquireFx(this.rings,x,y,CELL*.33,0xffdb8c,true);
+   const effects=[this.motion(ring,{scaleX:1.75,scaleY:1.75,alpha:0},320,0,"Cubic.Out").then(()=>this.releaseFx(this.rings,ring))];
+   for(let j=0;j<particleCount;j++){const angle=j/particleCount*Math.PI*2;const distance=CELL*(.42+(j%3)*.12);const dot=this.acquireFx(this.particles,x,y,j%3===0?4:2.5,color,false);effects.push(this.motion(dot,{x:x+Math.cos(angle)*distance,y:y+Math.sin(angle)*distance,alpha:0,scaleX:.12,scaleY:.35},360,0,"Cubic.Out").then(()=>this.releaseFx(this.particles,dot)));}
    const sx=s.image.scaleX,sy=s.image.scaleY;
-   await this.motion(s.image,{alpha:0,scaleX:sx*1.6,scaleY:sy*1.6},330,0,"Cubic.In");
+   await this.motion(s.image,{scaleX:sx*1.12,scaleY:sy*1.12},65,0,"Cubic.Out");
+   await this.motion(s.image,{alpha:0,scaleX:sx*.30,scaleY:sy*.30},190,0,"Cubic.In");
    s.image.destroy();this.sprites[i]=undefined;
    await Promise.all(effects);
   }));
@@ -129,10 +132,11 @@ export class GoalRushScene extends Phaser.Scene {
    const {col,survivors,holes}=plan!;
    survivors.forEach(g=>next[g.dest]=g.crest);
    const moving=survivors.filter(g=>Math.abs(g.crest.image.y-g.target)>.5);
-   moves.push(this.columnMove(moving,380+col*18,0,"Cubic.easeInOut"));
+   
    const incoming:{crest:Crest;target:number}[]=[];
-   for(let row=0;row<holes;row++){const dst=row*SIZE+col;const y=center(dst).y;const crest=this.createCrest(board[dst]!,dst,y-Math.max(holes*CELL,(260+col*14)*CELL/80));next[dst]=crest;incoming.push({crest,target:y});}
-   moves.push(this.columnMove(incoming,560+col*18,col*20,"Back.easeOut",true));
+   for(let row=0;row<holes;row++){const dst=row*SIZE+col;const y=center(dst).y;const crest=this.createCrest(board[dst]!,dst,y-holes*CELL);next[dst]=crest;incoming.push({crest,target:y});}
+   // A single driver keeps all symbols in the column ordered with constant spacing.
+   moves.push(this.columnMove([...moving,...incoming],300+holes*44,col*14,"land"));
   }
   this.sprites=next;this.count();await Promise.all(moves);this.host.dataset.phase="settled";
  }

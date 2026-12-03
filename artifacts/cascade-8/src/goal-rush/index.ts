@@ -67,10 +67,10 @@ export function mountGoalRush(app:HTMLElement){
    const before=scoreToCents(totalScore,round.stakeCents);const after=scoreToCents(totalScore+step.score,round.stakeCents);
    tumbleEl.textContent=cash(after-before);calc.textContent=step.wins.map(w=>`${cash(scoreToCents(w.base,round.stakeCents))} × ${w.multiplier}`).join(" + ");
    message.textContent=step.wins.map(w=>CLUBS.find(c=>c.id===w.symbol)!.short+" × "+w.cells.length).join(" · ");
-   await scene.highlight(winning);await pause(140);await scene.burst(winning);
+   await scene.highlight(winning);await pause(100);await scene.burst(winning);
    totalScore+=step.score;if(isBonus)bonusScore+=step.score;
    win.textContent=cash(after);bonusEl.textContent=cash(scoreToCents(bonusScore,round.stakeCents));
-   if(!step.capped){phase.textContent="TUMBLE";await pause(110);await scene.refill(step.nextBoard,step.nextHits,winning);await pause(150);}
+   if(!step.capped){phase.textContent="TUMBLE";await pause(75);await scene.refill(step.nextBoard,step.nextHits,winning);await pause(150);}
    else{scene.snapshot(step.nextBoard,step.nextHits);break;}
   }
   if(!skip){scene.paint(result.hits);await pause(140);}
@@ -102,7 +102,7 @@ export function mountGoalRush(app:HTMLElement){
     if(s.freeSpins>0&&!s.capped&&!skip){phase.textContent="BONUS";message.textContent=s.freeSpins+" ücretsiz tur eklendi";await pause(850);}
    }
    const last=round.spins[round.spins.length-1]!;
-   scene.snapshot(last.board,last.hits);win.textContent=cash(round.payoutCents);
+   if(skip||last.capped)scene.snapshot(last.board,last.hits);else scene.paint(last.hits);win.textContent=cash(round.payoutCents);
    bonusEl.textContent=cash(round.payoutCents-scoreToCents(round.spins[0]!.score,round.stakeCents));
    renderBalance(receipt.balanceCents);freeEl.textContent="0";
    phase.textContent="TUR TAMAMLANDI";message.textContent=round.payoutCents? `Ödeme: ${cash(round.payoutCents)} · Net: ${cash(round.payoutCents-round.stakeCents)}`:`Ödeme yok · Bahis: ${cash(round.stakeCents)}`;
