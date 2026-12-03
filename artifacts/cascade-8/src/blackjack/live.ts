@@ -11,6 +11,8 @@ import "./threeSeat.css";
 import "./tableLayout.css";
 import "./experience.css";
 import "./studio.css";
+import "./viewportFit.css";
+import { fitBlackjackViewport, observeBlackjackViewport } from "./viewportFit";
 import { readPreferences, savePreferences, emptyWagers, repeatWagers, completedRound, createTableAudio, installExperienceMenu, type SessionRound } from "./experience";
 import { summarizeBlackjackRound } from "./roundSummary";
 import {
@@ -494,14 +496,14 @@ function renderLiveTable(
 
         <div class="bj-table-shell">
           <div class="bj-rail bj-rail--outer"></div><div class="bj-rail bj-rail--inner"></div>
-          <div class="bj-felt">
+          <div class="bj-felt"><div class="bj-fit-content">
             <div class="bj-studio-dealer">${renderDealerHand(round)}<div class="bj-studio-deck" aria-hidden="true"><div class="bj-shoe"><div class="bj-shoe__deck"></div></div><span>DESTE</span></div></div>
             <div class="bj-table-copy" aria-hidden="true"><div>BLACKJACK 3:2 ÖDER</div><span>KRUPİYER YUMUŞAK 17’DE KART ÇEKER</span><div>SİGORTA 2:1 ÖDER</div></div>
             <div class="bj-table-arc bj-table-arc--outer" aria-hidden="true"></div><div class="bj-table-arc bj-table-arc--inner" aria-hidden="true"></div>
             <div class="bj-seats" style="--bj-seat-count:${visibleSeats.length}">
               ${visibleSeats.map((seat) => round ? renderRoundSeat(seat, round) : renderBettingSeat(seat, state.selectedSeatId, tableMin)).join("")}
             </div>
-          </div>
+          </div></div>
         </div>
 
         ${renderMobileSeatTabs({ ...state, seats: visibleSeats }, round)}
@@ -606,6 +608,8 @@ export function mountBlackjackLive(app: HTMLDivElement) {
   let notice: string | null = null;
   let visualDelay: Promise<void> = Promise.resolve();
   const client = new BlackjackServerClient();
+  const cleanupFit = observeBlackjackViewport(app);
+  window.addEventListener("pagehide", cleanupFit, {once:true});
   let preferences = readPreferences();
   const audio = createTableAudio(() => preferences);
   let previousWagers: BlackjackSeatState | null = null;
@@ -632,6 +636,7 @@ export function mountBlackjackLive(app: HTMLDivElement) {
       ? ["data-table-bet","data-chip-value","data-bet-action","data-repeat-bet"].map(k => [k,focused.getAttribute(k)] as const).find(([,v])=>v!==null)
       : null;
     renderLiveTable(app, state, selectedChip, snapshot, pending, notice, previousWagers);
+    fitBlackjackViewport(app);
     if (focusData) {
       const control = [...app.querySelectorAll<HTMLButtonElement>("button")].find(b=>b.getAttribute(focusData[0])===focusData[1]&&!b.disabled);
       control?.focus({preventScroll:true});
@@ -712,7 +717,8 @@ export function mountBlackjackLive(app: HTMLDivElement) {
           const duration = 300 * speed();
           await Promise.all(cards.map((card,i) => {
             const box = card.getBoundingClientRect();
-            const dx = deck.x+deck.width/2-box.x-box.width/2, dy = deck.y+deck.height/2-box.y-box.height/2;
+            const zoom = Number(getComputedStyle(card.closest(".bj-fit-content")!).zoom) || 1;
+            const dx = (deck.x+deck.width/2-box.x-box.width/2)/zoom, dy = (deck.y+deck.height/2-box.y-box.height/2)/zoom;
             return card.animate([{translate:"0 0",opacity:1},{translate:`${dx}px ${dy}px`,scale:".4",opacity:0}],{duration,delay:Math.min(i,10)*25*speed(),fill:"forwards",easing:"ease-in-out"}).finished.catch(()=>{});
           }));
           audio.play("card");

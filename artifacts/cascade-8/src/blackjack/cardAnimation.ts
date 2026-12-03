@@ -289,8 +289,10 @@ export function animateBlackjackCardPlan(
     const targetRect = card.getBoundingClientRect();
     const targetX = targetRect.left + targetRect.width * 0.5;
     const targetY = targetRect.top + targetRect.height * 0.5;
-    const deltaX = source.x - targetX;
-    const deltaY = source.y - targetY;
+    const fit = card.closest<HTMLElement>(".bj-fit-content");
+    const zoom = fit ? Number(getComputedStyle(fit).zoom) || 1 : 1;
+    const deltaX = (source.x - targetX) / zoom;
+    const deltaY = (source.y - targetY) / zoom;
 
     const animation = card.animate(
       [

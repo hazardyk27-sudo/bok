@@ -20,6 +20,7 @@
 - The shared `shared_wallets` row and root-scoped `game_session` remain the only live wallet/session authorities; Blackjack never creates an independent spendable wallet.
 
 ## Current milestones
+- 2026-12-03: Fit Studio table to actual visual viewport; preserve full-size action dock and header, adapt card/seat scale and compact split rows, including orientation changes.
 - 2026-12-03: Studio table: stable felt/rail and dealer lane across phases, solo-hand focus, opposing card indices, physical chip styling, sequential card flight/flip and collection. Preview-only rollout.
 - 2026-12-03: Live experience controls: explicit tap/drop/undo and repeat wagers, available-balance display, contextual keyboard actions, animation speed and optional audio, tab-local completed-round history. Server authority and three-seat layout unchanged.
 - 2026-12-03 — Three-seat Turkish live table and sequential dealer presentation: phase-specific controls, responsive layout, three-seat server deal validation, legacy-round compatibility, animation input lock and visible-card-only running totals.
