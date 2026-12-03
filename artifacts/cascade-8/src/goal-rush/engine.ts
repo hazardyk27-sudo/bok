@@ -4,10 +4,11 @@ export const SIZE = 7;
 export const CELLS = SIZE * SIZE;
 export const MAX_MULTIPLIER = 1024;
 export const MAX_SCORE = 2_500_000; // 25,000x in hundredths of a nominal unit
+// Stable internal IDs preserve saved rounds and payout tiers across crest changes.
 export const CLUBS = [
-  { id: "man-city", name: "Manchester City", short: "MCI", color: "#73b9e3" },
+  { id: "man-city", name: "Arsenal", short: "ARS", color: "#cf193c" },
   { id: "man-united", name: "Manchester United", short: "MUN", color: "#e94742" },
-  { id: "inter", name: "Inter", short: "INT", color: "#2467d9" },
+  { id: "inter", name: "Atlético Madrid", short: "ATM", color: "#334a87" },
   { id: "milan", name: "Milan", short: "MIL", color: "#b92b40" },
   { id: "dortmund", name: "Dortmund", short: "BVB", color: "#e6ca2b" },
   { id: "fenerbahce", name: "Fenerbahçe", short: "FB", color: "#f1da46" },
