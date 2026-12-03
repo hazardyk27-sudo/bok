@@ -10,3 +10,5 @@ Current milestones:
 - Native Slot animation reference: GameScene.ts animateDrop/animateCascade/highlightCells/burstCells and GameConfig.ts ANIMATION. Ported per-column driver, Back.easeOut entry, Cubic.easeInOut survivor movement, 820/380/560ms base timings, 340ms highlight, 330ms expansion burst, pooled club-colored rings/particles, watchdog completion. Presentation only.
 
 - Goal Rush distinct motion: opaque off-board entrance, accelerating fall and bounded rebound; synchronized survivor/incoming columns prevent crossings; amber rings and club-color fragments with compact pulse/shrink; preserve final sprites. No math or wallet changes.
+
+- Premium presentation pass: reference Sugar Rush 1000 official overview screenshots (pages 5, 8, 9, 11, 16) reviewed; original stadium artwork, framed board, desktop actual match ledger, mobile compact layout, visual motion setting and crest paytable. No odds, bonus purchase, autoplay, wallet or backend changes. Reference animation video not played.

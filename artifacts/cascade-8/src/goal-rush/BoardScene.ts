@@ -11,6 +11,7 @@ export class GoalRushScene extends Phaser.Scene {
  private sprites:(Crest|undefined)[]=Array(CELLS);
  private bg!:Phaser.GameObjects.Graphics;
  private marks:Phaser.GameObjects.Text[]=[];
+ private plate!:Phaser.GameObjects.Graphics;
  private labels:Phaser.GameObjects.Text[]=[];
  private rings:Phaser.GameObjects.Arc[]=[];
  private particles:Phaser.GameObjects.Arc[]=[];
@@ -20,7 +21,8 @@ export class GoalRushScene extends Phaser.Scene {
  preload(){for(const [id,url] of Object.entries(this.urls))this.load.image(id,url);}
  create(){
   this.bg=this.add.graphics().setDepth(0);
-  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.marks.push(this.add.text(x,y+CELL*.31,"",{fontFamily:"Arial",fontSize:"23px",fontStyle:"bold",color:"#fff0bb",stroke:"#10151f",strokeThickness:5}).setOrigin(.5).setDepth(4));}
+  this.plate=this.add.graphics().setDepth(3);
+  for(let i=0;i<CELLS;i++){const {x,y}=center(i);this.marks.push(this.add.text(x,y+CELL*.35,"",{fontFamily:"Arial",fontSize:"24px",fontStyle:"bold",color:"#fff0bb",stroke:"#10151f",strokeThickness:3}).setOrigin(.5).setDepth(4));}
   this.host.dataset.renderer="phaser";this.resolveReady();
  }
  setInstant(v:boolean){this.instant=v;if(v)this.finish();}
@@ -60,19 +62,22 @@ export class GoalRushScene extends Phaser.Scene {
  }
  private releaseFx(pool:Phaser.GameObjects.Arc[],fx:Phaser.GameObjects.Arc){fx.setActive(false).setVisible(false).setAlpha(0);pool.push(fx);}
  private createCrest(id:SymbolId,i:number,y?:number):Crest{
-  const pt=center(i);const im=this.add.image(pt.x,y??pt.y,id).setDisplaySize(CELL*.86,CELL*.86).setDepth(2);
+  const pt=center(i);const im=this.add.image(pt.x,y??pt.y,id).setDisplaySize(CELL*.88,CELL*.88).setDepth(2);
   return {id,image:im};
  }
  private count(){this.host.dataset.symbolCount=String(this.sprites.filter(Boolean).length);}
  private clearLabels(){this.labels.forEach(x=>x.destroy());this.labels=[];}
  paint(hits:readonly number[],win:ReadonlySet<number>=new Set()){
-  this.bg.clear();
+  this.bg.clear();this.plate.clear();
+  this.bg.fillStyle(0x0d192b,1).fillRect(0,0,W,W);
   for(let i=0;i<CELLS;i++){
    const {x,y}=center(i),factor=multiplier(hits[i]!);
-   const fill=win.has(i)?0x51432d:factor>=128?0x7b295b:factor>=32?0x834721:factor>=8?0x70511f:factor?0x66502d:hits[i]?0x344264:i%2?0x192d49:0x172942;
+   const fill=win.has(i)?0x67512f:factor>=128?0x6d315b:factor>=32?0x74452d:factor>=8?0x745326:factor?0x5a492c:hits[i]?0x33455b:i%2?0x1c314a:0x192d46;
    const border=win.has(i)?0xffdb8c:factor?0xe5bf70:hits[i]?0x7284a9:0x314967;
    this.bg.fillStyle(fill,1).fillRoundedRect(x-CELL/2+3,y-CELL/2+3,CELL-6,CELL-6,5);
    this.bg.lineStyle(win.has(i)?3:1,border,1).strokeRoundedRect(x-CELL/2+3,y-CELL/2+3,CELL-6,CELL-6,5);
+   this.bg.lineStyle(1,0xffffff,.07).lineBetween(x-CELL/2+8,y-CELL/2+5,x+CELL/2-8,y-CELL/2+5);
+   if(factor){const py=y+CELL*.35;this.plate.fillStyle(0x181a22,.94).fillRoundedRect(x-CELL*.34,py-13,CELL*.68,26,5);this.plate.lineStyle(1.5,0xe1be79,1).strokeRoundedRect(x-CELL*.34,py-13,CELL*.68,26,5);}
    this.marks[i]!.setText(factor?factor+"x":"");
   }
  }
@@ -92,7 +97,7 @@ export class GoalRushScene extends Phaser.Scene {
  }
  label(indices:readonly number[],amount:string){
   const pts=indices.map(center);const x=pts.reduce((n,v)=>n+v.x,0)/pts.length,y=pts.reduce((n,v)=>n+v.y,0)/pts.length;
-  const label=this.add.text(x,y,amount,{fontFamily:"Arial",fontSize:"28px",fontStyle:"bold",color:"#fff5d6",stroke:"#0b1525",strokeThickness:7}).setOrigin(.5).setDepth(8);
+  const label=this.add.text(x,y,amount,{fontFamily:"Arial",fontSize:"29px",fontStyle:"bold",color:"#fff5d6",backgroundColor:"#142033",padding:{x:9,y:5},stroke:"#0b1525",strokeThickness:2}).setOrigin(.5).setDepth(8);
   this.labels.push(label);
  }
  async burst(winning:ReadonlySet<number>){

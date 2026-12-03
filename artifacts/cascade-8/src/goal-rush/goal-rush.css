@@ -15,3 +15,33 @@ html:has(.gr-page),body:has(.gr-page){margin:0;background:#0c1427;color:#eef4ff;
 @media(max-height:500px) and (orientation:landscape){.gr-page{grid-template-columns:minmax(0,1fr) minmax(155px,28vw);grid-template-rows:auto minmax(0,1fr);gap:5px;padding:4px}.gr-header{grid-column:1/-1;padding:4px 6px;gap:6px}.gr-nav{gap:4px}.gr-nav b{display:none}.gr-link,.gr-rules{min-height:30px;padding:0 7px}.gr-link span{display:none}.gr-hud>div{padding:2px 5px}.gr-hud span{font-size:8px}.gr-hud strong{font-size:13px}.gr-stage{grid-column:1;grid-row:2}.gr-controls{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-self:stretch;justify-content:center;margin:0;gap:6px}.gr-spin{min-height:52px}.gr-field{width:min(100%,calc(100cqh - 62px));gap:2px}.gr-field-head{min-height:13px;font-size:8px}.gr-tumble{height:25px;padding:2px 5px;gap:5px}.gr-tumble strong{font-size:15px}.gr-tumble>span:first-child,.gr-tumble [data-gr-calc]{font-size:8px}.gr-message{height:12px;line-height:12px;font-size:9px}}
 
 @media(max-height:500px) and (orientation:landscape){.gr-controls{height:100%;min-height:0}.gr-stage{height:100%}}
+
+/* Matchday art direction: original stadium facade, broadcast typography, metallic bezel. */
+.gr-page{background:#0b1425;position:relative;isolation:isolate}
+.gr-header,.gr-controls{position:relative;z-index:2;background:linear-gradient(150deg,#1d3047 0%,#111d2e 50%,#0c1728 100%);border-color:#415774;box-shadow:0 5px 20px #02081266,inset 0 1px #ffffff0b}
+.gr-nav-brand{letter-spacing:.04em!important}.gr-nav-brand em{color:#e3c38a;font-style:normal}
+.gr-settings{display:grid;place-items:center;min-height:40px;min-width:36px;color:#d5e8fb;border:1px solid #3b567a;border-radius:10px;background:#182b43;font:20px system-ui;cursor:pointer}
+.gr-stage{position:relative;overflow:hidden;border-radius:14px;isolation:isolate;background:radial-gradient(ellipse at 50% 8%,#365275 0%,#192e49 36%,#0b1628 76%)}
+.gr-stadium{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#09172e00 0%,#0e1b3000 32%,#0b1528b8 81%,#0b1528 100%),url("./stadium.svg") center center/cover no-repeat;pointer-events:none}
+.gr-arena{width:100%;height:100%;min-height:0;display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,min(100cqh - 106px,730px)) minmax(140px,1fr);gap:clamp(10px,2.2vw,30px);align-items:center;padding:6px clamp(10px,3vw,48px)}
+.gr-field{width:100%;max-width:min(100%,calc(100cqh - 106px));gap:5px;justify-self:center}
+.gr-field-head{background:#101e31dd;border:1px solid #425977;padding:5px 9px;border-radius:6px;min-height:25px;color:#c5d3e6}
+.gr-free b{display:inline-grid;place-items:center;min-width:22px;background:#c8a66a;color:#121d2a;border-radius:4px;padding:1px 4px}
+.gr-cabinet{position:relative;min-width:0;padding:5px;background:linear-gradient(145deg,#8294ac,#263951 19%,#121d2e 65%,#647b99);border-radius:15px;border:1px solid #8191a6;box-shadow:0 12px 30px #0009,inset 0 1px 1px #ffffff66}
+.gr-board{border:1px solid #08101d;border-radius:10px;box-shadow:inset 0 0 14px #000a;background:#0d192b}
+.gr-tumble{height:39px;background:linear-gradient(170deg,#23374f,#122135);border-color:#53677e;box-shadow:inset 0 1px #ffffff0e}.gr-tumble strong{color:#ffe3ac;font-size:23px}
+.gr-report,.gr-identity{min-width:0;max-width:225px;width:100%;justify-self:center;align-self:center;color:#e4ebf5}
+.gr-report{padding:14px;background:#101d30e6;border:1px solid #40536e;border-radius:10px;box-shadow:0 8px 22px #02081255}
+.gr-overline{font-size:9px;font-weight:800;letter-spacing:.16em;color:#b6c5d8}.gr-report h2{font-size:16px;margin:5px 0 12px;font-weight:800}
+.gr-report-list{min-height:94px;max-height:220px;overflow:auto;color:#a5b6cc;font-size:11px;display:flex;flex-direction:column;gap:4px}
+.gr-win-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:3px 6px;align-items:center;padding:7px 4px;border-bottom:1px solid #354964}
+.gr-win-item img{width:26px;height:26px;object-fit:contain;grid-row:1/3}.gr-win-item span{font-size:10px;overflow-wrap:anywhere}.gr-win-item strong{color:#f2d59b;font-size:13px;grid-column:2;font-variant-numeric:tabular-nums}
+.gr-report-note{font-size:10px;line-height:1.4;color:#8fa3bf;margin-top:9px}
+.gr-identity{text-align:center;padding:10px 4px}.gr-wordmark{display:grid;margin:12px auto;transform:skewY(-3deg);font-family:Impact,"Arial Black",system-ui;font-weight:950;font-style:italic;font-size:clamp(32px,4.5vw,70px);line-height:.83;letter-spacing:-.045em;text-shadow:0 3px #0b1726,0 5px 10px #0008}
+.gr-wordmark strong{font-size:.85em;color:#ead4a7;font-weight:950;letter-spacing:.01em;margin-top:8px}.gr-id-rule{height:1px;margin:20px auto 8px;width:70%;background:linear-gradient(90deg,transparent,#b7c9e1,transparent)}
+.gr-identity p{font-size:10px;letter-spacing:.18em;color:#b9c9dd}.gr-id-stat{display:grid;gap:2px;margin:12px auto}.gr-id-stat b{font-size:23px;color:#e6d5b2}.gr-id-stat small,.gr-virtual{font-size:9px;letter-spacing:.08em;color:#a1b4ce}.gr-virtual{display:block;margin-top:15px}
+.gr-spin{background:linear-gradient(150deg,#4288cb,#21568e 80%);border-color:#89bce7;box-shadow:inset 0 1px #d9edff55,0 2px 0 #112f50}
+.gr-bet-control{background:#0e1c30}.gr-dialog h2{margin:8px 0 15px}.gr-dialog p{line-height:1.5;color:#c5d3e4}.gr-pay-crest{width:23px;height:23px;object-fit:contain;vertical-align:middle;margin-right:8px}.gr-rules-dialog td:first-child{min-width:150px}.gr-setting-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0;margin-bottom:12px;border-bottom:1px solid #415774}.gr-setting-row input{width:22px;height:22px;accent-color:#85bce9}.gr-page :focus-visible{outline:2px solid #f1d69e;outline-offset:2px}
+@media(max-width:1000px){.gr-arena{grid-template-columns:minmax(0,1fr);padding:3px}.gr-report,.gr-identity{display:none}.gr-field{width:min(100%,calc(100cqh - 106px),730px)}}
+@media(max-width:760px) and (orientation:portrait){.gr-stage{border-radius:10px}.gr-stadium{background-size:auto 100%;opacity:.7}.gr-field{width:min(100%,calc(100cqh - 97px));max-width:100%}.gr-cabinet{padding:3px;border-radius:10px}.gr-board{border-radius:6px}.gr-field-head{min-height:22px;padding:3px 6px}.gr-tumble{height:32px}.gr-tumble strong{font-size:17px}.gr-settings{min-height:36px;min-width:34px;font-size:17px}.gr-report,.gr-identity{display:none}}
+@media(max-height:500px) and (orientation:landscape){.gr-arena{grid-template-columns:minmax(0,1fr);padding:0}.gr-field{width:min(100%,calc(100cqh - 76px));max-width:100%;gap:2px}.gr-cabinet{padding:3px}.gr-field-head{min-height:17px;padding:2px 5px}.gr-tumble{height:25px}.gr-tumble strong{font-size:15px}.gr-settings{min-height:30px;min-width:30px;font-size:15px}}
