@@ -3,7 +3,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 import { SESSION_COOKIE, isValidSessionId, SESSION_COOKIE_MAX_AGE_MS } from "../platform/session";
 import { INITIAL_SHARED_BALANCE_CENTS } from "../platform/wallet";
-import { CLUBS,makeDraw,MATH_VERSION,SYMBOL_WEIGHTS,CUP_TICKETS } from "../../../cascade-8/src/goal-rush/engine";
+import { CLUBS,makeDraw,makePairDraw,MATH_VERSION,V1_MATH_VERSION,SYMBOL_WEIGHTS,CUP_TICKETS,PAIR_COPY,THIRD_REPEAT_WEIGHT_FACTOR } from "../../../cascade-8/src/goal-rush/engine";
 import { BETS,beginRound,finishBonus,roundCost,BONUS_PRICE_MULTIPLIER } from "../../../cascade-8/src/goal-rush/round";
 import type { Round } from "../../../cascade-8/src/goal-rush/round";
 const router=Router();
@@ -26,7 +26,7 @@ router.get("/goal-rush/state",async(req,res,next)=>{
  const w=await pool.query("SELECT balance_cents FROM shared_wallets WHERE session_id=$1",[id]);
  const last=await pool.query("SELECT stake_cents,payout_cents FROM goal_rush_rounds WHERE session_id=$1 AND NOT (result ? 'pendingBonus') ORDER BY created_at DESC LIMIT 1",[id]);
  const pending=await pool.query("SELECT idempotency_key,stake_cents,result FROM goal_rush_rounds WHERE session_id=$1 AND result ? 'pendingBonus' LIMIT 1",[id]);
- res.json({balanceCents:money(w.rows[0]?.balance_cents),bets:BETS,bonusPriceMultiplier:BONUS_PRICE_MULTIPLIER,last:last.rows[0]?{stakeCents:money(last.rows[0].stake_cents),payoutCents:money(last.rows[0].payout_cents)}:null,pending:pending.rows[0]?{idempotencyKey:pending.rows[0].idempotency_key,stakeCents:money(pending.rows[0].stake_cents),mode:pending.rows[0].result.mode}:null,bonusChoiceVersion:1,math:MATH_VERSION,mathWeights:SYMBOL_WEIGHTS,cupTickets:CUP_TICKETS});
+ res.json({balanceCents:money(w.rows[0]?.balance_cents),bets:BETS,bonusPriceMultiplier:BONUS_PRICE_MULTIPLIER,last:last.rows[0]?{stakeCents:money(last.rows[0].stake_cents),payoutCents:money(last.rows[0].payout_cents)}:null,pending:pending.rows[0]?{idempotencyKey:pending.rows[0].idempotency_key,stakeCents:money(pending.rows[0].stake_cents),mode:pending.rows[0].result.mode}:null,bonusChoiceVersion:1,math:MATH_VERSION,mathWeights:SYMBOL_WEIGHTS,cupTickets:CUP_TICKETS,pairCopy:PAIR_COPY,pairColumnsPerSpin:1,thirdRepeatWeightFactor:THIRD_REPEAT_WEIGHT_FACTOR});
  }catch(e){next(e);}
 });
 router.post("/goal-rush/spins",async(req,res,next)=>{
@@ -36,7 +36,7 @@ router.post("/goal-rush/spins",async(req,res,next)=>{
  if(mode!=="normal"&&mode!=="bonus"){res.status(400).json({error:"INVALID_GOAL_RUSH_MODE"});return;}
  if(typeof stake!=="number"||!(BETS as readonly number[]).includes(stake)||typeof key!=="string"||!(/^[A-Za-z0-9_-]{12,100}$/).test(key)){res.status(400).json({error:"INVALID_GOAL_RUSH_INPUT"});return;}
  const cost=roundCost(stake,mode);
- const draw=makeDraw("normal",randomInt);
+ const draw=makePairDraw("normal",randomInt);
  const legacyDraw=(_column:number,scatter:boolean)=>!scatter&&randomInt(1000)<12?"cup" as const:CLUBS[randomInt(CLUBS.length)]!.id;
  const client=await pool.connect();
  try{
@@ -50,7 +50,7 @@ router.post("/goal-rush/spins",async(req,res,next)=>{
   if(money(dupe.rows[0].stake_cents)!==stake||(dupe.rows[0].result?.mode??"normal")!==mode){await client.query("ROLLBACK");res.status(409).json({error:"IDEMPOTENCY_KEY_REUSED"});return;}
   const previous=dupe.rows[0].result as Round;
   if(choice&&previous.pendingBonus){
-   const round=finishBonus(previous,previous.mathVersion===MATH_VERSION?makeDraw(choice,randomInt):legacyDraw,choice);
+   const round=finishBonus(previous,previous.mathVersion===MATH_VERSION?makePairDraw(choice,randomInt):previous.mathVersion===V1_MATH_VERSION?makeDraw(choice,randomInt):legacyDraw,choice);
    const after=money(before+round.payoutCents);
    await client.query("UPDATE shared_wallets SET balance_cents=$2,updated_at=now() WHERE session_id=$1",[id,after]);
    await client.query("UPDATE goal_rush_rounds SET payout_cents=$2,result=$3::jsonb WHERE id=$1",[dupe.rows[0].id,round.payoutCents,JSON.stringify(round)]);

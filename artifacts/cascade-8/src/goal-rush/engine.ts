@@ -16,7 +16,7 @@ export const CLUBS = [
 export type Club = typeof CLUBS[number]["id"];
 export type SymbolId = Club | "cup";
 export type Board = readonly SymbolId[];
-export type Draw = (column: number, scatterPresent: boolean) => SymbolId;
+export type Draw = (column: number, scatterPresent: boolean, below?:SymbolId, secondBelow?:SymbolId, newSpin?:boolean) => SymbolId;
 // Prototype tier mapping, publicly documented reference amounts in hundredths.
 // Mapping to clubs is provisional; not a statement of original symbol odds.
 const ORIGINAL_PAYTABLE: Record<Club, readonly number[]> = {
@@ -64,7 +64,7 @@ export function generateBoard(draw: Draw): SymbolId[] {
   for(let c=0;c<SIZE;c++){
     let scatter=false;
     for(let r=SIZE-1;r>=0;r--){
-      const s=draw(c,scatter); if(s==="cup"&&scatter)throw new Error("Duplicate cup in column");
+      const s=draw(c,scatter,board[(r+1)*SIZE+c],board[(r+2)*SIZE+c],c===0&&r===SIZE-1); if(s==="cup"&&scatter)throw new Error("Duplicate cup in column");
       board[r*SIZE+c]=s; scatter ||= s==="cup";
     }
   }
@@ -77,7 +77,7 @@ export function refill(board: Board, removed: ReadonlySet<number>, draw: Draw): 
     for(let r=SIZE-1;r>=0;r--)if(!removed.has(r*SIZE+c))kept.push(board[r*SIZE+c]!);
     let scatter=kept.includes("cup");
     while(kept.length<SIZE){
-      const s=draw(c,scatter);if(s==="cup"&&scatter)throw new Error("Duplicate cup in column");
+      const s=draw(c,scatter,kept.at(-1),kept.at(-2));if(s==="cup"&&scatter)throw new Error("Duplicate cup in column");
       kept.push(s);scatter ||= s==="cup";
     }
     kept.forEach((s,i)=>next[(SIZE-1-i)*SIZE+c]=s);
@@ -115,7 +115,8 @@ export function playSpin(draw: Draw, initialHits=freshHits(), remaining=MAX_SCOR
   return {initial,initialHits:[...initialHits],steps,board,hits,score,capped,freeSpins:capped?0:bonusSpins(board.filter(s=>s==="cup").length)};
 }
 // Fixed virtual-credit preview distribution, never player-dependent.
-export const MATH_VERSION="GR_WEIGHTED_PREVIEW_V1";
+export const V1_MATH_VERSION="GR_WEIGHTED_PREVIEW_V1";
+export const MATH_VERSION="GR_PAIR_PREVIEW_V2";
 export type DrawProfile="normal"|"extra"|"boost";
 export const SYMBOL_WEIGHTS:Readonly<Record<DrawProfile,readonly number[]>>=Object.freeze({
  normal:Object.freeze([10,11,12,13,15,18,21]),
@@ -131,4 +132,22 @@ export function weightedClub(profile:DrawProfile,ticket:number):Club {
 export function makeDraw(profile:DrawProfile,randomTicket:(max:number)=>number):Draw {
  return (_column,scatterPresent)=>!scatterPresent&&randomTicket(10000)<CUP_TICKETS[profile]?"cup":weightedClub(profile,randomTicket(100));
 }
-export const demoDraw=makeDraw("normal",max=>Math.floor(Math.random()*max));
+// Pick one pair-enabled column independently at each spin start, keep it for
+// every refill in that spin. No adaptive odds, payout targets or forced wins.
+export const PAIR_COPY:Readonly<Record<DrawProfile,number>>=Object.freeze({normal:85,extra:40,boost:40});
+export const THIRD_REPEAT_WEIGHT_FACTOR=.25;
+export function makePairDraw(profile:DrawProfile,randomTicket:(max:number)=>number):Draw{
+ let pairColumn=-1;
+ return (column,scatterPresent,below,secondBelow,newSpin)=>{
+  if(newSpin)pairColumn=randomTicket(SIZE);
+  if(!scatterPresent&&randomTicket(10000)<CUP_TICKETS[profile])return "cup";
+  if(!below||below==="cup")return weightedClub(profile,randomTicket(100));
+  if(below!==secondBelow&&column===pairColumn&&randomTicket(100)<PAIR_COPY[profile])return below;
+  if(below!==secondBelow)return weightedClub(profile,randomTicket(100));
+  const weights=CLUBS.map((club,i)=>SYMBOL_WEIGHTS[profile][i]!*(club.id===below?1:4));
+  let ticket=randomTicket(weights.reduce((a,b)=>a+b,0));
+  for(let i=0;i<CLUBS.length;i++){ticket-=weights[i]!;if(ticket<0)return CLUBS[i]!.id;}
+  throw Error("Invalid pair ticket");
+ };
+}
+export const demoDraw=makePairDraw("normal",max=>Math.floor(Math.random()*max));
