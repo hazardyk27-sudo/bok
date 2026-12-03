@@ -73,7 +73,12 @@ export function mountGoalRush(app:HTMLElement){
     const item=document.createElement("div");item.className="gr-win-item";
     const img=document.createElement("img");img.src=crestUrls["./logos/"+club.id+".png"]!;img.alt=club.name;
     const detail=document.createElement("span");detail.textContent=`${w.cells.length} × ${club.short} · ${cash(scoreToCents(w.base,round.stakeCents))} × ${w.multiplier}`;
-    const amount=document.createElement("strong");amount.textContent=cash(value);item.append(img,detail,amount);log.prepend(item);while(log.children.length>8)log.lastElementChild?.remove();
+    const amount=document.createElement("strong");amount.textContent=cash(value);item.append(img,detail,amount);
+    // Sort by actual credited cents, not by displayed base or multiplier.
+    item.dataset.payoutCents=String(value);
+    const lower=Array.from(log.children).find(node=>Number((node as HTMLElement).dataset.payoutCents)<value);
+    log.insertBefore(item,lower??null);
+    while(log.children.length>8)log.lastElementChild?.remove();
     scene.label(w.cells,cash(scoreToCents(w.base,round.stakeCents))+" × "+w.multiplier,cash(value));
    }
    const before=scoreToCents(totalScore,round.stakeCents);const after=scoreToCents(totalScore+step.score,round.stakeCents);
