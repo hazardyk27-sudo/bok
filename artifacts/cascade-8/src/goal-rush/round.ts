@@ -2,14 +2,15 @@ import { CELLS, MAX_SCORE, freshHits, playSpin, MATH_VERSION, V4_MATH_VERSION, P
 import type { Draw, Spin } from "./engine";
 // Preview limits: no free-money spins or bonus purchases. All denominations are
 // in hundredths of the same virtual currency used by the other BokGame games.
-export const BETS = [20,50,100,200,500,1000,2000,5000,10000] as const;
+export const MAX_STAKE_CENTS = 100_000_000;
+export const BETS = [20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000,20000000,50000000,MAX_STAKE_CENTS] as const;
 export const BONUS_PRICE_MULTIPLIER = 100;
 export type RoundMode = "normal"|"bonus";
 export function roundCost(stakeCents:number,mode:RoundMode="normal"){if(!(BETS as readonly number[]).includes(stakeCents))throw Error("INVALID_GOAL_RUSH_STAKE");return stakeCents*(mode==="bonus"?BONUS_PRICE_MULTIPLIER:1);}
 export type BonusChoice="extra"|"boost";
 export interface Round { mathVersion?:string; pendingBonus?:number; bonusChoice?:BonusChoice; bonusStart?:number; mode?:RoundMode; costCents?:number; stakeCents:number; payoutCents:number; score:number; spins:Spin[]; capped:boolean; }
 export function scoreToCents(score:number,stakeCents:number) {
- if(!Number.isSafeInteger(score)||score<0||score>MAX_SCORE||!Number.isSafeInteger(stakeCents)||stakeCents<0||stakeCents>10000)throw Error("Invalid virtual amount");
+ if(!Number.isSafeInteger(score)||score<0||score>MAX_SCORE||!Number.isSafeInteger(stakeCents)||stakeCents<0||stakeCents>MAX_STAKE_CENTS)throw Error("Invalid virtual amount");
  return Math.floor(score*stakeCents/100);
 }
 export function playRound(stakeCents:number,draw:Draw,mode:RoundMode="normal"):Round {
