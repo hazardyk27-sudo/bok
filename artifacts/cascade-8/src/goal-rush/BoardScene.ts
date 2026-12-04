@@ -3,8 +3,7 @@ import { CELLS, SIZE, CLUBS, multiplier } from "./engine";
 import type { Board, SymbolId } from "./engine";
 const W=700, P=14, CELL=(W-P*2)/SIZE;
 const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL});
-// Compact, color-coded badges. Multiplier text stays at the cell center,
-// behind the moving symbol. Club crests are centered without labels.
+// Free-standing official crests; fixed multiplier text remains behind symbols.
 const CREST_SIZE=CELL*.94;
 const crestY=(i:number)=>center(i).y;
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
@@ -81,32 +80,13 @@ export class GoalRushScene extends Phaser.Scene {
    make("gr-medal-"+id,192,c=>{
     const x=96,y=96;
     const club=CLUBS.find(v=>v.id===id);
-    // A single dark, satin surface; restrained accent rails distinguish
-    // clubs without turning the board into seven brightly colored panels.
-    const accents:Record<string,string>={
-     "man-city":"#d95c70",
-     "man-united":"#d79750",
-     inter:"#929fe4",
-     milan:"#a7b0bb",
-     dortmund:"#e5ca50",
-     fenerbahce:"#eee0bb",
-     marseille:"#54c1cf",
+    // No secondary badge, panel or stripe: use the actual crest silhouette.
+    // A narrow, club-specific keyline separates similarly colored crests.
+    const keylines:Record<string,string>={
+     "man-city":"#e7d4aa", "man-united":"#f0b84a", inter:"#95b9e3",
+     milan:"#d7dce2", dortmund:"#e6cf55", fenerbahce:"#f0ead7", marseille:"#86d4f0",
     };
-    const accent=accents[id]??"#e7bc63";
-    if(club){
-     const base=c.createLinearGradient(0,8,0,184);
-     base.addColorStop(0,"#24313d");base.addColorStop(.45,"#141f2b");base.addColorStop(1,"#0e1721");
-     round(c,8,8,176,176,19,base);
-     // Localized, low-opacity tint at the lower edge, not a full color fill.
-     c.save();c.beginPath();c.roundRect(8,8,176,176,19);c.clip();
-     const tint=c.createLinearGradient(0,92,0,184);
-     tint.addColorStop(0,accent+"00");tint.addColorStop(1,accent+"38");
-     c.fillStyle=tint;c.fillRect(8,92,176,92);
-     c.restore();
-     c.strokeStyle="#ffffff21";c.lineWidth=2;c.beginPath();c.roundRect(9.5,9.5,173,173,18);c.stroke();
-     // Short inset rail remains readable on mobile and leaves crest untouched.
-     round(c,34,167,124,8,4,accent);
-    }else{
+    if(!club){
      circle(c,x,y,92,"#111923");circle(c,x,y,88,"#b19459");circle(c,x,y,84,"#2b2115");
     }
     const src=this.textures.get(id).getSourceImage() as CanvasImageSource & {width:number;height:number};
@@ -114,9 +94,20 @@ export class GoalRushScene extends Phaser.Scene {
     const scratch=document.createElement("canvas");scratch.width=src.width;scratch.height=src.height;const sc=scratch.getContext("2d")!;sc.drawImage(src,0,0);const rgba=sc.getImageData(0,0,src.width,src.height).data;
     let left=src.width,top=src.height,right=-1,bottom=-1;for(let yy=0;yy<src.height;yy++)for(let xx=0;xx<src.width;xx++)if(rgba[(yy*src.width+xx)*4+3]!>16){left=Math.min(left,xx);top=Math.min(top,yy);right=Math.max(right,xx);bottom=Math.max(bottom,yy);}
     if(right<left){left=0;top=0;right=src.width-1;bottom=src.height-1;}
-    const sw=right-left+1,sh=bottom-top+1;const limit=club?146:158;
+    const sw=right-left+1,sh=bottom-top+1;const limit=158;
     const ratio=Math.min(limit/sw,limit/sh);const w=sw*ratio,h=sh*ratio;
-    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,(club?89:y)-h/2,w,h);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
+    if(club){
+     const crest=document.createElement("canvas");crest.width=crest.height=192;
+     const cc=crest.getContext("2d")!;cc.imageSmoothingEnabled=true;cc.imageSmoothingQuality="high";
+     cc.drawImage(src,left,top,sw,sh,x-w/2,y-h/2,w,h);
+     const edge=document.createElement("canvas");edge.width=edge.height=192;const ec=edge.getContext("2d")!;
+     // Dilate only the alpha silhouette, not the image rectangle.
+     for(let j=0;j<16;j++){const angle=j*Math.PI/8;ec.drawImage(crest,Math.cos(angle)*3.4,Math.sin(angle)*3.4);}
+     ec.globalCompositeOperation="source-in";ec.fillStyle=keylines[id]??"#c8d0d8";ec.fillRect(0,0,192,192);
+     c.save();c.shadowColor="#030912c9";c.shadowBlur=7;c.shadowOffsetY=4;c.drawImage(edge,0,0);c.restore();
+     c.drawImage(crest,0,0);
+    }else c.drawImage(src,left,top,sw,sh,x-w/2,y-h/2,w,h);
     if(!club){
      c.strokeStyle="#ffffff70";c.lineWidth=2;c.beginPath();c.arc(x,y,90,Math.PI*1.08,Math.PI*1.84);c.stroke();
     }
