@@ -4,7 +4,7 @@ import type { Board, SymbolId } from "./engine";
 const W=700, P=14, CELL=(W-P*2)/SIZE;
 const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL});
 // Compact, color-coded badges. Multiplier text stays at the cell center,
-// behind the moving symbol; the club code is baked into its texture.
+// behind the moving symbol. Club crests are centered without labels.
 const CREST_SIZE=CELL*.94;
 const crestY=(i:number)=>center(i).y;
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
@@ -106,13 +106,8 @@ export class GoalRushScene extends Phaser.Scene {
     if(right<left){left=0;top=0;right=src.width-1;bottom=src.height-1;}
     const sw=right-left+1,sh=bottom-top+1;const limit=club?128:158;
     const ratio=Math.min(limit/sw,limit/sh);const w=sw*ratio,h=sh*ratio;
-    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,(club?78:y)-h/2,w,h);
-    if(club){
-     // Flat, restrained identifier travels with the symbol (also during tumble).
-     round(c,24,146,144,29,7,"#101a25d9");
-     c.font="bold 25px Arial";c.textAlign="center";c.textBaseline="middle";c.fillStyle=accent;
-     c.fillText(club.short,96,161);
-    }else{
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,y-h/2,w,h);
+    if(!club){
      c.strokeStyle="#ffffff70";c.lineWidth=2;c.beginPath();c.arc(x,y,90,Math.PI*1.08,Math.PI*1.84);c.stroke();
     }
    });
