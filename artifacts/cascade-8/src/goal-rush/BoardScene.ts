@@ -3,9 +3,9 @@ import { CELLS, SIZE, CLUBS, multiplier } from "./engine";
 import type { Board, SymbolId } from "./engine";
 const W=700, P=14, CELL=(W-P*2)/SIZE;
 const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL});
-// Large, centered medallions. Multiplier text is at the actual cell center,
-// without a full-width plate. It is painted behind moving crests.
-const CREST_SIZE=CELL*.96;
+// Compact, color-coded badges. Multiplier text stays at the cell center,
+// behind the moving symbol; the club code is baked into its texture.
+const CREST_SIZE=CELL*.94;
 const crestY=(i:number)=>center(i).y;
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
 type End=()=>void;
@@ -79,20 +79,42 @@ export class GoalRushScene extends Phaser.Scene {
   const round=(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,fill:string|CanvasGradient)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();};
   for(const id of [...CLUBS.map(c=>c.id),"cup"]){
    make("gr-medal-"+id,192,c=>{
-    const x=96,y=96;const tone=CLUBS.find(v=>v.id===id)?.color??"#e7bc63";
-    c.shadowColor="#010711";c.shadowBlur=3;c.shadowOffsetY=3;circle(c,x,y+2,92,"#111923");c.shadowBlur=0;c.shadowOffsetY=0;
-    const rim=c.createLinearGradient(20,8,164,174);rim.addColorStop(0,"#e4e7e7");rim.addColorStop(.18,"#9aa9b7");rim.addColorStop(.38,"#344553");rim.addColorStop(.62,"#c2cdd6");rim.addColorStop(.82,"#586876");rim.addColorStop(1,"#152434");
-    circle(c,x,y,92,rim);circle(c,x,y,86,"#263442");
-    const base=c.createRadialGradient(66,43,3,96,94,76);base.addColorStop(0,tone);base.addColorStop(.57,"#263c50");base.addColorStop(1,"#0d1828");circle(c,x,y,84,base);circle(c,x,y,80,"#101a26");
+    const x=96,y=96;
+    const club=CLUBS.find(v=>v.id===id);
+    // Distinct, deliberately muted club palettes, without a shared metallic ring.
+    const palette:Record<string,[string,string,string]>={
+     "man-city":["#391b26","#572733","#f2a3ae"],
+     "man-united":["#36261b","#523521","#edb87a"],
+     inter:["#22253d","#343c60","#b3baf0"],
+     milan:["#292c32","#3c3e46","#d6d8df"],
+     dortmund:["#35351a","#494820","#e6d87a"],
+     fenerbahce:["#192c47","#263b59","#e4c789"],
+     marseille:["#18343d","#214c59","#9fdfed"],
+    };
+    const [dark,tint,accent]=palette[id]??["#32291b","#594525","#ffe0a0"];
+    if(club){
+     const base=c.createLinearGradient(0,5,0,187);base.addColorStop(0,tint);base.addColorStop(1,dark);
+     round(c,8,8,176,176,20,base);
+     c.strokeStyle=accent+"9a";c.lineWidth=2.5;c.beginPath();c.roundRect(9.5,9.5,173,173,19);c.stroke();
+    }else{
+     circle(c,x,y,92,"#111923");circle(c,x,y,88,"#b19459");circle(c,x,y,84,"#2b2115");
+    }
     const src=this.textures.get(id).getSourceImage() as CanvasImageSource & {width:number;height:number};
     // Trim transparent margins in the source, preserve its aspect ratio, and never clip the crest.
     const scratch=document.createElement("canvas");scratch.width=src.width;scratch.height=src.height;const sc=scratch.getContext("2d")!;sc.drawImage(src,0,0);const rgba=sc.getImageData(0,0,src.width,src.height).data;
     let left=src.width,top=src.height,right=-1,bottom=-1;for(let yy=0;yy<src.height;yy++)for(let xx=0;xx<src.width;xx++)if(rgba[(yy*src.width+xx)*4+3]!>16){left=Math.min(left,xx);top=Math.min(top,yy);right=Math.max(right,xx);bottom=Math.max(bottom,yy);}
     if(right<left){left=0;top=0;right=src.width-1;bottom=src.height-1;}
-    const sw=right-left+1,sh=bottom-top+1;const ratio=Math.min(158/sw,158/sh);const w=sw*ratio,h=sh*ratio;
-    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,y-h/2,w,h);
-    c.strokeStyle="#ffffff70";c.lineWidth=2;c.beginPath();c.arc(x,y,90,Math.PI*1.08,Math.PI*1.84);c.stroke();
-    c.strokeStyle="#ffffff22";c.lineWidth=1;c.beginPath();c.arc(x,y,86,0,Math.PI*2);c.stroke();
+    const sw=right-left+1,sh=bottom-top+1;const limit=club?128:158;
+    const ratio=Math.min(limit/sw,limit/sh);const w=sw*ratio,h=sh*ratio;
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,(club?78:y)-h/2,w,h);
+    if(club){
+     // Flat, restrained identifier travels with the symbol (also during tumble).
+     round(c,24,146,144,29,7,"#101a25d9");
+     c.font="bold 25px Arial";c.textAlign="center";c.textBaseline="middle";c.fillStyle=accent;
+     c.fillText(club.short,96,161);
+    }else{
+     c.strokeStyle="#ffffff70";c.lineWidth=2;c.beginPath();c.arc(x,y,90,Math.PI*1.08,Math.PI*1.84);c.stroke();
+    }
    });
   }
   // Pre-cut the real crest texture into six angular pieces. Each fragment
