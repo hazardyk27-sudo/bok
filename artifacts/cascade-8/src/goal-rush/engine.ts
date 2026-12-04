@@ -31,14 +31,18 @@ const ORIGINAL_PAYTABLE: Record<Club, readonly number[]> = {
 };
 export const LEGACY_PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
 export const V4_PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
+export const V5_PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
 export const PAYTABLE:Record<Club,readonly number[]>={...ORIGINAL_PAYTABLE};
+export const PAYOUT_ORDER:readonly Club[]=["man-united","inter","milan","dortmund","marseille","man-city","fenerbahce"];
 for(const club of CLUBS){
  const values=ORIGINAL_PAYTABLE[club.id];
  LEGACY_PAYTABLE[club.id]=[Math.floor(values[0]!/2),...values];
  V4_PAYTABLE[club.id]=[Math.round(values[0]!*0.75),...values];
  const five=Math.min(Math.round(values[0]!*1.20),values[1]!-1);
- PAYTABLE[club.id]=[Math.round(five*.75),five,...values.slice(1)];
+ V5_PAYTABLE[club.id]=[Math.round(five*.75),five,...values.slice(1)];
 }
+// Keep historical symbol IDs and old pending-round tables intact.
+PAYOUT_ORDER.forEach((id,rank)=>{const tier=V5_PAYTABLE[CLUBS[rank]!.id];PAYTABLE[id]=[Math.round(tier[1]!*.60),...tier.slice(1)];});
 export interface Cluster { symbol: Club; cells: number[]; }
 export interface Win extends Cluster { base: number; multiplier: number; score: number; }
 export interface Step { board: SymbolId[]; hits: number[]; wins: Win[]; nextBoard: SymbolId[]; nextHits: number[]; score: number; capped: boolean; }
@@ -128,21 +132,27 @@ export const V1_MATH_VERSION="GR_WEIGHTED_PREVIEW_V1";
 export const V2_MATH_VERSION="GR_PAIR_PREVIEW_V2";
 export const V3_MATH_VERSION="GR_PAIR_PREVIEW_V3";
 export const V4_MATH_VERSION="GR_PAIR_PREVIEW_V4_FOUR75";
-export const MATH_VERSION="GR_PAIR_PREVIEW_V5_FIVE_UP";
+export const V5_MATH_VERSION="GR_PAIR_PREVIEW_V5_FIVE_UP";
+export const MATH_VERSION="GR_PAIR_PREVIEW_V6_RANKED_FOUR60";
 export type DrawProfile="normal"|"extra"|"boost";
-export const SYMBOL_WEIGHTS:Readonly<Record<DrawProfile,readonly number[]>>=Object.freeze({
+export const V5_SYMBOL_WEIGHTS:Readonly<Record<DrawProfile,readonly number[]>>=Object.freeze({
  normal:Object.freeze([10,11,12,13,15,18,21]),
  extra:Object.freeze([10,10,11,13,15,19,22]),
  boost:Object.freeze([11,12,13,14,15,16,19])
 });
+export const SYMBOL_WEIGHTS:Readonly<Record<DrawProfile,readonly number[]>>=Object.freeze({
+ normal:Object.freeze([18,10,11,12,13,21,15]),
+ extra:Object.freeze([19,9,10,11,13,23,15]),
+ boost:Object.freeze([16,11,12,13,14,19,15])
+});
 export const CUP_TICKETS:Readonly<Record<DrawProfile,number>>=Object.freeze({normal:75,extra:30,boost:30});
-export function weightedClub(profile:DrawProfile,ticket:number):Club {
+export function weightedClub(profile:DrawProfile,ticket:number,version:string=MATH_VERSION):Club {
  if(!Number.isInteger(ticket)||ticket<0||ticket>=100)throw Error("Invalid symbol ticket");
- for(let i=0;i<CLUBS.length;i++){ticket-=SYMBOL_WEIGHTS[profile][i]!;if(ticket<0)return CLUBS[i]!.id;}
+ for(let i=0;i<CLUBS.length;i++){ticket-=(version===MATH_VERSION?SYMBOL_WEIGHTS:V5_SYMBOL_WEIGHTS)[profile][i]!;if(ticket<0)return CLUBS[i]!.id;}
  throw Error("Invalid profile weights");
 }
-export function makeDraw(profile:DrawProfile,randomTicket:(max:number)=>number):Draw {
- return (_column,scatterPresent)=>!scatterPresent&&randomTicket(10000)<CUP_TICKETS[profile]?"cup":weightedClub(profile,randomTicket(100));
+export function makeDraw(profile:DrawProfile,randomTicket:(max:number)=>number,version:string=MATH_VERSION):Draw {
+ return (_column,scatterPresent)=>!scatterPresent&&randomTicket(10000)<CUP_TICKETS[profile]?"cup":weightedClub(profile,randomTicket(100),version);
 }
 // Pick one pair-enabled column independently at each spin start, keep it for
 // every refill in that spin. No adaptive odds, payout targets or forced wins.
@@ -155,10 +165,10 @@ export function makePairDraw(profile:DrawProfile,randomTicket:(max:number)=>numb
  return (column,scatterPresent,below,secondBelow,newSpin)=>{
   if(newSpin)pairColumn=randomTicket(SIZE);
   if(!scatterPresent&&randomTicket(10000)<CUP_TICKETS[profile])return "cup";
-  if(!below||below==="cup")return weightedClub(profile,randomTicket(100));
+  if(!below||below==="cup")return weightedClub(profile,randomTicket(100),version);
   if(below!==secondBelow&&column===pairColumn&&randomTicket(100)<pairCopy[profile])return below;
-  if(below!==secondBelow)return weightedClub(profile,randomTicket(100));
-  const weights=CLUBS.map((club,i)=>SYMBOL_WEIGHTS[profile][i]!*(club.id===below?1:4));
+  if(below!==secondBelow)return weightedClub(profile,randomTicket(100),version);
+  const weights=CLUBS.map((club,i)=>(version===MATH_VERSION?SYMBOL_WEIGHTS:V5_SYMBOL_WEIGHTS)[profile][i]!*(club.id===below?1:4));
   let ticket=randomTicket(weights.reduce((a,b)=>a+b,0));
   for(let i=0;i<CLUBS.length;i++){ticket-=weights[i]!;if(ticket<0)return CLUBS[i]!.id;}
   throw Error("Invalid pair ticket");

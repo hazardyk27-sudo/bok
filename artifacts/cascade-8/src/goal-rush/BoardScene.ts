@@ -5,6 +5,7 @@ const W=700, P=14, CELL=(W-P*2)/SIZE;
 const center=(i:number)=>({x:P+(i%SIZE+.5)*CELL,y:P+(Math.floor(i/SIZE)+.5)*CELL});
 // Free-standing official crests; fixed multiplier text remains behind symbols.
 const CREST_SIZE=CELL*.94;
+const SCATTER_SIZE=CREST_SIZE*1.15;
 const crestY=(i:number)=>center(i).y;
 type Crest={id:SymbolId;image:Phaser.GameObjects.Image};
 type End=()=>void;
@@ -131,7 +132,7 @@ export class GoalRushScene extends Phaser.Scene {
   });
  }
  private createCrest(id:SymbolId,i:number,y?:number):Crest{
-  const pt=center(i);const im=this.add.image(pt.x,y??crestY(i),"gr-medal-"+id).setDisplaySize(CREST_SIZE,CREST_SIZE).setDepth(2);
+  const pt=center(i);const im=this.add.image(pt.x,y??crestY(i),"gr-medal-"+id).setDisplaySize(id==="cup"?SCATTER_SIZE:CREST_SIZE,id==="cup"?SCATTER_SIZE:CREST_SIZE).setDepth(id==="cup"?2.1:2);
   return {id,image:im};
  }
  private count(){this.host.dataset.symbolCount=String(this.sprites.filter(Boolean).length);}
