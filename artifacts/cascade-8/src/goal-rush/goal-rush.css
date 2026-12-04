@@ -87,3 +87,5 @@ html:has(.gr-page),body:has(.gr-page){margin:0;background:#0c1427;color:#eef4ff;
 @media(max-height:500px) and (orientation:landscape){.gr-auto-menu{right:calc(100% + 8px);bottom:0;width:210px}.gr-tools .gr-auto{min-height:30px;padding:4px}.gr-tools .gr-auto-option{min-height:34px;padding:4px}}
 
 @media(max-width:760px) and (orientation:portrait){.gr-auto-menu{left:50%;right:auto;transform:translateX(-50%)}}
+
+.gr-purchase-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gr-purchase-grid button[aria-pressed=true]{outline:2px solid #f4dfb2;outline-offset:-3px;background:#2c4862}.gr-purchase-grid button:disabled{opacity:.4;cursor:default}.gr-purchase-grid small{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gr-purchase-grid span{font-size:10px;letter-spacing:0}.gr-buy-confirm:disabled{opacity:.5;cursor:default}

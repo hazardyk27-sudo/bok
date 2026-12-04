@@ -5,8 +5,12 @@ import type { Draw, Spin } from "./engine";
 export const MAX_STAKE_CENTS = 100_000_000;
 export const BETS = [20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000,20000000,50000000,MAX_STAKE_CENTS] as const;
 export const BONUS_PRICE_MULTIPLIER = 100;
-export type RoundMode = "normal"|"bonus";
-export function roundCost(stakeCents:number,mode:RoundMode="normal"){if(!(BETS as readonly number[]).includes(stakeCents))throw Error("INVALID_GOAL_RUSH_STAKE");return stakeCents*(mode==="bonus"?BONUS_PRICE_MULTIPLIER:1);}
+export const PURCHASE_MODES=["buy-ten","buy-extra","buy-boost"] as const;
+export type PurchaseMode=typeof PURCHASE_MODES[number];
+export type RoundMode = "normal"|"bonus"|PurchaseMode;
+export function isPurchaseMode(mode:unknown):mode is PurchaseMode{return (PURCHASE_MODES as readonly unknown[]).includes(mode);}
+export const PURCHASE_PRICES:Record<PurchaseMode,number>={"buy-ten":100,"buy-extra":150,"buy-boost":150};
+export function roundCost(stakeCents:number,mode:RoundMode="normal"){if(!(BETS as readonly number[]).includes(stakeCents))throw Error("INVALID_GOAL_RUSH_STAKE");return stakeCents*(isPurchaseMode(mode)?PURCHASE_PRICES[mode]:mode==="bonus"?BONUS_PRICE_MULTIPLIER:1);}
 export type BonusChoice="extra"|"boost";
 export interface Round { mathVersion?:string; pendingBonus?:number; bonusChoice?:BonusChoice; bonusStart?:number; mode?:RoundMode; costCents?:number; stakeCents:number; payoutCents:number; score:number; spins:Spin[]; capped:boolean; }
 export function scoreToCents(score:number,stakeCents:number) {
@@ -15,6 +19,7 @@ export function scoreToCents(score:number,stakeCents:number) {
 }
 export function playRound(stakeCents:number,draw:Draw,mode:RoundMode="normal"):Round {
  if(!(BETS as readonly number[]).includes(stakeCents))throw Error("INVALID_GOAL_RUSH_STAKE");
+ if(isPurchaseMode(mode))return purchaseRound(stakeCents,draw,mode);
  const spins:Spin[]=[];let score=0,free=10,hits=freshHits();
  if(mode==="normal"){const first=playSpin(draw);spins.push(first);score=first.score;free=first.freeSpins;}
  while(free>0&&score<MAX_SCORE){
@@ -25,6 +30,7 @@ export function playRound(stakeCents:number,draw:Draw,mode:RoundMode="normal"):R
  return {mode,costCents:roundCost(stakeCents,mode),stakeCents,payoutCents:scoreToCents(score,stakeCents),score,spins,capped:score>=MAX_SCORE};
 }
 export function beginRound(stakeCents:number,draw:Draw,mode:RoundMode):Round{
+ if(isPurchaseMode(mode))throw Error("USE_DIRECT_PURCHASE");
  const costCents=roundCost(stakeCents,mode);
  const first=mode==="normal"?playSpin(draw):null;
  const score=first?.score??0;
@@ -42,6 +48,10 @@ export function finishBonus(round:Round,draw:Draw,choice:BonusChoice):Round{
  }
  const {pendingBonus,...rest}=round;
  return {...rest,bonusChoice:choice,bonusStart:start,spins,score,payoutCents:scoreToCents(score,round.stakeCents),capped:score>=MAX_SCORE};
+}
+export function purchaseRound(stakeCents:number,draw:Draw,mode:PurchaseMode):Round{
+ const base:Round={mathVersion:MATH_VERSION,mode,costCents:roundCost(stakeCents,mode),stakeCents,score:0,payoutCents:0,spins:[],capped:false,pendingBonus:mode==="buy-ten"?5:10};
+ return finishBonus(base,draw,mode==="buy-boost"?"boost":"extra");
 }
 // Destination-index -> original row offset. Newly supplied symbols begin above
 // the board; survivors keep their relative order and move only down their column.
