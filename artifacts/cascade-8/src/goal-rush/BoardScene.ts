@@ -81,21 +81,31 @@ export class GoalRushScene extends Phaser.Scene {
    make("gr-medal-"+id,192,c=>{
     const x=96,y=96;
     const club=CLUBS.find(v=>v.id===id);
-    // Distinct hue AND lightness for fast visual identification without text.
-    const palette:Record<string,[string,string,string]>={
-     "man-city":["#642335","#9e4052","#e49ba7"],
-     "man-united":["#70411e","#a76c36","#e8b47a"],
-     inter:["#414b82","#6879b3","#bdc8f1"],
-     milan:["#202329","#373c43","#9ca6b4"],
-     dortmund:["#777024","#a79b40","#efe19a"],
-     fenerbahce:["#9b9276","#c7bda0","#e8e0c9"],
-     marseille:["#1e5764","#327f8b","#a2e1e6"],
+    // A single dark, satin surface; restrained accent rails distinguish
+    // clubs without turning the board into seven brightly colored panels.
+    const accents:Record<string,string>={
+     "man-city":"#d95c70",
+     "man-united":"#d79750",
+     inter:"#929fe4",
+     milan:"#a7b0bb",
+     dortmund:"#e5ca50",
+     fenerbahce:"#eee0bb",
+     marseille:"#54c1cf",
     };
-    const [dark,tint,accent]=palette[id]??["#32291b","#594525","#ffe0a0"];
+    const accent=accents[id]??"#e7bc63";
     if(club){
-     const base=c.createLinearGradient(0,5,0,187);base.addColorStop(0,tint);base.addColorStop(1,dark);
-     round(c,8,8,176,176,20,base);
-     c.strokeStyle=accent+"88";c.lineWidth=2;c.beginPath();c.roundRect(9.5,9.5,173,173,19);c.stroke();
+     const base=c.createLinearGradient(0,8,0,184);
+     base.addColorStop(0,"#24313d");base.addColorStop(.45,"#141f2b");base.addColorStop(1,"#0e1721");
+     round(c,8,8,176,176,19,base);
+     // Localized, low-opacity tint at the lower edge, not a full color fill.
+     c.save();c.beginPath();c.roundRect(8,8,176,176,19);c.clip();
+     const tint=c.createLinearGradient(0,92,0,184);
+     tint.addColorStop(0,accent+"00");tint.addColorStop(1,accent+"38");
+     c.fillStyle=tint;c.fillRect(8,92,176,92);
+     c.restore();
+     c.strokeStyle="#ffffff21";c.lineWidth=2;c.beginPath();c.roundRect(9.5,9.5,173,173,18);c.stroke();
+     // Short inset rail remains readable on mobile and leaves crest untouched.
+     round(c,34,167,124,8,4,accent);
     }else{
      circle(c,x,y,92,"#111923");circle(c,x,y,88,"#b19459");circle(c,x,y,84,"#2b2115");
     }
@@ -106,7 +116,7 @@ export class GoalRushScene extends Phaser.Scene {
     if(right<left){left=0;top=0;right=src.width-1;bottom=src.height-1;}
     const sw=right-left+1,sh=bottom-top+1;const limit=club?146:158;
     const ratio=Math.min(limit/sw,limit/sh);const w=sw*ratio,h=sh*ratio;
-    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,y-h/2,w,h);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,(club?89:y)-h/2,w,h);
     if(!club){
      c.strokeStyle="#ffffff70";c.lineWidth=2;c.beginPath();c.arc(x,y,90,Math.PI*1.08,Math.PI*1.84);c.stroke();
     }
