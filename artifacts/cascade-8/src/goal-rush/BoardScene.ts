@@ -81,21 +81,21 @@ export class GoalRushScene extends Phaser.Scene {
    make("gr-medal-"+id,192,c=>{
     const x=96,y=96;
     const club=CLUBS.find(v=>v.id===id);
-    // Distinct, deliberately muted club palettes, without a shared metallic ring.
+    // Distinct hue AND lightness for fast visual identification without text.
     const palette:Record<string,[string,string,string]>={
-     "man-city":["#391b26","#572733","#f2a3ae"],
-     "man-united":["#36261b","#523521","#edb87a"],
-     inter:["#22253d","#343c60","#b3baf0"],
-     milan:["#292c32","#3c3e46","#d6d8df"],
-     dortmund:["#35351a","#494820","#e6d87a"],
-     fenerbahce:["#192c47","#263b59","#e4c789"],
-     marseille:["#18343d","#214c59","#9fdfed"],
+     "man-city":["#642335","#9e4052","#e49ba7"],
+     "man-united":["#70411e","#a76c36","#e8b47a"],
+     inter:["#414b82","#6879b3","#bdc8f1"],
+     milan:["#202329","#373c43","#9ca6b4"],
+     dortmund:["#777024","#a79b40","#efe19a"],
+     fenerbahce:["#9b9276","#c7bda0","#e8e0c9"],
+     marseille:["#1e5764","#327f8b","#a2e1e6"],
     };
     const [dark,tint,accent]=palette[id]??["#32291b","#594525","#ffe0a0"];
     if(club){
      const base=c.createLinearGradient(0,5,0,187);base.addColorStop(0,tint);base.addColorStop(1,dark);
      round(c,8,8,176,176,20,base);
-     c.strokeStyle=accent+"9a";c.lineWidth=2.5;c.beginPath();c.roundRect(9.5,9.5,173,173,19);c.stroke();
+     c.strokeStyle=accent+"88";c.lineWidth=2;c.beginPath();c.roundRect(9.5,9.5,173,173,19);c.stroke();
     }else{
      circle(c,x,y,92,"#111923");circle(c,x,y,88,"#b19459");circle(c,x,y,84,"#2b2115");
     }
@@ -104,7 +104,7 @@ export class GoalRushScene extends Phaser.Scene {
     const scratch=document.createElement("canvas");scratch.width=src.width;scratch.height=src.height;const sc=scratch.getContext("2d")!;sc.drawImage(src,0,0);const rgba=sc.getImageData(0,0,src.width,src.height).data;
     let left=src.width,top=src.height,right=-1,bottom=-1;for(let yy=0;yy<src.height;yy++)for(let xx=0;xx<src.width;xx++)if(rgba[(yy*src.width+xx)*4+3]!>16){left=Math.min(left,xx);top=Math.min(top,yy);right=Math.max(right,xx);bottom=Math.max(bottom,yy);}
     if(right<left){left=0;top=0;right=src.width-1;bottom=src.height-1;}
-    const sw=right-left+1,sh=bottom-top+1;const limit=club?128:158;
+    const sw=right-left+1,sh=bottom-top+1;const limit=club?146:158;
     const ratio=Math.min(limit/sw,limit/sh);const w=sw*ratio,h=sh*ratio;
     c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(src,left,top,sw,sh,x-w/2,y-h/2,w,h);
     if(!club){
