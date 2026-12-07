@@ -91,3 +91,13 @@ html:has(.gr-page),body:has(.gr-page){margin:0;background:#0c1427;color:#eef4ff;
 .gr-purchase-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gr-purchase-grid button[aria-pressed=true]{outline:2px solid #f4dfb2;outline-offset:-3px;background:#2c4862}.gr-purchase-grid button:disabled{opacity:.4;cursor:default}.gr-purchase-grid small{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gr-purchase-grid span{font-size:10px;letter-spacing:0}.gr-buy-confirm:disabled{opacity:.5;cursor:default}
 
 .gr-purchase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gr-random-odds{font-size:11px;line-height:1.5;color:#c4d4e9}
+
+/* Server-result wheel reveal; no change to game odds. */
+.gr-wheel-dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:18px 20px 16px;text-align:center;overflow:auto;background:linear-gradient(155deg,#1a2637,#0b111d 70%);border:1px solid #8d784e;border-radius:18px;color:#eef2f7;box-shadow:0 24px 80px #0009}
+.gr-wheel-dialog h2{font-size:clamp(18px,4.5vw,25px);margin:5px 0 10px;letter-spacing:.035em;color:#f0dfb9}
+.gr-wheel-stage{position:relative;width:min(340px,80vw,51dvh);aspect-ratio:1;margin:12px auto 8px}
+.gr-wheel-disc{display:block;width:100%;height:100%;transform-origin:50% 50%;filter:drop-shadow(0 5px 9px #0008)}
+.gr-wheel-pointer{position:absolute;z-index:2;top:-5px;left:50%;transform:translateX(-50%);width:24px;height:30px;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(90deg,#b39050,#ffe5a7,#b39050);filter:drop-shadow(0 1px 3px #000)}
+.gr-wheel-result{font-size:clamp(16px,4.4vw,25px);font-weight:800;min-height:36px;display:grid;place-items:center;color:#eee6d3;letter-spacing:.03em;margin:10px 0 12px}
+.gr-wheel-skip{min-height:40px;width:100%;margin:0}
+@media(max-height:550px){.gr-wheel-dialog{padding:10px 15px}.gr-wheel-stage{width:min(245px,44dvh);margin:4px auto}.gr-wheel-dialog h2{margin:2px 0}.gr-wheel-result{min-height:24px;margin:4px 0 8px}}

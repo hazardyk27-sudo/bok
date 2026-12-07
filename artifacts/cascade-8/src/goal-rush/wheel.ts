@@ -1,0 +1,17 @@
+import { RANDOM_FS_WEIGHTS } from "./round";
+const colors=["#42536c","#187b72","#25619d","#326e90","#9b713a","#775049","#675879","#645666","#53627c","#8a7040"];
+export const wheelSlices=RANDOM_FS_WEIGHTS.map((weight,i)=>{const start=RANDOM_FS_WEIGHTS.slice(0,i).reduce((a:number,b)=>a+b,0)*3.6;return {value:11+i,weight,start,end:start+weight*3.6,center:start+weight*1.8,color:colors[i]!};});
+export function wheelTarget(value:number,turns=5){const slice=wheelSlices.find(x=>x.value===value);if(!slice)throw Error("INVALID_WHEEL_RESULT");return turns*360+360-slice.center;}
+function point(a:number,r:number){const t=(a-90)*Math.PI/180;return [180+r*Math.cos(t),180+r*Math.sin(t)].map(v=>v.toFixed(4)).join(" ");}
+export function wheelMarkup(){return `<dialog class="gr-wheel-dialog gr-dialog" aria-labelledby="gr-wheel-title"><div class="gr-event-kicker">GOAL RUSH 1000</div><h2 id="gr-wheel-title">RANDOM FREE SPINS</h2><div class="gr-wheel-stage"><div class="gr-wheel-pointer" aria-hidden="true"></div><svg class="gr-wheel-disc" viewBox="0 0 360 360" aria-label="11–20 ücretsiz dönüş çarkı" role="img"><circle cx="180" cy="180" r="177" fill="#111b28" stroke="#c3a56b" stroke-width="4"/>${wheelSlices.map(s=>`<path data-gr-wheel-slice="${s.value}" d="M180 180 L${point(s.start,169)} A169 169 0 ${s.end-s.start>180?1:0} 1 ${point(s.end,169)} Z" fill="${s.color}" stroke="#101926" stroke-width=".65"/><text data-gr-wheel-number="${s.value}" x="0" y="0" transform="translate(${point(s.center,s.weight<3?151:127).replace(" ",",")}) rotate(${s.center-90})" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${s.weight>=15?34:s.weight>=5?19:s.weight>=3?15:10}" font-weight="800">${s.value}</text>`).join("")}<circle cx="180" cy="180" r="45" fill="#111b28" stroke="#d4b478" stroke-width="2"/><text x="180" y="175" text-anchor="middle" fill="#e8c98d" font-size="17" font-weight="800">FREE</text><text x="180" y="194" text-anchor="middle" fill="#e8c98d" font-size="17" font-weight="800">SPINS</text></svg></div><div class="gr-wheel-result" role="status" aria-live="polite">Dönüş sayısı belirleniyor…</div><button type="button" class="gr-wheel-skip gr-close">Sonucu göster</button></dialog>`;}
+export async function revealWheel(dialog:HTMLDialogElement,value:number,reduced:boolean){
+ const angle=wheelTarget(value),disc=dialog.querySelector<SVGSVGElement>(".gr-wheel-disc")!,result=dialog.querySelector<HTMLElement>(".gr-wheel-result")!,button=dialog.querySelector<HTMLButtonElement>(".gr-wheel-skip")!;
+ const cancel=(e:Event)=>e.preventDefault();dialog.addEventListener("cancel",cancel);dialog.dataset.result="";disc.style.transform="rotate(0deg)";result.textContent="Dönüş sayısı belirleniyor…";button.disabled=false;button.textContent="Sonucu göster";dialog.showModal();
+ try{
+  const animation=reduced?null:disc.animate([{transform:"rotate(0deg)"},{transform:`rotate(${angle}deg)`}],{duration:3000,easing:"cubic-bezier(.12,.72,.16,1)",fill:"forwards"});
+  button.onclick=()=>animation?.finish();
+  if(animation){try{await animation.finished;}catch{}}
+  disc.style.transform=`rotate(${angle}deg)`;animation?.cancel();dialog.dataset.result=String(value);result.textContent=`${value} FREE SPINS`;button.textContent="Devam et";
+  await new Promise<void>(resolve=>{const timer=window.setTimeout(resolve,reduced?0:850);button.onclick=()=>{window.clearTimeout(timer);resolve();};});
+ }finally{button.onclick=null;dialog.removeEventListener("cancel",cancel);if(dialog.open)dialog.close();}
+}
