@@ -135,3 +135,16 @@ html:has(.gr-page),body:has(.gr-page){margin:0;background:#0c1427;color:#eef4ff;
 .gr-wheel-pointer{filter:none;animation:none;transition:none}
 .gr-wheel-result{height:46px;min-height:46px;flex:none;white-space:nowrap}
 @media(max-height:550px){.gr-wheel-result{height:32px;min-height:32px}}
+
+/* The wheel is a pre-rasterized image on one fixed square layer. No animated
+   vector repaint, viewport-relative resize, dialog transitions, or changing
+   scrollbars while the result is displayed. */
+.gr-wheel-dialog.gr-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;height:max-content;overflow:hidden;max-height:calc(100dvh - 24px);scrollbar-gutter:auto}
+.gr-wheel-stage{--gr-wheel-size:min(352px,79vw,52dvh);width:var(--gr-wheel-size);height:var(--gr-wheel-size);aspect-ratio:auto;overflow:visible}
+.gr-wheel-rotor{display:block;transform-box:border-box;contain:strict;border-radius:50%;overflow:hidden}
+.gr-wheel-bitmap{display:none;width:100%;height:100%;position:absolute;inset:0}
+.gr-wheel-rotor.is-rasterized .gr-wheel-disc{visibility:hidden}
+.gr-wheel-rotor.is-rasterized .gr-wheel-bitmap{display:block}
+.gr-wheel-dialog .gr-wheel-result{line-height:1.15;overflow:hidden}
+.gr-wheel-dialog .gr-wheel-skip{box-sizing:border-box;height:40px;max-height:40px;min-height:40px;padding:0 10px}
+@media(max-height:550px){.gr-wheel-stage{--gr-wheel-size:min(230px,42dvh)}}
