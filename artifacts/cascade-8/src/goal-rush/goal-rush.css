@@ -126,3 +126,12 @@ html:has(.gr-page),body:has(.gr-page){margin:0;background:#0c1427;color:#eef4ff;
 .gr-wheel-skip{background:#1c2b3e;color:#e0e7f0;border:1px solid #627187;border-radius:9px;font-size:13px}
 @media(max-width:420px){.gr-buy-dialog.gr-dialog{padding:19px 12px 14px}.gr-buy-dialog .gr-purchase-grid{gap:8px}.gr-buy-dialog .gr-purchase-grid .gr-package-art{width:64px;height:64px}.gr-wheel-dialog.gr-dialog{padding:20px 12px 14px}}
 @media(max-height:550px){.gr-buy-dialog.gr-dialog,.gr-wheel-dialog.gr-dialog{padding:10px 12px}.gr-buy-dialog .gr-buy-intro{margin-bottom:7px}.gr-buy-dialog .gr-purchase-grid button{padding:5px;gap:3px}.gr-buy-dialog .gr-purchase-grid .gr-package-art{width:40px;height:40px}.gr-buy-dialog .gr-buy-disclosure{margin:6px 0}.gr-wheel-stage{width:min(230px,42dvh);margin:6px auto}.gr-wheel-dialog h2{margin:4px 0}.gr-wheel-result{min-height:26px;margin:5px 0}}
+
+/* Stable wheel: rotate a fixed square compositor layer, not the SVG itself. */
+.gr-wheel-dialog[open],.gr-buy-dialog[open]{animation:none;transition:none;transform:none}
+.gr-wheel-stage{filter:none;position:relative;flex:none;isolation:isolate}
+.gr-wheel-rotor{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;contain:paint;pointer-events:none}
+.gr-wheel-disc{width:100%;height:100%;display:block;filter:none;transform:none;animation:none;transition:none}
+.gr-wheel-pointer{filter:none;animation:none;transition:none}
+.gr-wheel-result{height:46px;min-height:46px;flex:none;white-space:nowrap}
+@media(max-height:550px){.gr-wheel-result{height:32px;min-height:32px}}
