@@ -1,5 +1,5 @@
 import { describe,it,expect } from "vitest";
-import { BETS,MAX_STAKE_CENTS,fallOffsets,playRound,scoreToCents,roundCost,beginRound,finishBonus,purchaseRound } from "./round";
+import { BETS,MAX_STAKE_CENTS,fallOffsets,playRound,scoreToCents,roundCost,beginRound,finishBonus,purchaseRound,randomFreeSpins,RANDOM_FS_WEIGHTS,PURCHASE_MODES } from "./round";
 import { CLUBS,MAX_SCORE } from "./engine";
 describe("Goal Rush round accounting",()=>{
  it("uses integer cents, caps and rejects invalid stakes",()=>{
@@ -27,4 +27,6 @@ it("supports $1 million virtual stakes with safe capped payout and rejects highe
  expect(()=>roundCost(MAX_STAKE_CENTS+1)).toThrow();expect(()=>scoreToCents(MAX_SCORE,MAX_STAKE_CENTS+1)).toThrow();
 });
 
-it("direct purchase packages debit exactly once with correct start state",()=>{for(const [mode,price,spins,boost] of [["buy-ten",10000,10,false],["buy-extra",15000,15,false],["buy-boost",15000,10,true]] as const){let row=6,col=0;const draw=()=>{const id=CLUBS[(row+col)%7]!.id;row--;if(row<0){row=6;col=(col+1)%7;}return id;};const r=purchaseRound(100,draw,mode);expect(r.mode).toBe(mode);expect(r.costCents).toBe(price);expect(r.bonusStart).toBe(spins);expect(r.spins.length).toBe(spins);expect(r.pendingBonus).toBeUndefined();expect(r.spins[0]!.initialHits.every(n=>n===(boost?2:0))).toBe(true);expect(r.payoutCents).toBe(0);}});
+it("direct purchase packages debit exactly once with correct start state",()=>{for(const [mode,price,spins,boost] of [["buy-random",15000,11,false],["buy-boost",15000,10,true]] as const){let row=6,col=0;const draw=()=>{const id=CLUBS[(row+col)%7]!.id;row--;if(row<0){row=6;col=(col+1)%7;}return id;};const r=purchaseRound(100,draw,mode,()=>0);expect(r.mode).toBe(mode);expect(r.costCents).toBe(price);expect(r.bonusStart).toBe(spins);expect(r.spins.length).toBe(spins);expect(r.pendingBonus).toBeUndefined();expect(r.spins[0]!.initialHits.every(n=>n===(boost?2:0))).toBe(true);expect(r.payoutCents).toBe(0);}});
+
+it("random free spins covers all 100 tickets with the exact approved weights",()=>{expect(PURCHASE_MODES).toEqual(["buy-random","buy-boost"]);const counts=Array.from({length:10},(_,j)=>Array.from({length:100},(_,k)=>randomFreeSpins(k)).filter(x=>x===11+j).length);expect(counts).toEqual([...RANDOM_FS_WEIGHTS]);expect(randomFreeSpins(99)).toBe(20);expect(()=>randomFreeSpins(100)).toThrow();expect(()=>randomFreeSpins(-1)).toThrow();expect(roundCost(100,"buy-random")).toBe(15000);});
