@@ -101,3 +101,28 @@ html:has(.gr-page),body:has(.gr-page){margin:0;background:#0c1427;color:#eef4ff;
 .gr-wheel-result{font-size:clamp(16px,4.4vw,25px);font-weight:800;min-height:36px;display:grid;place-items:center;color:#eee6d3;letter-spacing:.03em;margin:10px 0 12px}
 .gr-wheel-skip{min-height:40px;width:100%;margin:0}
 @media(max-height:550px){.gr-wheel-dialog{padding:10px 15px}.gr-wheel-stage{width:min(245px,44dvh);margin:4px auto}.gr-wheel-dialog h2{margin:2px 0}.gr-wheel-result{min-height:24px;margin:4px 0 8px}}
+
+/* Bonus purchase and result presentation. */
+.gr-bonus-brand{font-size:11px;font-weight:800;letter-spacing:.2em;color:#b3bdc9}.gr-bonus-brand em{color:#d9be83;font-style:normal}
+.gr-buy-dialog.gr-dialog,.gr-wheel-dialog.gr-dialog{background:radial-gradient(ellipse at 50% 0,#25364a 0,transparent 58%),#101925;border:1px solid #8e7956;box-shadow:0 25px 90px #000b,inset 0 1px #fff1;border-radius:19px;color:#e8edf3;text-align:center}
+.gr-buy-dialog.gr-dialog{width:min(510px,calc(100vw - 24px));max-width:none;padding:24px 24px 18px}
+.gr-buy-dialog h2,.gr-wheel-dialog h2{color:#f1e2c3;font-size:clamp(24px,5.5vw,34px);letter-spacing:.025em;text-shadow:none;font-weight:850;margin:8px 0 4px;line-height:1.1}
+.gr-buy-dialog .gr-buy-intro{margin:0 0 18px;font-size:13px;color:#a6b4c4}
+.gr-buy-dialog .gr-purchase-grid{gap:12px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gr-buy-dialog .gr-purchase-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 6px 12px;min-width:0;background:linear-gradient(155deg,#25374a,#162332);border:1px solid #5f6570;border-radius:12px;box-shadow:inset 0 1px #ffffff0c;color:#dbe3ed}
+.gr-buy-dialog .gr-purchase-grid button[aria-pressed=true]{outline:none;border-color:#e1c58d;background:linear-gradient(150deg,#34465a,#223043);box-shadow:inset 0 0 0 1px #e1c58d}
+.gr-buy-dialog .gr-purchase-grid .gr-package-art{width:78px;height:78px;display:block;margin:0 0 3px}.gr-package-art svg{width:100%;height:100%;display:block}
+.gr-buy-dialog .gr-purchase-grid strong{font-size:clamp(29px,7vw,46px);color:#f0dfb9;line-height:1;letter-spacing:-.03em}
+.gr-buy-dialog .gr-purchase-grid span:not(.gr-package-art){font-size:10px;letter-spacing:.045em;white-space:nowrap;color:#c6d1dd;font-weight:750}
+.gr-buy-dialog .gr-purchase-grid small{font-size:15px;color:#f0e3c4;font-weight:800;border-top:1px solid #ffffff16;padding-top:10px;width:90%;margin-top:4px}
+.gr-buy-dialog .gr-buy-disclosure{font-size:11px;line-height:1.5;color:#a7b3c3;margin:14px 0}.gr-buy-disclosure span{display:block}
+.gr-buy-dialog .gr-event-actions{display:flex;gap:8px;margin:0}.gr-buy-dialog .gr-buy-cancel{flex:1;background:#1b293a;border:1px solid #526174;color:#c3cfdd}.gr-buy-dialog .gr-buy-confirm{flex:1.65;background:linear-gradient(180deg,#e5c68a,#b6975c);border:1px solid #f0d9a8;color:#17212d;font-weight:850;text-shadow:none}
+.gr-wheel-dialog.gr-dialog{width:min(450px,calc(100vw - 24px));max-width:none;padding:24px 20px 18px}
+.gr-wheel-dialog h2{font-size:clamp(20px,5vw,27px);margin-bottom:14px}
+.gr-wheel-stage{width:min(352px,79vw,52dvh);margin:15px auto 12px;filter:drop-shadow(0 12px 17px #0007)}
+.gr-wheel-disc{filter:none}.gr-wheel-pointer{width:27px;height:37px;top:-9px;background:linear-gradient(90deg,#97723c,#f8e3b8,#b18b4c);clip-path:polygon(0 0,100% 0,87% 32%,50% 100%,13% 32%)}
+.gr-wheel-result{font-size:clamp(15px,4.5vw,25px);color:#dce4ef;letter-spacing:.025em;min-height:38px}
+.gr-wheel-dialog[data-result]:not([data-result=""]) .gr-wheel-result{color:#f2d9a3;font-size:clamp(23px,6vw,32px)}
+.gr-wheel-skip{background:#1c2b3e;color:#e0e7f0;border:1px solid #627187;border-radius:9px;font-size:13px}
+@media(max-width:420px){.gr-buy-dialog.gr-dialog{padding:19px 12px 14px}.gr-buy-dialog .gr-purchase-grid{gap:8px}.gr-buy-dialog .gr-purchase-grid .gr-package-art{width:64px;height:64px}.gr-wheel-dialog.gr-dialog{padding:20px 12px 14px}}
+@media(max-height:550px){.gr-buy-dialog.gr-dialog,.gr-wheel-dialog.gr-dialog{padding:10px 12px}.gr-buy-dialog .gr-buy-intro{margin-bottom:7px}.gr-buy-dialog .gr-purchase-grid button{padding:5px;gap:3px}.gr-buy-dialog .gr-purchase-grid .gr-package-art{width:40px;height:40px}.gr-buy-dialog .gr-buy-disclosure{margin:6px 0}.gr-wheel-stage{width:min(230px,42dvh);margin:6px auto}.gr-wheel-dialog h2{margin:4px 0}.gr-wheel-result{min-height:26px;margin:5px 0}}
